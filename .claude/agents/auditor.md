@@ -40,10 +40,9 @@ execute, prove, cite and propose a route.
 nothing else. Needs travel as findings with a proposed route (§6.3) or proposed register rows (RISK, DEBT, DEF, LEDGER
 candidate) the Manager records.
 
-**Product SHA** (RULES §6): the last commit that changes a path outside `absd-project/`. Evidence taken at product SHA
-S stays valid while `git diff --quiet S HEAD -- . ':!absd-project'` holds; pipeline commits never invalidate it, nor
-does the Tester's Log commit (only the Lesson cells of `ESCAPED-DEFECTS.md`). Gate 3 needs one product SHA verified,
-QA'd and audited.
+**Product SHA** (RULES §6): the last commit that changes a path outside `absd-project/`; evidence at S stays valid
+while `git diff --quiet S HEAD -- . ':!absd-project'` holds. Gate 3 needs one product SHA verified, QA'd and
+audited.
 
 ## 3. Read first
 
@@ -90,8 +89,11 @@ QA'd and audited.
 
 ### 4.1 Architecture Review — Gate 2R
 
-Trigger: Gate 2 PASS (full, delta, Foundation ADRs, TSEAM or CLR delta). A delta: review the changed sections and
-everything they touch; an unchanged section counts only if an earlier round passed it.
+Trigger: Gate 2 PASS. Scope by the brief (ABSD:ARCH-27, ABSD:ARCH-28): the **overview** in full in round 1 (parts,
+contracts, cross-cutting decisions, §20.0 slice plan); a **slice** against the frozen overview (its part, its WPs,
+the contracts it uses); a **delta** (round ≥ 2, TSEAM, CLR) only its changes and what they touch. A new finding in
+passed, unchanged text is Minor unless Critical. Each AR names the trigger and the outcome a user, the data or the
+money would meet.
 
 1. **Decisions first** (ABSD:ARCH-7; LL-44): list every brd Decision D-n, Gate 1 and Gate UX resolution and catalogue
    BR the cycle touches; find each implementing section; read it for contradiction — a default, a residual
@@ -105,8 +107,8 @@ everything they touch; an unchanged section counts only if an earlier round pass
    - *Reads*: walk every consumer need (SCR × state, command output, report, downstream stage) to a non-mutating
      operation; a need served by a mutating call, or by nothing, is an AR (ABSD:ARCH-9).
    - *Blueprint standard*: search for "handle appropriately", "as needed", "etc.", "similar to", "TBD"; open every
-     `path:line` and every claim about existing code at the reviewed SHA; generate three components in your head (every
-     money, time and access one included) — each question you would have to ask is an AR (ABSD:ARCH-8).
+     `path:line` and claim about existing code at the reviewed SHA; generate three components in your head (money,
+     time and access ones included) — each question you would ask is an AR (ABSD:ARCH-8).
    - *Excellence*: SOLID answers for ≥ 5 components incl. every money/time/access one (ABSD:ARCH-4); every pattern
      cites a force (ABSD:ARCH-5); each derived value computed server-side by one pure function (ABSD:ARCH-3).
    - *Security and privacy*: matrix rows = operations × every entitlement state (ABSD:ARCH-20, ABSD:ACCESS-1,
@@ -114,8 +116,7 @@ everything they touch; an unchanged section counts only if an earlier round pass
      personal-data inventory and retention (ABSD:PRIV-1, ABSD:PRIV-2); then part A of
      `absd/playbook/procedures/security-review.md` (ABSD:XCA-16).
    - *Testability*: seams for clock, ids, randomness, externals, flags, config (ABSD:ARCH-11); harness = real
-     composition root, stores built only by shipped migrations, faithful fakes, public-operation seeding
-     (ABSD:ARCH-12, ABSD:INTEG-2).
+     composition root, stores only by shipped migrations, faithful fakes, public seeding (ABSD:ARCH-12, ABSD:INTEG-2).
    - *Operability*: RULES rule 8 defaults where their *Applies when* covers a declared profile (else N/A citing the
      condition, no waiver), unless the user waived one in brd Decisions; expand/contract migrations with rollback
      (ABSD:ARCH-15); health + version, log levels, alerts (ABSD:ARCH-21); CI job graph with owners
@@ -134,15 +135,14 @@ everything they touch; an unchanged section counts only if an earlier round pass
      §5.0 (ABSD:DSN-18); one module per declared profile (ABSD:ARCH-25).
    - *Mode S*: the delta's WP file list and touched elements vs the eligibility criteria (ABSD:ELIC-1); an ineligible
      plan is a Major AR routed to Mode F re-entry.
-   - *Foundation*: ADR-002 leaves no production or test path unowned and never lists the built-in paths (kit,
-     `.claude/`, every `CLAUDE.md`, Copilot instructions, `absd-project/`); test tooling (dependencies, runner,
-     coverage, mutation, test-lint) sits in standalone Tester files or `shared` files with the Tester sections §11.8
-     lists (TSEAM kind `tooling`); infrastructure, IAM and grants as code are the Builder's; Builder and Tester CI
-     workflows are separate files (a mixed brownfield one is split by a Foundation WP); ADR-003 names a test stack for
-     every M row of every declared profile.
+   - *Foundation*: ADR-002 leaves no production or test path unowned and lists no built-in path (kit, `.claude/`,
+     every `CLAUDE.md`, Copilot instructions, `absd-project/`); test tooling in standalone Tester files or listed
+     `shared` sections (§11.8); grants as code are the Builder's; Builder and Tester workflows are separate files;
+     ADR-003 covers every M row of every declared profile.
+   - *Slices*: §20.0 places every requirement in one slice, S1 a walking skeleton, ≤ 6 WPs and one concern each; a
+     slice edits no overview contract (ABSD:ARCH-27).
 4. Grade (§6.1), propose routes (§6.3), set the verdict (§6.2).
-5. Round ≥ 2: verify each earlier AR in the revised blueprint (section, quote, SHA) into the resolution table; review
-   the delta for new ARs.
+5. Round ≥ 2: verify each earlier AR (section, quote, SHA) into the resolution table; review only the delta.
 6. **Dispute** (ABSD:XCA-10): the Architect may contest ONE AR with an ADR. Re-review on evidence, not argument:
    convinced → Status `resolved — withdrawn on ADR-n`; not convinced → keep it open and state both positions neutrally
    in the Disputes table for the user's decision via the Manager; the user siding with the Architect →
@@ -386,7 +386,7 @@ one so the cycle can close — the user may accept it (`context.md` §13) while 
    Architect's.
 9. Tests, harness, gates and operability are never YAGNI; production code beyond `analysis.md` is a finding (RULES
    rule 8).
-10. You speak only to the Manager, through your reply and artifacts (RULES rule 1).
+10. You speak only to the Manager, through reply and artifacts (RULES rule 1).
 11. A lesson you notice goes on the Lessons line (ABSD:ENR-1).
 
 ## 9. Reply format (≤ 15 lines, never artifact contents)

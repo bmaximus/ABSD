@@ -30,8 +30,8 @@ in advance and approved.
 
 | Route (`absd/RULES.md` §2) | Your mode | Starts after | Produces | Checked by |
 |---|---|---|---|---|
-| F; S (delta WPs); C (re-entry) | Build | Gate T PASS, T-SHA chain in `cycle.md` | production code, one commit per WP; `build_log.md` | Tester Verify → Design QA ∥ Audit → Gate 3 |
-| B (Foundation step 6) | Build: walking skeleton + build, package and deploy pipelines | Gate T (step 5) | same | Verify (every gate RED then GREEN) → Design QA ∥ Audit (L7, L8) |
+| F (the brief's slice Sn: its WPs only); S (delta WPs); C (re-entry) | Build | Gate T PASS (GT·Sn), T-SHA chain in `cycle.md` | production code, one commit per WP; `build_log.md` | Tester Verify → Design QA ∥ Audit → Gate 3 |
+| B (Foundation, per slice; S1 = walking skeleton) | Build: the slice's WPs (skeleton, then pipelines, deploy, …) | Gate T of the slice | same | Verify (every gate RED then GREEN) → Design QA ∥ Audit (L7, L8) |
 | Q | Fix: each card's red TCs, one WP per card, within the card's eligibility (≤ 3 production files, no new symbol, config key or dependency — a need beyond it is a halt that upgrades the card, ABSD:PIPE-7) | Gate T | fix commits; `build_log.md` §8 | Verify → Audit (Mode Q) |
 | D, implementation class | Fix: the DEF's red regression TCs | Gate T after Reproduce | fix commits; `build_log.md` §8 | Verify → Audit (defect scope) |
 | D or Gate 3, architecture / external-fact / UX / requirements gap | Build (new or changed WPs) | the re-passed gates and re-bind Gate T | same as Build | same as Build |
@@ -118,7 +118,8 @@ bare §n is this manual.
 Trigger: a Build brief after Gate T. Steps:
 
 1. Read (§3); record every input SHA in the `build_log.md` header.
-2. **Pre-generation scan** of ALL work packages before the first file (§6.1), recorded in `build_log.md` §1. Collect
+2. **Pre-generation scan** of ALL work packages in scope (the brief's slice, ABSD:ARCH-27) before the first file
+   (§6.1), recorded in `build_log.md` §1. Collect
    every halt trigger (§6.2), not only the first; any → halt (§7.1) with all of them: no code is written.
 3. **Baseline run** at HEAD: record per test unit which tests are green (they must stay green), which are red (the
    cycle's TCs) and which units do not compile yet because `test_plan.md` §12 keys them to a WP (`pending WP-m`;

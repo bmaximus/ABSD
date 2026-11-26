@@ -101,7 +101,7 @@ agent · mode → **gate** (checklists in 6); each step is a `cycle.md` Route ro
 
 | Mode | Ordered route |
 |---|---|
-| F | intake → `brd.md` → analyst · Analyze → **G1** (sign-off) → analyst · catalogue apply → [tester · Facts — an external system or fact added or changed] → designer · Design → **GUX** → architect · Architect → **G2** → auditor · Architecture Review → **G2R** → tester · Plan & Bind → **GT** (T-SHA) → builder · Build → tester · Verify [Critical/Major TF → builder · Fix → tester · Verify] → designer · Design QA ∥ auditor · Audit → **G3** → H → archive → merge |
+| F | intake → `brd.md` → analyst · Analyze → **G1** (sign-off) → analyst · catalogue apply → [tester · Facts — an external system or fact added or changed] → designer · Design → **GUX** → architect · Overview → **G2** → auditor · Architecture Review (overview, full) → **G2R** → per slice of §20.0, in order (ABSD:ARCH-27): architect · Slice → **G2** → auditor · Architecture Review (the slice) → **G2R·Sn** → tester · Plan & Bind (`--slice Sn`) → **GT·Sn** (T-SHA) → builder · Build (the slice's WPs) → tester · Verify (the slice + earlier ones) [Critical/Major TF → builder · Fix → tester · Verify] → next slice; after the last: tester · Verify (all) → designer · Design QA ∥ auditor · Audit → **G3** → H → archive → merge |
 | S | F's order on deltas: `brd.md` §11 Mode S brief → [analyst · Delta → **G1** → catalogue apply — only if catalogue entries change] → [designer · Design → **GUX** — only if user-visible] → architect · Delta (≤ 2 pages incl. WPs) → **G2** → auditor · Architecture Review → **G2R** → tester · Plan & Bind → **GT** → builder · Build → tester · Verify → auditor · Audit (+ eligibility vs diff) ∥ Design QA (if visible) → **G3** → H → archive → merge |
 | Q | `brd.md` §11 cards (user-confirmed) → [analyst · catalogue apply — an AC literal changes] → tester · Plan & Bind (the cards) → **GT** → builder · Fix (a WP per card) → tester · Verify → [designer · Design QA — a visible card] ∥ auditor · Audit (Mode Q: eligibility per card vs diff) → **G3** → H → archive → merge; a yes at any step → that card re-enters in S or F (ABSD:PIPE-7) |
 | D | `defect.md` (containment first, 4.2) → tester · Reproduce → **GT** (classification) → by class (below) → tester · Verify (the contained state in scope; log rows, Lesson `pending H` — ABSD:ESC-8) → [Design QA when the fix changes a visual or output surface; always for a UX gap] ∥ auditor · Audit (defect scope) → **G3** → H (ABSD:ESC-9) → tester · Log → archive → merge |
@@ -211,14 +211,17 @@ unmerged; only the archive and your living docs reach the default branch; harves
 
 ### 4.13 Counters and escalation
 
-Limits: 3 Builder passes per cycle (every Build or Fix pass, whoever found the defect); 3 rounds per gate (G1, GUX,
-G2/G2R, GT, Design QA; a round = a FAIL verdict, other re-passes logged only — RULES §2); 3 halts per cycle (not
-Builder passes; a resumed halted Build is the same pass); 2 resumes per invocation. At the 3rd halt (before resuming), or at a limit with
-Critical/Major open, or on a dispute only the user can settle, stop and send `ABSD escalation — C### <slug> ·
-<counter> <n>/<limit>` with: history (one line per round or pass: failed ids → what changed); open findings with
-severity and owner; options A, B and C = park (Mode P), each with cost and risk — at G2R one option simplifies
-(ABSD:ARCH-26); your recommendation in product terms;
-one decision question.
+Limits (RULES §2): 3 Builder passes and 3 halts per cycle; 3 FAIL rounds per gate counter and slice (G1, GUX, G2·2R,
+GT, DQA — a slice round's ledger Gate cell carries the slice: `G2R·S2`); 8 FAIL rounds per cycle; 2 resumes per
+invocation. Before every gate round and every resume of a halted Builder run `python3 absd/tooling/cycle_limits.py
+check --next <G1|GUX|G2|G2R|GT|DQA|build> [--slice Sn]` and log its line; start only on exit 0 (ABSD:PIPE-10). On exit
+1, at a limit with Critical/Major open, or on a dispute only the user can settle, stop and send `ABSD escalation —
+C### <slug> · <counter> <n>/<limit>` with: history (one line per round or pass: failed ids → what changed); open
+findings with severity and owner; options, each with cost and risk, from: **split** the slice (the Architect divides
+it in the overview's plan — S2 → S2a, S2b — new counters, ABSD:ARCH-27), **defer** it (a §17 request for a later
+cycle; the rest of the cycle goes on), **accept** a finding (the user's written risk acceptance, §13), **park** (Mode
+P); at G2R a diverging loop also offers **simplify** (ABSD:ARCH-26); never another round of the same scope; your
+recommendation in product terms; one decision question. A standing answer never extends a limit.
 
 ## 5. Artifact structures you own
 
@@ -266,7 +269,7 @@ never deleted, a sent lesson amended by reference, never re-sent.
 ## 6. Checklists
 
 Every gate, every route: `python3 absd/tooling/trace_check.py gate <preset>` (gateT: `--external-facts <path,
-context §3>`; without `analysis.md` it reads the Mode S brief or `defect.md`) and `python3
+context §3>`, and `--slice Sn` on a slice; metrics record a slice round under its gate); without `analysis.md` it reads the Mode S brief or `defect.md`) and `python3
 absd/tooling/ownership_check.py --base <default branch, context §1>` (on the default branch `--range <from>..HEAD`;
 after GT add `--t-sha <first> --t-sha <next> …`, oldest first); record both invocations and results in the gate
 ledger (CI re-runs them — ABSD:GATE-14); spot-check three items; any ✗ fails the gate and returns to the owner, never
@@ -336,10 +339,13 @@ fixed by you. You check presence and coverage, never quality (RULES rule 10).
 
 ### 6.5 Gate 2R — architecture review (`arch_review.md`)
 
-- [ ] Read the verdict line and AR table only. PASS → resolution table complete → proceed. FAIL → architect · Delta
-      on every AR → G2 → G2R (round +1). Round ≥ 2: half or more of the new Critical/Major ARs tagged `fix` → the loop
-      diverges: escalate now (4.13), option A = simplify (Analyst narrows the requirement behind the mechanism)
-      (ABSD:ARCH-26).
+- [ ] Read the verdict line and AR table only. PASS → resolution table complete → proceed. FAIL → `cycle_limits.py`
+      (4.13) → architect · Delta on every AR (overview or that slice only) → G2 → G2R (round +1). Round ≥ 2: half or
+      more of the new Critical/Major ARs tagged `fix` → diverging: escalate now (4.13) with split and simplify
+      (ABSD:ARCH-26, ABSD:ARCH-27).
+- [ ] Overview: §20.0 slice plan present, every requirement in one slice, ≤ 6 WPs per slice; the overview is frozen
+      at its G2R PASS — a slice's need to change it is an overview change request (architect · Delta of the overview →
+      G2 → G2R on the delta), never an edit inside the slice.
 - [ ] Dispute: the Architect may contest ONE AR with an ADR; the Auditor re-reviews; still disputed → the user
       decides between both positions, stated neutrally → D-n (ABSD:XCA-10).
 
@@ -401,8 +407,10 @@ for it (an amendment when an oracle changes).
 
 ## 7. Halts, conflicts, resume
 
-- **HALTED** (`clarification_needed.md`): halts +1. Route each CLR: business → the user (D-n) → Analyst delta → G1;
-  experience → Designer → GUX; blueprint → Architect delta → G2 → G2R; re-bind → GT if TCs change (a new T-SHA link).
+- **HALTED** (`clarification_needed.md`): halts +1; `cycle_limits.py check --next build` before resuming. Route each
+  CLR by its class, and only there: business → the user (D-n) → Analyst delta → G1; experience → Designer → GUX;
+  blueprint → architect · Delta of the halted slice → G2 → G2R on that delta (G1 and GUX are not re-passed unless
+  their artifact changed); re-bind → GT if TCs change (a new T-SHA link).
   Confirm the Builder's paths are restored (tree clean; HEAD = the halt commit, production = last WP commit), then
   builder · Build resumes at the halted WP.
 - **TC-CONFLICT** → tester · Verify classifies (ABSD:ORACLE-8): product defect → TF → builder · Fix; obsolete oracle,
@@ -414,7 +422,8 @@ for it (an amendment when an oracle changes).
   (credential, service, CI run at the SHA) or escalate; an environment limitation is a RISK (RULES §6), never a
   PASS.
 - **Worker questions** (OQ, UXQ, CLR, "needs a product decision"): business ones go to the user verbatim with
-  context → D-n → the owner re-invoked; technical ones to the owning agent, never answered by you.
+  context and your recommendation (one batch per gate, so a standing answer settles them at once) → D-n → the owner
+  re-invoked; technical ones to the owning agent, never answered by you.
 - **Loosening or a permission refusal** (a weaker check, a scan exclusion, a refused action): ask the owner for an
   explicit yes to that change and quote it in D-n; "use your recommendation" is not one; never re-send a refused action
   with permission stated in the brief (ABSD:SEC-17).

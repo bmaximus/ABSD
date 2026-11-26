@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Hard cycle limits (ABSD:PIPE-10): refuse a gate round or a Builder resume that the limits do not allow.
+
+The Manager runs `check` before it starts a gate's review round or resumes a halted Builder, and stops on exit 1;
+a dispatching harness (ABSD:PIPE-8) may run it too. Prose limits are read and argued with; this tool is not.
+
+It reads absd-project/working/cycle.md:
+  Gate ledger   one row per gate verdict. The Gate cell names the gate (G1, GUX, G2, G2R, GT, DQA or "Design QA",
+                G3) and, for a slice-scoped round, the slice (G2R·S2, GT S3, G2R-S2b). The Verdict cell holding FAIL
+                counts one round; a re-pass logged for an upstream gap, a halt or a CLR does not (RULES §2).
+                G2 and G2R share one counter (G2·2R).
+  Invocation log  a Builder row whose Reply status holds HALTED counts one halt.
+
+Limits: 3 FAIL rounds per gate counter and slice (a split slice gets new ids, S2a and S2b, with fresh counters
+— the split itself is the convergence step, ABSD:ARCH-27) · 3 halts per cycle · 8 FAIL rounds per cycle in total.
+A limit reached is never extended by another round of the same scope: the options are split (a slice), defer (to a
+later cycle), the user's written risk acceptance, or park (Mode P).
+
+Usage:
+  cycle_limits.py check --cycle <cycle.md> --next <G1|GUX|G2|G2R|GT|DQA|build> [--slice S2]
+  cycle_limits.py status --cycle <cycle.md>
+Exit codes: 0 allowed (status: printed), 1 refused, 2 unreadable input.
+"""
+import argparse
+import re
+import sys
+
+ROUND_LIMIT = 3
+HALT_LIMIT = 3
+CYCLE_BUDGET = 8
+COUNTER = {"G1": "G1", "GUX": "GUX", "G2": "G2·2R", "G2R": "G2·2R", "GT": "GT", "DQA": "DQA", "G3": "G3"}
+GATE = re.compile(r"\b(G2R|G2|G1|GUX|GT|G3|DQA|Design QA)\b", re.IGNORECASE)
+SLICE = re.compile(r"(?<![A-Za-z0-9])S\d+[a-z]*(?![A-Za-z0-9])")
+FAIL = re.compile(r"\bFAIL\b")
+HALTED = re.compile(r"\bHALTED\b")
+OPTIONS = ("split the slice into smaller slices (ABSD:ARCH-27), defer it to a later cycle, the user's written risk "
+           "acceptance, or park (Mode P); another round of the same scope is not an option (ABSD:PIPE-10)")
+
+
+class InputError(Exception):
+    pass
+
+
+def cells(line: str) -> list[str]:
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+
+
+def section_rows(text: str, heading: str) -> tuple[list[str], list[list[str]]]:
+    """(lower-cased header, data rows) of the first table under the first '## <heading>' section."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if re.match(r"^##\s+" + re.escape(heading), line, re.IGNORECASE)), None)
+    if start is None:
+        raise InputError(f"no '## {heading}' section in cycle.md")
+    header: list[str] = []
+    rows: list[list[str]] = []
+    for line in lines[start + 1:]:
+        if line.startswith("## "):
+            break
+        if not line.lstrip().startswith("|"):
+            if header:
+                break
+            continue
+        row = cells(line)
+        if not header:
+            header = [cell.lower() for cell in row]
+        elif all(re.fullmatch(r":?-+:?", cell) for cell in row if cell):
+            continue
+        else:
+            rows.append(row)
+    return header, rows
+
+
+def column(header: list[str], word: str, default: int) -> int:
+    return next((i for i, name in enumerate(header) if name.startswith(word)), default)
+
+
+def key_of(gate_cell: str) -> tuple[str, str] | None:
+    match = GATE.search(gate_cell)
+    if not match:
+        return None
+    name = match.group(1).upper().replace("DESIGN QA", "DQA")
+    sliced = SLICE.search(gate_cell[match.end():]) or SLICE.search(gate_cell)
+    return COUNTER[name], sliced.group(0) if sliced else ""
+
+
+def counts(text: str) -> tuple[dict, int, int]:
+    """({(counter, slice): FAIL rounds}, FAIL rounds in total, Builder halts)."""
+    header, rows = section_rows(text, "Gate ledger")
+    gate_col, verdict_col = column(header, "gate", 0), column(header, "verdict", 2)
+    rounds: dict = {}
+    for row in rows:
+        key = key_of(row[gate_col] if gate_col < len(row) else "")
+        if key and verdict_col < len(row) and FAIL.search(row[verdict_col]):
+            rounds[key] = rounds.get(key, 0) + 1
+    halts = 0
+    try:
+        header, rows = section_rows(text, "Invocation log")
+    except InputError:
+        rows = []
+    agent_col, status_col = column(header, "agent", 2), column(header, "reply", 5)
+    for row in rows:
+        agent = row[agent_col] if agent_col < len(row) else ""
+        status = row[status_col] if status_col < len(row) else ""
+        if "builder" in agent.lower() and HALTED.search(status):
+            halts += 1
+    return rounds, sum(rounds.values()), halts
+
+
+def label(key: tuple[str, str]) -> str:
+    return key[0] + (f"·{key[1]}" if key[1] else "")
+
+
+def check(text: str, step: str, slice_id: str) -> tuple[bool, str]:
+    rounds, total, halts = counts(text)
+    if step == "build":
+        if halts >= HALT_LIMIT:
+            return False, f"REFUSED Builder resume: halts {halts}/{HALT_LIMIT} — escalate to the user; options: " + OPTIONS
+        return True, f"ALLOWED Builder resume: halts {halts}/{HALT_LIMIT}"
+    key = (COUNTER[step], slice_id)
+    used = rounds.get(key, 0)
+    if used >= ROUND_LIMIT:
+        return False, f"REFUSED {label(key)} round {used + 1}: {used}/{ROUND_LIMIT} FAIL rounds — options: " + OPTIONS
+    if total >= CYCLE_BUDGET:
+        return False, (f"REFUSED {label(key)}: the cycle spent its {CYCLE_BUDGET} FAIL rounds — cut scope (defer slices "
+                       "to a later cycle) or park; options: " + OPTIONS)
+    return True, (f"ALLOWED {label(key)} round {used + 1} ({used}/{ROUND_LIMIT} FAIL rounds) · cycle FAIL rounds "
+                  f"{total}/{CYCLE_BUDGET} · halts {halts}/{HALT_LIMIT}")
+
+
+def status(text: str) -> str:
+    rounds, total, halts = counts(text)
+    parts = [f"{label(key)} {n}/{ROUND_LIMIT}" for key, n in sorted(rounds.items())] or ["no FAIL round"]
+    return " · ".join(parts) + f" · cycle FAIL rounds {total}/{CYCLE_BUDGET} · halts {halts}/{HALT_LIMIT}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    run = commands.add_parser("check", help="may this gate round or Builder resume start?")
+    run.add_argument("--cycle", default="absd-project/working/cycle.md")
+    run.add_argument("--next", required=True, choices=["G1", "GUX", "G2", "G2R", "GT", "DQA", "build"])
+    run.add_argument("--slice", default="", help="the slice the round reviews (S2, S2a); omit for a whole-cycle gate")
+    show = commands.add_parser("status", help="print every counter")
+    show.add_argument("--cycle", default="absd-project/working/cycle.md")
+    args = parser.parse_args(argv)
+    try:
+        with open(args.cycle, encoding="utf-8") as f:
+            text = f.read()
+        if args.command == "status":
+            print(status(text))
+            return 0
+        if args.slice and not SLICE.fullmatch(args.slice):
+            raise InputError(f"--slice {args.slice}: expected S<n>, optionally with a letter (S2, S2a)")
+        allowed, message = check(text, args.next, args.slice)
+    except (OSError, InputError) as error:
+        print(f"::error::{error}")
+        return 2
+    print(message)
+    return 0 if allowed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

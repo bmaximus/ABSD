@@ -3,6 +3,33 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.0.0 — 2026-11-26
+
+Divide and conquer, from the 2.7.1 benchmark run (proposal benchmark-2.7.1-findings-2026-11-25). Ledger: LL-76.
+
+- **Overview first, then slices (ARCH-27, new)**: the Architect writes a short overview — parts, data model,
+  contracts, cross-cutting decisions and a §20.0 slice plan (S1 the walking skeleton; one concern and ≤ 6 WPs per
+  slice) — reviewed once and frozen; each slice then gets its own blueprint, Gate 2R, Plan & Bind, Gate T, Build and
+  Verify, in plan order; Design QA ∥ Audit over all slices closes the cycle. A slice that does not converge is split
+  (S2 → S2a, S2b) or deferred, never given another round. Foundation steps 4–7 follow the same loop; deploy, backup
+  and similar capabilities get slices of their own.
+- **Bounded re-reviews (ARCH-28, new)**: after round 1 the Auditor reviews only the delta or the slice; a new finding
+  in passed, unchanged text is Minor unless Critical; each AR names a trigger and an outcome.
+- **Limits enforced by a tool (PIPE-10, new)**: `absd/tooling/cycle_limits.py check` before every gate round and
+  Builder resume; 3 FAIL rounds per gate and slice, 8 per cycle, 3 halts; at a limit only split, defer, written
+  acceptance or park; a standing answer never extends a limit; every owner question carries a recommendation, batched
+  per gate.
+- **Narrow Builder gaps**: a blueprint CLR goes to a delta of the halted slice and a review of that delta only; Gate 1
+  and Gate UX re-pass only when their artifact changes.
+- Tooling: `trace_check.py` gate2 checks that every requirement sits in exactly one slice row; gateT `--slice Sn`
+  defers ids named only in later slices. Skeletons: architecture §20.0 slice plan; cycle.md gate cells carry the
+  slice (`G2R·S2`).
+- Migration: a cycle in flight keeps its route; the next cycle starts with an overview. A product's existing
+  `architecture.md` without §20.0 reads as one slice.
+- MAJOR: the Mode F and B routes and the gate structure change.
+- Kit acceptance: 2.7.1 scored REGRESSION against 2.4.0 (benchmark/results/2.7.1.json); 3.0.0 is tagged only after
+  its own run (ENR-14).
+
 ## 2.7.1 — 2026-11-18
 
 Fixes from the 2.7.0 benchmark run (proposal benchmark-2.7.0-findings-2026-11-18). Ledger: LL-75.

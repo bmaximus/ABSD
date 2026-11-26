@@ -34,7 +34,9 @@ Gates (artifacts read from --working):
            the catalogue never uses (UTC-5, SHA-256, ISO-8601) are listed in a notice instead.
   gate2    every requirement in scope, every DEF defined in defect.md (whenever it is in --working), every UJ/SCR
            defined in design.md and every EXT referenced in the requirement source is referenced in architecture.md;
-           it defines at least one WP.
+           it defines at least one WP; with a §20.0 slice plan (a table whose first column is Slice), every
+           requirement in scope sits in exactly one slice row (ABSD:ARCH-27). gateT --slice Sn: ids named only in
+           rows after Sn are due at their own slice.
   gateT    test_plan.md defines at least one TC (none while every DEF binds at re-bind), each TC id once; every AC
            in scope, every NF and BR requirement in scope, every DEF defined in defect.md (whenever it is in --working — or its "### DEF-n" Reproduce section says
            "binds at re-bind: <TCs>"), every UJ/SCR defined in design.md and every EXT referenced in architecture.md is referenced in a TC row; every TC has an oracle source (SPEC:… FACT:… CHAR:…) on its row
@@ -552,6 +554,13 @@ def gate2(working: str, catalogue_path: str, facts_path: str = "") -> Result:
     result.checks.append(coverage(f"every EXT referenced in {source.label} is referenced in architecture.md",
                                   source.referenced("ext"), designed.referenced("ext")))
     result.checks.append(at_least_one("architecture.md defines at least one WP", architecture.defined("wp")))
+    plan = slice_plan(architecture)
+    if plan:   # ABSD:ARCH-27: every requirement in scope sits in one slice
+        rows = [row for _, row in plan]
+        placed = {token for row in rows for token in referenced_in(row, "requirement")}
+        twice = sorted((r for r in requirements if sum(r in referenced_in(row, "requirement") for row in rows) > 1), key=natural)
+        result.checks.append(coverage("every requirement in scope is in a row of the §20.0 slice plan", requirements, placed))
+        result.checks.append(Check("no requirement sits in two slices", len(requirements), twice, noun="in two slices"))
     issue_count, open_issues = blocking_spec_defects(architecture)
     result.checks.append(Check("no blocking upstream issue in architecture.md is open", issue_count, open_issues,
                                noun="open"))
@@ -643,7 +652,7 @@ def blocking_spec_defects(plan: Doc) -> tuple[int, list[str]]:
     return count, found
 
 
-def gate_t(working: str, catalogue_path: str, facts_path: str = "") -> Result:
+def gate_t(working: str, catalogue_path: str, facts_path: str = "", slice_id: str = "") -> Result:
     source, notes = requirement_source(working)
     architecture = artifact(working, "architecture.md", required=False)
     plan = artifact(working, "test_plan.md")
@@ -699,7 +708,50 @@ def gate_t(working: str, catalogue_path: str, facts_path: str = "") -> Result:
     result.checks += [oracle, resolved,
                       Check("no TSEAM defined in test_plan.md is open", len(seams), sorted(open_seams, key=natural), noun="open"),
                       Check("no blocking spec defect in test_plan.md is open", defect_count, defects, noun="open")]
+    if slice_id:
+        defer_to_later_slices(result, architecture, slice_id)
     return result
+
+
+SLICE_ID = re.compile(r"^S\d+[a-z]*$")
+
+
+def slice_plan(architecture: Doc | None) -> list[tuple[str, str]]:
+    """The slice plan (architecture §20.0): a table whose first header cell is "Slice"; (slice id, row text) in order."""
+    if architecture is None:
+        return []
+    for table in architecture.tables:
+        if table.header and table.header[0].strip(DECORATION).lower() == "slice":
+            return [(first_token(row[0]), " | ".join(row)) for row in table.rows if row and SLICE_ID.match(first_token(row[0]))]
+    return []
+
+
+def defer_to_later_slices(result: Result, architecture: Doc | None, slice_id: str) -> None:
+    """--slice Sn (ABSD:ARCH-27): an id named only in rows after Sn of the slice plan, and an AC of such a requirement,
+    is due at its own slice — it leaves the missing lists of this run. An id the plan never names stays due now."""
+    plan = slice_plan(architecture)
+    ids = [s for s, _ in plan]
+    if slice_id not in ids:
+        raise InputError(f"slice {slice_id} is not in the slice plan of architecture.md (§20.0 table, first column Slice)"
+                         + (f" — plan: {', '.join(ids)}" if ids else " — no slice plan found"))
+    cut = ids.index(slice_id) + 1
+    families = ("requirement", "ac", "uj", "scr", "ext", "def")
+    named_now = {token for _, row in plan[:cut] for family in families for token in referenced_in(row, family)}
+    named_later = {token for _, row in plan[cut:] for family in families for token in referenced_in(row, family)}
+    later = named_later - named_now
+    deferred: set = set()
+    for check in result.checks:
+        keep = []
+        for token in check.missing:
+            if token in later or (in_family(token, "ac") and requirement_of(token) in later and token not in named_now):
+                deferred.add(token)
+            else:
+                keep.append(token)
+        check.missing = keep
+    scope = "the last slice: everything is due" if cut == len(ids) else f"slices {', '.join(ids[cut:])} later"
+    result.title = f"{result.title} ({slice_id})"
+    result.notes.append(("notice", f"slice {slice_id} of {len(ids)} ({scope}); deferred to a later slice: "
+                         + (", ".join(sorted(deferred, key=natural)) if deferred else "none")))
 
 
 def open_findings(doc: Doc) -> tuple[int, list[str]]:
@@ -844,6 +896,8 @@ def main(argv: list[str] | None = None) -> int:
     gate.add_argument("--catalogue", default="absd-project/catalogue.md", help="requirement catalogue (gate1, gate-ux, gateT)")
     gate.add_argument("--external-facts", default="docs/testing/EXTERNAL-FACTS.md",
                       help="external-facts register: FACT: sources must be VERIFIED there (gateT; skipped with a notice when absent)")
+    gate.add_argument("--slice", default="", help="gateT only: check the slice plan's slices up to this one (e.g. S2); "
+                      "ids named only in later slice rows are due there (ABSD:ARCH-27)")
     check = commands.add_parser("check", parents=[common], help="every id of a family defined in A is referenced in B")
     check.add_argument("--ids", required=True, choices=list(FAMILIES))
     check.add_argument("--defined-in", required=True, help="comma-separated files or directories")
@@ -852,7 +906,10 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "gate":
-            result = GATES[args.name](args.working, args.catalogue, args.external_facts)
+            if args.slice and args.name != "gateT":
+                raise InputError("--slice applies to gateT only")
+            gate_args = (args.working, args.catalogue, args.external_facts) + ((args.slice,) if args.slice else ())
+            result = GATES[args.name](*gate_args)
         else:
             result = generic_check(args.ids, split_paths(args.defined_in), split_paths(args.referenced_in))
     except InputError as error:

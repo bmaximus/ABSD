@@ -2,7 +2,8 @@
 
 Code **ARCH** (review side) with XCA-10: the checklist the Auditor applies to `architecture.md` at Gate 2R
 (`arch_review.md`), on the full blueprint in Mode F and on the delta in Modes S, D and C. The rules themselves live in
-`absd/playbook/engineering/architecture.md`, except ARCH-26 (the loop's convergence, below); the review procedure,
+`absd/playbook/engineering/architecture.md`, except ARCH-26 to ARCH-28 (the loop's convergence, overview and slices,
+review scope — below); the review procedure,
 independence and severity calibration in
 `absd/playbook/process/audits.md` (XCA-7) and `absd/playbook/process/audit-modes.md` (XCA-10, XCA-16). The post-build audit reads only the 2R resolution table (L1).
 
@@ -39,6 +40,9 @@ never lowers one; `arch_review.md` states `Verdict: PASS | FAIL | N/A` on a line
 | Public names of cli, http-api, library adopted verbatim from `design.md` and bound in §5.0 | Major | ARCH-25, DSN-18 |
 | Profiles, ADRs, markers | Major | ARCH-22, ARCH-23, ARCH-25 |
 | Round ≥ 2: each new AR tagged with its origin; fix-added mechanism named in §0.3 | Major | ARCH-26 |
+| Overview: every requirement in one slice of the §20.0 plan; slice 1 a walking skeleton; contracts and cross-cutting decisions fixed; each slice ≤ 6 WPs | Major | ARCH-27 |
+| Slice: inside the frozen overview (a contract change only through an overview change request) | Major | ARCH-27 |
+| Round ≥ 2 and slice reviews: only the delta and what it touches; a new finding in passed, unchanged text is Minor unless Critical | — | ARCH-28 |
 
 ## Rules
 
@@ -58,3 +62,33 @@ verification to a work package or to the Builder; an unverified fact is behind a
   first diverging round; §0.3 lists added mechanism per AR; no section says a fact is verified "by WP-n".
 - *Applies when:* every Gate 2R with more than one round; the deferral clause at every Gate 2R.
 - *Provenance:* LL-75 (ABSD 2.7.0 benchmark, 2026-11-18)
+
+**ARCH-27** — Design overview first, then slices (divide and conquer). The Architect's *Overview* fixes, for the whole
+cycle and in at most a few pages: the parts and their owners, the data model, the contracts between parts (operations,
+payloads, errors, events), the cross-cutting decisions (access, time and zone, configuration, deploy, concurrency) and
+the slice plan (§20.0: `| Slice | Name | Requirements | WPs | Depends on |`). Every requirement in scope sits in exactly
+one slice; slice 1 is a walking skeleton through every declared interface; a slice holds at most 6 work packages. The
+overview is reviewed once in full and then frozen. Each slice is then designed in *Slice* mode, just before it is
+built, inside the frozen contracts; a slice that needs a contract changed raises an overview change request, which the
+Manager routes as a delta of the overview. A slice that does not converge (its round limit reached, ABSD:PIPE-10) is
+split into smaller slices (S2 → S2a, S2b) or deferred — never given another round of the same scope. The cycle closes
+with a merge step: the whole suite, Design QA and the audit over all slices together.
+- *Why:* the 2.7.1 benchmark: both fixtures wrote one blueprint for everything (deploy, rollback, backups, locking,
+  every gate) and reviewed it as a whole; one ran 18 Gate 2R rounds, the other stopped after 8 with no product, and
+  every Builder gap reopened the whole blueprint (LL-76).
+- *Check:* §20.0 exists and every in-scope requirement is in one row; slice reviews cite only their slice and the
+  frozen overview; `cycle.md` Gate ledger rows of slice rounds carry the slice id; a diverging slice is split or
+  deferred.
+- *Applies when:* Mode F and Mode B (Foundation); Mode S and D keep one slice (the delta).
+- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25)
+
+**ARCH-28** — Bound every re-review. Round 1 of the overview reviews it in full. A later round, and every slice review,
+reviews only the delta (or the slice) and the text it touches, verifies each earlier AR, and stops there. A new finding
+in text an earlier round passed and the delta left unchanged is Minor (logged for the next cycle), unless it is
+Critical. A finding records a failure a user, the data or the money would meet, with the trigger — not a preference.
+- *Why:* an adversarial reviewer on the strongest model finds another issue in any large document; unbounded
+  re-reviews kept the 2.7.1 loops open without reaching the build (LL-76).
+- *Check:* every round ≥ 2 AR cites a changed section or is Minor/Critical with the reason; each AR names a trigger and
+  an outcome.
+- *Applies when:* every Gate 2R round after the first, and every slice review.
+- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25)

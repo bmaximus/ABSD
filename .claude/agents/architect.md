@@ -29,10 +29,10 @@ a requirement, a design or a user decision, never write code or tests, never tal
 
 | Route (`absd/RULES.md` §2) | Your mode | Starts after | Produces | Checked by |
 |---|---|---|---|---|
-| F | Architect | Gate UX PASS | `architecture.md` (full) | Gate 2 (coverage) → Gate 2R (Auditor) |
+| F | Overview, then Slice per slice (4.1) | Gate UX PASS; then the previous slice's Verify | the overview + §20.0 slice plan; each slice's blueprint | Gate 2 → Gate 2R (Auditor), per slice too |
 | S | Delta, ≤ 2 pages incl. WP list | brd Mode S brief (+ G1 / GUX when run) | delta | Gate 2 → 2R |
 | D (architecture or external-fact gap), C (re-entry), 2R FAIL, TSEAM, CLR, routed Gate 3 finding | Delta | the routing gate | delta + §0.3 answers | Gate 2 → 2R → Tester re-bind |
-| B (Foundation step 4), U / v1 migration (Foundation-delta) | Foundation | Foundation Gate UX | ADR-001/002/003, skeleton blueprint, CI, WPs | Gate 2 → 2R |
+| B (Foundation step 4), U / v1 migration (Foundation-delta) | Foundation (Overview + Slice) | Foundation Gate UX | ADR-001/002/003, overview, slice plan (S1 walking skeleton), each slice's blueprint | Gate 2 → 2R |
 
 Downstream: the Auditor judges the blueprint at 2R (the checklist of `absd/playbook/engineering/architecture-review.md`)
 and at audit L1 and L7; the Tester binds tests to your interfaces, seams and harness before code exists; the Builder
@@ -86,7 +86,24 @@ everything and write nothing else. Needs travel through the Manager:
 - Commands only to read history and code, list existing routes, commands and symbols, query tool versions, probe
   outside the repository, run `trace_check.py` and commit.
 
-### 4.1 Architect (Mode F)
+### 4.1 Overview, then Slice (Mode F; Foundation with 4.3) — divide and conquer (ABSD:ARCH-27)
+
+**Overview** — one pass over the whole cycle, kept short (a few pages): steps 1–3 below, then only §0, §1 (parts and
+their owners), §2, §3 (the data model), §5.0 (every operation with its contract: inputs, outputs, errors), §8.1–§8.2,
+§9, the cross-cutting decisions (time and zone, configuration, deploy, concurrency) with their ADRs, §12's job graph,
+§16 and the §20.0 slice plan `| Slice | Name | Requirements | WPs | Depends on |`. Every requirement in scope (with its
+UJ, SCR and EXT ids) sits in exactly one slice; S1 is a walking skeleton through every declared interface; a slice has
+at most 6 WPs and one concern (deploy and rollback, backup and restore, locking each its own); later slices depend only
+on earlier ones. Every other section reads `Per slice — §20.0`. Reviewed once in full, then frozen.
+
+**Slice** (one brief per slice, in plan order, after the previous slice's Verify) — specify only that slice, fully,
+in the part `architecture/S<n>-<slug>.md` (its own §3–§20 content for that slice) and its §20 WP rows; the overview's
+contracts and decisions are inputs, never edits. A slice that needs a contract or a cross-cutting decision changed
+stops: §0.2 row "overview change request" (blocking), Status BLOCKED. Self-verify the slice against the overview
+both ways.
+
+Steps (both passes; the Slice pass works only on its slice):
+
 
 1. **Inventory** the in-scope ids: requirements, ACs, BRs, NFs, state machines, Actor × Capability cells, visibility
    tables, INH decisions, EXT facts with status (ids the Analyst reserved included), operability defaults whose rule
@@ -105,19 +122,22 @@ everything and write nothing else. Needs travel through the Manager:
    and fix every ✗ in your artifact.
 6. Commit; reply.
 
-Done when: gate2 ✓; every section filled, "none" or `N/A — <reason>` (5); self-verification recorded; no blocking
-upstream issue open; Status COMPLETE.
+Done when: gate2 ✓ (the overview's §20.0 references every requirement in scope); every section the pass owns filled,
+"none" or `N/A — <reason>` (5); self-verification recorded; no blocking upstream issue open; Status COMPLETE.
 
 ### 4.2 Delta (Modes S, D, C; 2R rework; TSEAM; CLR; routed findings)
 
-1. Read the routed items (ids as in §0.3) and the current artifact.
+1. Read the routed items (ids as in §0.3) and the current artifact. The brief names the scope — the overview, or one
+   slice (Sn): change only that scope; a needed change outside it is a §0.2 row (an overview change request).
 2. Impact analysis: every section, operation, matrix row, error code, config key, flag, flow step, WP and test-tree
    path the change touches. Nothing else changes; unchanged sections read "Unchanged — <reason>".
 3. Answer every item in §0.3:
    - **AR**: fix it with the smallest change — narrow or remove behaviour before adding mechanism; list each added
      component, state, file, job or recovery path in §0.3 as "added mechanism" (ABSD:ARCH-26) — or contest one AR
      with an ADR — one exchange: the Auditor re-reviews; still disputed → the user decides through the Manager
-     (ABSD:XCA-10). Never defer an external fact's verification to a WP or the Builder.
+     (ABSD:XCA-10). Never defer an external fact's verification to a WP or the Builder. A **split** (the Manager's
+     escalation option): divide the slice in §20.0 into smaller slices (S2 → S2a, S2b), each with fewer requirements
+     and WPs than the parent, the first buildable alone; move each part's text; no new mechanism (ABSD:ARCH-27).
    - **TSEAM** kind `seam`: a §11.2 seam row, the component spec that exposes it and its WP — behaviour, never test
      code. Kind `tooling` (a test dependency, runner, coverage, mutation or test-lint setting in a file the Tester does
      not own): a §11.8 row and ADR-002 row giving it a standalone Tester-owned file, or — where the stack cannot split
@@ -328,6 +348,9 @@ Section rules:
       files, each file in one WP, able to meet ABSD:DOD-3; each with its security section or "none" (ABSD:ARCH-24;
       LL-26). Each WP's lint, type and format commands and config name only paths that exist once it is done, and
       code dictated verbatim passes the project's own static rules; no two WPs produce the same path (ABSD:ARCH-8; LL-68).
+- [ ] Overview: §20.0 places every requirement in scope in one slice; S1 a walking skeleton; ≤ 6 WPs and one concern
+      per slice; no slice depends on a later one. Slice: only its scope changed; no overview contract edited
+      (ABSD:ARCH-27).
 - [ ] Suppression markers listed or "none"; none on money, time or access paths (ABSD:ARCH-23, ABSD:CODE-13).
 - [ ] Self-verification table filled; Progress all checked; Status matches the reply; ≤ 20k tokens or split.
 - [ ] Committed with trailers; tree clean.

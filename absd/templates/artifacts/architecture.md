@@ -246,6 +246,11 @@ The context.md §3 format; first match wins; specific globs first; owners builde
 ## 19. Suppression markers (ARCH-23) — | File | Symbol | Rule | Reason | Expiry | — or "none"
 
 ## 20. Work packages (ARCH-24)
+### 20.0 Slice plan (ARCH-27) — written by the Overview; every requirement in scope in one row; S1 = walking skeleton; ≤ 6 WPs and one concern per slice; a slice depends only on earlier ones; a split keeps the parent id with a letter (S2a, S2b)
+| Slice | Name | Requirements (+ UJ, SCR, EXT ids) | WPs | Depends on | Status (planned / designed / built / deferred — §17 row) |
+|---|---|---|---|---|---|
+
+### 20.1 Work packages — the Overview lists the S1 rows; each Slice pass adds its own
 | WP | Purpose | Files (create / modify) | Generated migrations | Introduces (new symbols) | Depends on | Delivers (requirement / AC / operation ids) | Security (threat rows · sinks · secrets · model calls touched, or "none") |
 |---|---|---|---|---|---|---|---|
 

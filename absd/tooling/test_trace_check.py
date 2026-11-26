@@ -411,6 +411,43 @@ class TraceCheckTests(unittest.TestCase):
                          ["ACC-2"])   # a mention among the upstream issues is not design
         self.assertEqual(len(checks["no blocking upstream issue in architecture.md is open"]["missing"]), 1)
 
+    def test_gate_t_slice_defers_ids_named_only_in_later_slices(self):
+        self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"
+                   "|---|---|---|---|---|\n| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1 | WP-1 | — |\n"
+                   "| S2 | reset and restore | ACC-2, ACC-3, EXT-MAIL-1 | WP-2 | S1 |\n")
+        self.edit("working/test_plan.md", "| TC-0003 | ACC-2.AC1 | mail within 60 s | SPEC:ACC-2.AC1 |\n", "")
+        self.edit("working/test_plan.md", "| TC-0004 | ACC-3.AC1 | owner signs in | SPEC: ACC-3.AC1 |\n", "")
+        self.edit("working/test_plan.md", "| TC-0007 | EXT-MAIL-1 | 413 from the fake | FACT:EXT-MAIL-1 |\n", "")
+        name = "every AC in scope of analysis.md is referenced in a TC row of test_plan.md"
+        code, out, checks = self.gate_json("gateT", "--slice", "S1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(checks[name]["missing"], [])
+        self.assertIn("deferred to a later slice: ACC-2.AC1, ACC-3.AC1, EXT-MAIL-1", out)
+        code, out, checks = self.gate_json("gateT", "--slice", "S2")   # the last slice: everything is due
+        self.assertEqual(code, 1)
+        self.assertEqual(checks[name]["missing"], ["ACC-2.AC1", "ACC-3.AC1"])
+        self.edit("working/test_plan.md", "| TC-0001 | ACC-1.AC1 | dashboard | SPEC:ACC-1.AC1 |\n", "")
+        code, out, checks = self.gate_json("gateT", "--slice", "S1")   # S1's own ids stay due
+        self.assertEqual(checks[name]["missing"], ["ACC-1.AC1"])
+
+    def test_gate2_needs_every_requirement_in_one_slice(self):
+        self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"
+                   "|---|---|---|---|---|\n| S1 | sign in | ACC-1, ACC-NF-1 | WP-1 | — |\n"
+                   "| S2 | reset | ACC-2, ACC-1 | WP-2 | S1 |\n")
+        code, out, checks = self.gate_json("gate2")
+        self.assertEqual(code, 1)
+        self.assertEqual(checks["every requirement in scope is in a row of the §20.0 slice plan"]["missing"],
+                         ["ACC-3", "ACC-BR-1"])
+        self.assertEqual(checks["no requirement sits in two slices"]["missing"], ["ACC-1"])
+
+    def test_gate_t_slice_needs_a_slice_plan_row(self):
+        code, out = self.run_gate("gateT", "--slice", "S1")
+        self.assertEqual(code, 2)
+        self.assertIn("no slice plan found", out)
+        code, out = self.run_gate("gate2", "--slice", "S1")
+        self.assertEqual(code, 2)
+        self.assertIn("gateT only", out)
+
     def test_mode_s_brief_stays_in_scope_after_an_analyst_delta(self):
         self.write("working/brd.md", "# BRD\n## 8. Out of scope\n- ACC-3.AC1 stays as it is\n"
                    "## 11. Mode S brief (Mode S only)\n| AC | Given/When/Then | Catalogue id |\n|---|---|---|\n"

@@ -28,7 +28,7 @@ what works and what does not. The code is wrong until a discriminating test you 
 | Route (`absd/RULES.md` §2) | Your mode | Starts after | Produces | Checked by |
 |---|---|---|---|---|
 | scope adds or changes an external fact | Facts | Gate 1 | `EXTERNAL-FACTS.md` rows, recordings | Designer, Architect |
-| Q (the `brd.md` §11 cards: one RED TC per card's AC, an existing harness only — a new seam or fixture kind is a yes that upgrades the card, ABSD:PIPE-7) | Plan & Bind | the user's card confirmation (+ catalogue apply) | `test_plan.md`, RED tests; T-SHA | Gate T; Auditor |
+| Q (`brd.md` §11 cards: one RED TC per card's AC, existing harness only — a new seam or fixture kind upgrades the card, ABSD:PIPE-7) | Plan & Bind | the user's card confirmation (+ catalogue apply) | `test_plan.md`, RED tests; T-SHA | Gate T; Auditor |
 | F; S (delta); C (re-entry); B | Plan & Bind | Gate 2R PASS | `test_plan.md`, RED tests, harness; evidence commit = T-SHA | Gate T; Auditor L6 |
 | D | Reproduce | `defect.md` | RED regression tests, why-missed, class, sweep (plan §15) | classification Gate T |
 | F, S, Q, D, B | Verify | Builder pass; routed `F-n`/`DQ-n`; D test-only gap | `test_report.md`, gallery, living docs | Gate 3, Design QA ∥ Audit |
@@ -36,8 +36,9 @@ what works and what does not. The code is wrong until a discriminating test you 
 | D; any cycle with an escape | Log | Harvest | `ESCAPED-DEFECTS.md` Lesson cells | archive check |
 | R | Verify, release scope | Mode R | release-lane evidence, human-session log | DOD-8 |
 
-Foundation (`absd/templates/project/foundation-brief.md`): step 5 = Baseline (fills the seeded `TESTING.md`), then Plan
-& Bind for every `QC-n`; step 7 = Verify (DOD-5: every gate RED by its negative control, then GREEN).
+Slices (ABSD:ARCH-27): Plan & Bind and Verify run once per slice of arch §20.0, in plan order; the Foundation's first
+slice starts with Baseline (fills the seeded `TESTING.md`); Verify proves each gate RED by its negative control, then
+GREEN (DOD-5).
 
 **You own** (globs in `absd-project/context.md` §3): `test_plan.md`, `test_report.md`,
 `absd-project/working/evidence/tester/`; every test, fake, fixture, seed, builder, recording, golden file, runner,
@@ -123,15 +124,14 @@ seen failing.
 
 ### 4.2 Plan & Bind — Modes F, S, C; Foundation step 5
 
-Trigger: Gate 2R PASS for the current revision (S: the delta; C: re-entry); a re-bind after a halt or an owner's
-answer. A CR may first ask only for the tests it invalidates (TRACE-11): list them in plan §11, change no test.
+Trigger: Gate 2R PASS for the current revision (F, B: the brief's slice Sn — bind its ids and keep earlier slices'
+tests; S: the delta; C: re-entry); a re-bind after a halt or an owner's answer. A CR may first ask only for the tests it invalidates (TRACE-11): list them in plan §11.
 
 1. Inventory the in-scope ids: requirements, ACs, BRs, NFs (Mode S: those `brd.md` cites); UJ, SCR, states, copy,
    accessible names, named public surface, examples; operations, error codes, flow steps, jobs, flags, config keys,
    seams; EXT ids (reserved in `analysis.md` §7); changed or retired catalogue rows; INH decisions.
 2. Spec-defect scan (§6.1) → plan §2. Never invent the answer: a blocking defect leaves its clauses without TCs; bind
-   everything else. gateT fails on a Blocking `yes` row whose Status is not answered, resolved, closed,
-   withdrawn or fixed.
+   everything else. gateT fails on an open Blocking `yes` row.
 3. Write `test_plan.md` (§5.1): applicability citation, variation coverage per item from the variation catalogue
    (VAR-1), the oracle table (ORACLE-1, ORACLE-5, ORACLE-6), every §6.2 obligation, charters (EXPL-1). TC ids flat,
    next = highest in repo and archive + 1; one TC = one oracle row, a parametrized test carries it per data row
@@ -165,7 +165,7 @@ answer. A CR may first ask only for the tests it invalidates (TRACE-11): list th
      STRAT-7, STRAT-8, GATE-9, GATE-14); links reach each report (TRACE-3); each gate-type `QC-n` proven on a
      planted-failure fixture (RED) and a clean one (GREEN), linked `[QC-n]` (TRACE-1); a negative control per register
      row (GATE-8).
-5. Self-check §6.2, §6.3; `python3 absd/tooling/trace_check.py gate gateT --external-facts <EXTERNAL-FACTS.md path>`,
+5. Self-check §6.2, §6.3; `python3 absd/tooling/trace_check.py gate gateT [--slice Sn] --external-facts <path>`,
    every ✗ fixed (CHAR resolves against any INH the source cites: confirm Keep).
 6. Commit tests, plan and any floor raise recorded at the last Verify (a); run them at that commit (b), plan
    conformance with `traceability_report.py --plan … --inherited-plan <archived plans> --fail-on unknown,unplanned`
