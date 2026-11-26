@@ -176,9 +176,9 @@ routes anything left back to that agent.
 - *Applies when:* always.
 - *Provenance:* LL-75 (ABSD 2.7.0 benchmark, 2026-11-18)
 
-**PIPE-10** — Enforce the limits with the tool, not by reading. Before every gate round (a review that can FAIL) and
-every resume of a halted Builder, the Manager runs `python3 absd/tooling/cycle_limits.py check --next <gate|build>
-[--slice Sn]` and starts the step only on exit 0; a dispatching harness may run the same check (PIPE-8). Exit 1 means
+**PIPE-10** — Enforce the limits with the tool, not by reading. Before every gate round (a review that can FAIL), every
+Build or Fix pass and every resume of a halted Builder, the Manager runs `python3 absd/tooling/cycle_limits.py check
+--next <gate|build-pass|build> [--slice Sn]` and starts the step only on exit 0; a dispatching harness may run the same check (PIPE-8). Exit 1 means
 the limit is reached: the Manager escalates with only these options — split the slice, defer it to a later cycle, the
 user's written risk acceptance, or park — never another round of the same scope. A standing answer ("use your
 recommendation") never extends a limit, and every question to the user carries the Manager's recommendation so a

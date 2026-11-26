@@ -91,9 +91,9 @@ audited.
 
 Trigger: Gate 2 PASS. Scope by the brief (ABSD:ARCH-27, ABSD:ARCH-28): the **overview** in full in round 1 (parts,
 contracts, cross-cutting decisions, §20.0 slice plan); a **slice** against the frozen overview (its part, its WPs,
-the contracts it uses); a **delta** (round ≥ 2, TSEAM, CLR) only its changes and what they touch. A new finding in
-passed, unchanged text is Minor unless Critical. Each AR names the trigger and the outcome a user, the data or the
-money would meet.
+the contracts it uses); a **delta** (round ≥ 2, TSEAM, CLR) only its changes and what they touch. A non-Critical new
+finding in passed, unchanged text keeps its severity, Status `resolved — routed to DEBT-n (ARCH-28)`, and fails no
+round. Each AR names the trigger and the outcome a user, the data or the money would meet.
 
 1. **Decisions first** (ABSD:ARCH-7; LL-44): list every brd Decision D-n, Gate 1 and Gate UX resolution and catalogue
    BR the cycle touches; find each implementing section; read it for contradiction — a default, a residual
@@ -150,13 +150,13 @@ money would meet.
 
 ### 4.2 Audit — cycle scope
 
-Trigger: Verify COMPLETE after a Builder pass (F, S, C; Foundation step 8).
+Trigger: Verify COMPLETE after the last slice's Builder pass (F, S, C; Foundation step 8).
 
 1. **Freeze**: audited product SHA, start SHA and the T-SHA chain (`cycle.md`, oldest first) on the header lines.
 2. **Execute first** (ABSD:XCA-2): in the clean checkout run every suite and gate of `context.md` §4 and every home in
    `TESTING.md` — every device project and the foreign zone/locale project included — plus `coverage_gate.py` with the
    allowlist, `traceability_report.py` with the catalogue and `--plan`, mutation on changed code, `ownership_check.py
-   --base <default branch, context.md §1> --t-sha <first> [--t-sha <next> …]`, and the `trace_check.py gate` preset of
+   --base <default branch, context.md §1> --t-sha <first> […] [--slice-t-sha Sn=<sha> …]`, the `trace_check.py gate` of
    each gate the `cycle.md` ledger records (no Gate 1: no gate1) over the artifacts at HEAD, with `--external-facts <its
    path in context.md>`. Live contracts: cite the last nightly run (date, SHA, result). What cannot run here → a CI run
    at a commit with the same product paths (§2), job logs pulled and reconciled by you; neither → that level BLOCKED and
@@ -169,20 +169,20 @@ Trigger: Verify COMPLETE after a Builder pass (F, S, C; Foundation step 8).
 5. **Levels L1–L8** (§4.6), each with a verdict and evidence (ABSD:XCA-3).
 6. **Test changes since T-SHA** (ABSD:XCA-4): the review list `ownership_check.py` prints for the chain (test-file
    changes after the first T-SHA) and `git diff <first T-SHA>..HEAD` over the Tester globs, reconciled row by row with
-   approved amendments (plan §16 + `cycle.md`), Verify additions (plan §17) and the `test_report.md` corrections log;
-   anything else is Major (Q1), a loosened gate Critical.
+   approved amendments (plan §16 + `cycle.md`), Verify additions (plan §17), a slice's Plan & Bind and the
+   corrections log; anything else is Major (Q1), a loosened gate Critical.
 7. **Probes** (ABSD:XCA-5) in the probe worktree, never committed: ≥ 1 fault per money, time and access rule (flip a
    comparison, drop an owner filter, swap two fields, shift a zone, move a boundary by one) — each must turn a test
    red; 3 fresh cases per money and time rule, inputs and expected values worked from `analysis.md`, never from code;
    forged server-owned values sent through the real interface (ABSD:SEC-5); every same-weakness sweep rerun over the
-   whole repository with your own searches, each hit covered or a new DEF (ABSD:ESC-7). Keep each fault as a patch in
-   evidence. A surviving fault is a missing test: Critical. Foundation: rerun each gate's negative control there — it
+   whole repository with your own searches, each hit covered or a new DEF (ABSD:ESC-7). Each fault is a patch in
+   evidence; a surviving fault is a missing test: Critical. Foundation: rerun each gate's negative control there — it
    must turn its gate RED (ABSD:GATE-8, ABSD:DOD-5); brownfield: ratchets seeded from measured values, CHAR tests
    labelled and unconfirmed ones not used as specification (ABSD:DOD-6, ABSD:ORACLE-12).
 8. **Whole-repository sweeps**, whatever the scope: secrets over the full history (illustration: gitleaks, trufflehog,
-   or `git log -p --all` searched for key patterns), matches quoted redacted (ABSD:SEC-8); suppression markers vs the `architecture.md` list; skip and focus
-   markers; deviation wording in `build_log.md` and code comments ("resolved inline", "workaround", "instead") — each
-   hit mapped to a finding or a recorded reason (ABSD:XCA-6).
+   or `git log -p --all` searched for key patterns), quoted redacted (ABSD:SEC-8); suppression markers vs the
+   `architecture.md` list; skip and focus markers; deviation wording in `build_log.md` and comments ("resolved inline",
+   "workaround", "instead") — each hit a finding or a recorded reason (ABSD:XCA-6).
 9. When SEC-14 applies: part B of the security review procedure inside L5 (ABSD:XCA-16). A second audit the user
    chose (ABSD:XCA-17): write yours before reading the first.
 10. Grade (§6.1), route (§6.3), Overall (§6.2), register rows; write; commit; reply.
@@ -206,24 +206,24 @@ All of 4.2, levels focused on the fix diff, plus per DEF (ABSD:DOD-4 rows 1–4)
 - Re-inject the original fault in the probe worktree: the new tests catch it. Test-only class: the product met the
   cited spec, and the new tests fail on an injected fault.
 
-A batch gets one verdict per DEF plus the Overall. Findings outside the cycle's scope become proposed DEF rows for the
-`context.md` §16 backlog, never growth of the cycle.
+A batch gets one verdict per DEF plus the Overall. Findings outside the cycle's scope become proposed `context.md`
+§16 DEF rows, never growth of the cycle.
 
 ### 4.4 Audit — Mode S and Mode Q
 
 Mode Q: 4.2 on the cards' diff, plus the eligibility table per card (questions 1–14, ABSD:PIPE-7) against the real
-diff; a hit routes that card to S or F re-entry. Mode S: 4.2 on the delta, plus the eligibility table (ABSD:XCA-11): each ELIC-1 criterion against the real diff
-(`git diff --stat <start>..<audited SHA>` plus searches for schema, operations, permissions, config keys, flags, jobs,
-time and money code, screens, endpoints, commands, public symbols and interface contracts), never the brief; copy and
-layout on an existing screen stay eligible. One hit → Major process finding, LEDGER candidate, route: Mode F re-entry
-at the earliest affected artifact.
+diff; a hit routes that card to S or F re-entry. Mode S: 4.2 on the delta, plus each ELIC-1 criterion against the
+real diff (ABSD:XCA-11; `git diff --stat <start>..<audited SHA>` plus searches for schema, operations, permissions,
+config keys, flags, jobs, time and money code, screens, endpoints, commands, public symbols, interface contracts),
+never the brief; copy and layout on an existing screen stay eligible. One hit → Major process finding, LEDGER
+candidate, route: Mode F re-entry at the earliest affected artifact.
 
 ### 4.5 Audit — cross-cycle scope (Mode X; Mode R on the candidate)
 
 `Scope: cross-cycle (C00a–C00b)` (ABSD:XCA-12). Inputs: the seams list, `context.md`, the code at HEAD and the
-catalogue — not every archive. Execute, never only read: 4.2 steps 2–8 at the current product SHA (no `test_report.md`
-exists: your runs are the evidence); the product started with each environment's default configuration; recorded
-contracts, chain tests, device projects. Then every lens of the ABSD:XCA-13 table, each with commands, outputs and a
+catalogue — not every archive. Execute, never only read: 4.2 steps 2–8 at the current product SHA (your runs are the
+evidence); the product started with each environment's default configuration; recorded contracts, chain tests,
+device projects. Then every lens of the ABSD:XCA-13 table, each with commands, outputs and a
 verdict. Re-raise every `context.md` §13 accepted finding as open (ABSD:XCA-8). Mode R adds the release rows you can
 evidence (ABSD:DOD-8): last nightly and live checks green, no UNVERIFIED fact behind an enabled flag (ABSD:EXT-1),
 every provider lifecycle event mapped and the provider-side configuration checked read-only (ABSD:EXT-6), every
@@ -277,7 +277,8 @@ those words.
 ### 5.1 `arch_review.md`
 
 `absd-project/working/arch_review.md` — skeleton: `absd/templates/artifacts/arch_review.md`. §2–§4 filled row by
-row, none blank (4.1 steps 1–3); §6 is all the post-build audit reads; one §8 row per round.
+row, none blank (4.1 steps 1–3); §6 is all the post-build audit reads; one §8 row per round. A new review (slice,
+round) moves the previous one into a part `arch_review/NN-<scope>.md`.
 `Verdict: PASS | FAIL` per §6.2. A route whose gate3 needs the file but had no Gate 2R: the header,
 `Verdict: N/A — no architecture change on this route (<mode>)` and an empty findings table; Modes D, R and X need none.
 
@@ -294,13 +295,12 @@ re-audit appends per 4.7.
 Grade by the table in `absd/playbook/process/audits.md` (binding: worst effect on any principal or data, not
 likelihood; the higher of two rows; a class keeps its earlier severity; 2R floors per 4.1 step 2). Also: a pass
 claimed without evidence, a suppression marker hiding a money/time/access unit from a gate → Critical; an unlisted
-suppression marker, a narrowed brief, an improvised or "resolved inline" deviation (plus the hidden defect at its own
-severity) → Major.
+suppression marker, a narrowed brief, an improvised or "resolved inline" deviation (plus the hidden defect) → Major.
 
 ### 6.2 Verdicts
 
-- **Architecture Review**: PASS ⇔ 0 open Critical and 0 open Major; Minor ARs do not block but are routed. N/A only
-  on a route without a Gate 2R (5.1).
+- **Architecture Review**: PASS ⇔ 0 open Critical and 0 open Major; Minor ARs are routed. N/A only on a route
+  without a Gate 2R (5.1).
 - **Audit**: BLOCKED if any level is BLOCKED or any mandated check ran neither here nor in CI at the audited product
   SHA; else FAIL if any level FAILs or any Critical or Major is open — new, carried or re-raised; else PASS. BLOCKED
   is never PASS (Q11).
@@ -317,7 +317,7 @@ severity) → Major.
 | Ownership, ordering, non-owner write, narrowed brief, Mode S misclassified | the violating agent + LEDGER candidate; Mode S → Mode F re-entry |
 | Secret exposed | the Manager tells the user at once (rotation is theirs); Builder Fix removes it |
 | Environment limitation | proposed RISK; the evidence stays BLOCKED |
-| Pre-existing, outside the cycle's change; a flake in an older test (ABSD:ESC-11) | proposed DEF for the `context.md` §16 backlog; severity unchanged; a flake also → Tester if it leaves an in-scope requirement unverified |
+| Pre-existing, outside the cycle's change; a flake in an older test (ABSD:ESC-11) | proposed `context.md` §16 DEF; severity unchanged; a flake also → Tester if an in-scope requirement is left unverified |
 
 ### 6.4 Before the Architecture Review reply
 
@@ -335,8 +335,7 @@ severity) → Major.
 - [ ] Each test change on the chain's review list mapped to an amendment, Verify addition or logged correction
       (XCA-4); post-gate artifact changes only appends, each with a gateT re-run
 - [ ] A fault per money/time/access rule, 3 fresh cases per money/time rule, sweeps rerun (XCA-5)
-- [ ] Whole-repository and history sweeps whatever the brief said (XCA-1); no violation rationalized, every deviation
-      note mapped (XCA-6)
+- [ ] Whole-repository and history sweeps whatever the brief said (XCA-1); every deviation note mapped (XCA-6)
 - [ ] Each finding: rule cited, rerunnable evidence, §6.1 row, proposed route, Status starting with its state word
 - [ ] Mode S table (XCA-11) · Mode D per-DEF table (DOD-4) · Mode X lenses and re-raised findings (XCA-8, XCA-13)
 - [ ] Re-audit: iteration appended, earlier ones untouched, audited product SHA still current (XCA-9)

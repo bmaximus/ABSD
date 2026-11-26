@@ -1,7 +1,8 @@
 # Architecture review (Gate 2R)
 
 Code **ARCH** (review side) with XCA-10: the checklist the Auditor applies to `architecture.md` at Gate 2R
-(`arch_review.md`), on the full blueprint in Mode F and on the delta in Modes S, D and C. The rules themselves live in
+(`arch_review.md`), on the overview and on each slice in Modes F and B (ARCH-27), and on the delta in Modes S, D
+and C. The rules themselves live in
 `absd/playbook/engineering/architecture.md`, except ARCH-26 to ARCH-28 (the loop's convergence, overview and slices,
 review scope — below); the review procedure,
 independence and severity calibration in
@@ -10,7 +11,7 @@ independence and severity calibration in
 ## Checklist
 
 The Auditor checks each row against its rules, records each miss as an AR citing `ABSD:ARCH-n`, may raise a severity,
-never lowers one; `arch_review.md` states `Verdict: PASS | FAIL | N/A` on a line outside any table.
+never lowers one (ARCH-28 changes where a late finding goes, never its severity); `arch_review.md` states `Verdict: PASS | FAIL | N/A` on a line outside any table.
 
 | Item | Severity if missing | Rules |
 |---|---|---|
@@ -42,7 +43,7 @@ never lowers one; `arch_review.md` states `Verdict: PASS | FAIL | N/A` on a line
 | Round ≥ 2: each new AR tagged with its origin; fix-added mechanism named in §0.3 | Major | ARCH-26 |
 | Overview: every requirement in one slice of the §20.0 plan; slice 1 a walking skeleton; contracts and cross-cutting decisions fixed; each slice ≤ 6 WPs | Major | ARCH-27 |
 | Slice: inside the frozen overview (a contract change only through an overview change request) | Major | ARCH-27 |
-| Round ≥ 2 and slice reviews: only the delta and what it touches; a new finding in passed, unchanged text is Minor unless Critical | — | ARCH-28 |
+| Round ≥ 2 and slice reviews: only the delta and what it touches; a non-Critical finding in passed, unchanged text routed to DEBT, not failing the round | — | ARCH-28 |
 
 ## Rules
 
@@ -84,8 +85,12 @@ with a merge step: the whole suite, Design QA and the audit over all slices toge
 
 **ARCH-28** — Bound every re-review. Round 1 of the overview reviews it in full. A later round, and every slice review,
 reviews only the delta (or the slice) and the text it touches, verifies each earlier AR, and stops there. A new finding
-in text an earlier round passed and the delta left unchanged is Minor (logged for the next cycle), unless it is
-Critical. A finding records a failure a user, the data or the money would meet, with the trigger — not a preference.
+in text an earlier round passed and the delta left unchanged keeps its severity (XCA-7), but unless it is Critical it
+does not fail this round: its AR row's Status reads `resolved — routed to DEBT-n (ARCH-28)` and the Manager records
+the DEBT row (or a DEF) for a later cycle. A finding records a failure a user, the data or the money would meet, with
+the trigger — not a preference. Each review keeps `arch_review.md` for the current one (its verdict line first) and
+moves the previous review into a part `arch_review/NN-<scope>.md`, so Gate 3 reads the latest verdict and every AR's
+resolution.
 - *Why:* an adversarial reviewer on the strongest model finds another issue in any large document; unbounded
   re-reviews kept the 2.7.1 loops open without reaching the build (LL-76).
 - *Check:* every round ≥ 2 AR cites a changed section or is Minor/Critical with the reason; each AR names a trigger and

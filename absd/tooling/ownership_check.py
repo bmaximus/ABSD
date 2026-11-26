@@ -28,6 +28,10 @@ the range this check proves that
           test files) changed by a commit after the first T-SHA that is not itself a T-SHA is listed with commit,
           agent and subject. This is the Auditor's review list: each changed expected value or assertion must cite a
           Gate T amendment (ABSD playbook ORACLE-2). Changes by other agents are already errors under check 2.
+     with --slice-t-sha Sn=<sha> (a cycle built slice by slice, ABSD playbook ARCH-27; repeat per slice): each is a
+     link of the same chain; a tester commit between the previous link and a slice's link is that slice's Plan &
+     Bind, not a change after Gate T; a builder commit whose subject names a WP of slice Sn (the architecture's
+     §20.0 slice plan in --working) must descend from Sn's link — otherwise "production change before Gate T of Sn".
 
 Kit-sync commits carry the trailer `ABSD-Sync: <install|upgrade|migrate-v1> <version>` instead of ABSD-Agent (absd_sync.py
 prints the command): they may change the kit paths (absd/, .claude/agents/*.md, .github/agents/*.agent.md), ADD the
@@ -53,7 +57,8 @@ with every file that differs from any parent. Git reads trailers only from the L
 
 usage:
   ownership_check.py [--repo .] [--context absd-project/context.md] [--range <rev-range> | --base main]
-                     [--t-sha <sha> [--t-sha <amendment sha> ...]] [--allow-unattributed] [--strict] [--include-merges]
+                     [--t-sha <sha> [--t-sha <amendment sha> ...]] [--slice-t-sha Sn=<sha> ...] [--working <dir>]
+                     [--allow-unattributed] [--strict] [--include-merges]
                      [--json ownership.json] [--summary-md ownership.md]
 
 --range defaults to <merge-base of HEAD and --base>..HEAD. A relative --context path is read from --repo.
@@ -540,14 +545,82 @@ def check_chain(repo: str, t_shas: list[str]) -> None:
             raise InputError(f"--t-sha values must form a chain, oldest first: {later[:7]} does not descend from {earlier[:7]}")
 
 
-def check_gate_t(repo: str, commits: list[Commit], rules: list[Rule], t_shas: list[str], findings: Findings) -> None:
+def ordered_chain(repo: str, links: list[str]) -> list[str]:
+    """--t-sha links in the given order, with the slice links placed by ancestry (they must all lie on one line)."""
+    chain: list[str] = []
+    for sha in links:
+        if sha in chain:
+            raise InputError(f"T-SHA {sha[:7]} is given twice")
+        at = len(chain)
+        for i, other in enumerate(chain):
+            if is_ancestor(repo, sha, other):
+                at = i
+                break
+        chain.insert(at, sha)
+    check_chain(repo, chain)
+    return chain
+
+
+WP_ID = re.compile(r"\bWP-\d+\b")
+SLICE_ID = re.compile(r"^S\d+[a-z]*$")
+
+
+def slice_of_wp(working: str) -> dict[str, str]:
+    """WP id -> slice id from the §20.0 slice plan (a table whose first column is Slice) in working/architecture.md
+    and its parts; {} without one."""
+    paths = [os.path.join(working, "architecture.md")]
+    parts = os.path.join(working, "architecture")
+    if os.path.isdir(parts):
+        paths += sorted(os.path.join(d, f) for d, _, files in os.walk(parts) for f in files if f.endswith(".md"))
+    mapping: dict[str, str] = {}
+    for path in paths:
+        if not os.path.isfile(path):
+            continue
+        header: list[str] = []
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if not line.lstrip().startswith("|"):
+                    header = []
+                    continue
+                cells = [plain(c) for c in table_cells(line)]
+                if not header:
+                    header = [c.lower() for c in cells]
+                    continue
+                if header[0] != "slice" or all(re.fullmatch(r":?-+:?", c) for c in cells if c):
+                    continue
+                wp_col = next((i for i, h in enumerate(header) if h.startswith("wp")), None)
+                if wp_col is not None and wp_col < len(cells) and SLICE_ID.match(cells[0]):
+                    for wp in WP_ID.findall(cells[wp_col]):
+                        mapping[wp] = cells[0]
+    return mapping
+
+
+def check_gate_t(repo: str, commits: list[Commit], rules: list[Rule], t_shas: list[str], findings: Findings,
+                 slice_links: dict[str, str] | None = None, wp_slices: dict[str, str] | None = None) -> None:
     first = t_shas[0]
+    slice_links = slice_links or {}
+    wp_slices = wp_slices or {}
+    previous = {link: t_shas[i - 1] for i, link in enumerate(t_shas) if i}
+    binding = [(previous[link], link) for link in slice_links.values() if link in previous]
     for commit in commits:
         descends = is_ancestor(repo, first, commit.sha)
         if commit.agent == "builder" and not descends:
             findings.errors.append(("Gate T order", f"production change before Gate T: {describe(commit)} does not descend from T-SHA {first[:7]}"))
+        if commit.agent == "builder":
+            for wp in sorted(set(WP_ID.findall(commit.subject))):
+                slice_id = wp_slices.get(wp)
+                if slice_id is None:
+                    continue
+                link = slice_links.get(slice_id)
+                if link is None:
+                    findings.errors.append(("Gate T order", f"{describe(commit)} builds {wp} of slice {slice_id}, but no --slice-t-sha {slice_id}=<sha> was given"))
+                elif not is_ancestor(repo, link, commit.sha):
+                    findings.errors.append(("Gate T order", f"production change before Gate T of {slice_id}: {describe(commit)} does not descend from its T-SHA {link[:7]}"))
         if not descends or commit.sha in t_shas:
             continue
+        if commit.agent == "tester" and any(is_ancestor(repo, start, commit.sha) and is_ancestor(repo, commit.sha, end)
+                                            for start, end in binding):
+            continue   # a slice's Plan & Bind (its tests before its T-SHA), not a change after Gate T
         for path in commit.files:
             owner, rule = owner_of(path, rules)
             if owner == "tester" and rule.origin != BUILT_IN:
@@ -636,6 +709,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--t-sha", action="append", default=[],
                         help="the Gate T commit: builder commits must descend from it; test changes after it are listed "
                              "(repeat for each approved Gate T amendment's T-SHA, oldest first)")
+    parser.add_argument("--slice-t-sha", action="append", default=[], metavar="Sn=SHA",
+                        help="a slice's Plan & Bind evidence commit (ARCH-27): a chain link; the slice's WPs must descend from it")
+    parser.add_argument("--working", default=f"{PROJECT_DIR}/working",
+                        help="cycle artifacts holding the §20.0 slice plan (relative: inside --repo)")
     parser.add_argument("--allow-unattributed", action="store_true", help="commits without an ABSD-Agent trailer are warnings, not errors")
     parser.add_argument("--strict", action="store_true", help="files no Source Layout row matches are errors, not warnings")
     parser.add_argument("--include-merges", action="store_true", help="check merge commits too (default: skip them)")
@@ -656,7 +733,17 @@ def main(argv: list[str] | None = None) -> int:
         if not commits:
             return empty_range(rev_range, args)
         t_shas = [resolve_commit(args.repo, sha) for sha in args.t_sha]
-        check_chain(args.repo, t_shas)
+        slice_links = {}
+        for value in args.slice_t_sha:
+            name, _, sha = value.partition("=")
+            if not SLICE_ID.match(name) or not sha:
+                raise InputError(f"--slice-t-sha expects Sn=<sha>, got '{value}'")
+            slice_links[name] = resolve_commit(args.repo, sha)
+        if slice_links:
+            t_shas = ordered_chain(args.repo, t_shas + [sha for sha in slice_links.values() if sha not in t_shas])
+        else:
+            check_chain(args.repo, t_shas)
+        wp_slices = slice_of_wp(os.path.normpath(os.path.join(args.repo, args.working))) if slice_links else {}
         merges, checked = [], []
         for commit in commits:
             if commit.is_merge and not args.include_merges:
@@ -671,7 +758,7 @@ def main(argv: list[str] | None = None) -> int:
         check_ownership(checked, rules, args.strict, findings)
         check_sync_placement(commits, findings)
         if t_shas:
-            check_gate_t(args.repo, checked, rules, t_shas, findings)
+            check_gate_t(args.repo, checked, rules, t_shas, findings, slice_links, wp_slices)
     except (OSError, InputError, GitError) as error:
         print(f"::error::{error}")
         return 2

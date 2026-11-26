@@ -11,7 +11,7 @@ Commands:
                       detector globs (relative to --repo, ** allowed) — the artifact evidence that a requirement,
                       question, assumption, decision or test case dealt with it.
              gates    from the repo's absd-project/metrics/*.json (read with absd/tooling/metrics.py, so an invalid
-                      telemetry file is refused): per (cycle, gate) the rounds, FAIL rounds and whether round 1 passed.
+                      telemetry file is refused): per (cycle, gate, slice — ARCH-27) the rounds, FAIL rounds and whether round 1 passed.
              halts    by cause, kit-gap halts counted apart (a question the kit should have answered).
              controls negative controls that turned both RED and GREEN.
              cost     invocations, total duration, tokens (sum of the known ones, count of unknown ones).
@@ -160,7 +160,7 @@ def telemetry_summary(docs: list[dict]) -> dict:
             if kind == "gate":
                 if event.get("repass"):
                     continue   # a re-pass after an upstream change is not a review round
-                rounds = gates.setdefault((doc["cycle"], event["gate"]), [])
+                rounds = gates.setdefault((doc["cycle"], event["gate"], event.get("slice", "")), [])
                 rounds.append(event["verdict"])
             elif kind == "halt":
                 halts[event["cause"]] = halts.get(event["cause"], 0) + 1
@@ -175,8 +175,9 @@ def telemetry_summary(docs: list[dict]) -> dict:
                 else:
                     cost["tokens_unknown"] += 1
     cost["token_coverage"] = rate(cost["invocations"] - cost["tokens_unknown"], cost["invocations"])
-    per_gate = [{"cycle": cycle, "gate": gate, "rounds": len(v), "fail_rounds": v.count("FAIL"),
-                 "first_pass": v[0] == "PASS"} for (cycle, gate), v in sorted(gates.items())]
+    per_gate = [{"cycle": cycle, "gate": gate, **({"slice": slice_id} if slice_id else {}), "rounds": len(v),
+                 "fail_rounds": v.count("FAIL"), "first_pass": v[0] == "PASS"}
+                for (cycle, gate, slice_id), v in sorted(gates.items())]
     first = sum(g["first_pass"] for g in per_gate)
     return {"cycles": sorted(doc["cycle"] for doc in docs),
             "gates": {"total": len(per_gate), "first_pass": first, "first_pass_rate": rate(first, len(per_gate)),

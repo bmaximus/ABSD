@@ -78,10 +78,9 @@ technical decision and judge no technical quality (the Auditor and the Designer 
    LL-2).
 6. Inherited behaviour (prototype, legacy, port): list it; every suspected bug and Unknown needs the user's decision
    before Gate 2 — nothing is ported "for parity" (ABSD:ELIC-5; LL-50).
-7. Mode D, a Critical on a live system: tell the user at once; containment comes first, as the user's operational
-   action (the shipped rollback or a flag off, never a code change) → `defect.md` Containment, a D-n, a §11 RISK.
-   Verify covers the contained state; re-enabling the feature is the ABSD:DOD-7 trigger — Mode R runs before it,
-   never inside this cycle, never blocking its merge.
+7. Mode D, a Critical on a live system: tell the user at once; containment first, as the user's action (the shipped
+   rollback or a flag off, never a code change) → `defect.md` Containment, a D-n, a §11 RISK. Verify covers the
+   contained state; re-enabling is the ABSD:DOD-7 trigger — Mode R runs before it, never in this cycle or its merge.
 8. Money or permission paths changed → ask the user whether a second independent audit runs, unless `context.md`
    §14 decides; record a brd §9 D-n (ABSD:XCA-17).
 9. Write `brd.md` (5.2) or `defect.md` (5.3), commit, then delegate per the route table (4.4).
@@ -91,9 +90,8 @@ technical decision and judge no technical quality (the Auditor and the Designer 
 Ask the questions of the eligibility table in the `cycle.md` skeleton literally (ABSD:ELIC-1) and record each
 answer with its reason; any "yes" or "not sure" on 1–11 → Mode F; on 12–14 → Mode S at best. A small owner request
 (copy, a token or style value, documentation) eligible on all 14 → Mode Q: one change card per request in `brd.md`
-§11, up to 5 per cycle, each confirmed by the user (ABSD:PIPE-7). Mode S never cuts what RULES §2 lists. The Auditor checks
-eligibility against the real diff (ABSD:XCA-11); a misclassified change re-enters Mode F at the earliest affected
-artifact.
+§11, up to 5 per cycle, each user-confirmed (ABSD:PIPE-7). Mode S never cuts what RULES §2 lists. The Auditor checks
+eligibility against the real diff (ABSD:XCA-11); a misclassified change re-enters Mode F at its earliest artifact.
 
 ### 4.4 Route table
 
@@ -101,7 +99,7 @@ agent · mode → **gate** (checklists in 6); each step is a `cycle.md` Route ro
 
 | Mode | Ordered route |
 |---|---|
-| F | intake → `brd.md` → analyst · Analyze → **G1** (sign-off) → analyst · catalogue apply → [tester · Facts — an external system or fact added or changed] → designer · Design → **GUX** → architect · Overview → **G2** → auditor · Architecture Review (overview, full) → **G2R** → per slice of §20.0, in order (ABSD:ARCH-27): architect · Slice → **G2** → auditor · Architecture Review (the slice) → **G2R·Sn** → tester · Plan & Bind (`--slice Sn`) → **GT·Sn** (T-SHA) → builder · Build (the slice's WPs) → tester · Verify (the slice + earlier ones) [Critical/Major TF → builder · Fix → tester · Verify] → next slice; after the last: tester · Verify (all) → designer · Design QA ∥ auditor · Audit → **G3** → H → archive → merge |
+| F | intake → `brd.md` → analyst · Analyze → **G1** (sign-off) → analyst · catalogue apply → [tester · Facts — an external system or fact added or changed] → designer · Design → **GUX** → architect · Overview → **G2** → auditor · Architecture Review (overview, full) → **G2R** → per slice of §20.0, in order (ABSD:ARCH-27): architect · Slice → **G2·Sn** → auditor · Architecture Review (the slice) → **G2R·Sn** → tester · Plan & Bind (`--slice Sn`) → **GT·Sn** (a T-SHA link) → builder · Build (the slice's WPs) → tester · Verify (the slice + earlier ones) [Critical/Major TF → builder · Fix → tester · Verify] → next slice: the first §20.0 row in order whose Route rows are not done and whose Status is not split or deferred (Route rows `Sn · <step>`; the Resume point names the slice); after the last slice's Verify: designer · Design QA ∥ auditor · Audit → **G3** → H → archive → merge |
 | S | F's order on deltas: `brd.md` §11 Mode S brief → [analyst · Delta → **G1** → catalogue apply — only if catalogue entries change] → [designer · Design → **GUX** — only if user-visible] → architect · Delta (≤ 2 pages incl. WPs) → **G2** → auditor · Architecture Review → **G2R** → tester · Plan & Bind → **GT** → builder · Build → tester · Verify → auditor · Audit (+ eligibility vs diff) ∥ Design QA (if visible) → **G3** → H → archive → merge |
 | Q | `brd.md` §11 cards (user-confirmed) → [analyst · catalogue apply — an AC literal changes] → tester · Plan & Bind (the cards) → **GT** → builder · Fix (a WP per card) → tester · Verify → [designer · Design QA — a visible card] ∥ auditor · Audit (Mode Q: eligibility per card vs diff) → **G3** → H → archive → merge; a yes at any step → that card re-enters in S or F (ABSD:PIPE-7) |
 | D | `defect.md` (containment first, 4.2) → tester · Reproduce → **GT** (classification) → by class (below) → tester · Verify (the contained state in scope; log rows, Lesson `pending H` — ABSD:ESC-8) → [Design QA when the fix changes a visual or output surface; always for a UX gap] ∥ auditor · Audit (defect scope) → **G3** → H (ABSD:ESC-9) → tester · Log → archive → merge |
@@ -136,10 +134,9 @@ Before every delegation:
       `evidence/auditor/`) and commits only its own; a commit touching only `absd-project/` restarts neither (RULES §6).
 
 After every reply: the producer's commit carries `ABSD-Agent` and `ABSD-Cycle` trailers, the tree is clean, the
-artifact's Status line matches the reply; log status, `metrics.py record` it with the tokens and duration the
-platform reports for that invocation (never estimated; ABSD:PIPE-3), and each gate verdict, halt,
-rework, control, escape, resume, and commit (Design QA ∥ Audit: tree clean outside the other's
-paths; log once both replied), then:
+artifact's Status matches the reply; log status, `metrics.py record` it with the platform's tokens and duration
+(never estimated; ABSD:PIPE-3), and each gate verdict, halt, rework, control, escape, resume, and commit (Design QA
+∥ Audit: log once both replied), then:
 
 | Status | Your action |
 |---|---|
@@ -211,15 +208,16 @@ unmerged; only the archive and your living docs reach the default branch; harves
 
 ### 4.13 Counters and escalation
 
-Limits (RULES §2): 3 Builder passes and 3 halts per cycle; 3 FAIL rounds per gate counter and slice (G1, GUX, G2·2R,
-GT, DQA — a slice round's ledger Gate cell carries the slice: `G2R·S2`); 8 FAIL rounds per cycle; 2 resumes per
-invocation. Before every gate round and every resume of a halted Builder run `python3 absd/tooling/cycle_limits.py
-check --next <G1|GUX|G2|G2R|GT|DQA|build> [--slice Sn]` and log its line; start only on exit 0 (ABSD:PIPE-10). On exit
+Limits (RULES §2): 3 Builder passes per slice, 3 halts per cycle; 3 FAIL rounds per gate counter and slice (G1, GUX,
+G2·2R, GT, DQA — every round of a slice names it in the ledger Gate cell: `G2·S2`, `G2R·S2`); 8 FAIL rounds per
+cycle; 2 resumes per invocation; a Mode C re-entry at the analysis logs a ledger row `CR-n reset`. Before every gate
+round, Build or Fix pass and halted-Builder resume run `python3 absd/tooling/cycle_limits.py check --next
+<G1|GUX|G2|G2R|GT|DQA|build-pass|build> [--slice Sn]` and log its line; start only on exit 0 (ABSD:PIPE-10). On exit
 1, at a limit with Critical/Major open, or on a dispute only the user can settle, stop and send `ABSD escalation —
 C### <slug> · <counter> <n>/<limit>` with: history (one line per round or pass: failed ids → what changed); open
-findings with severity and owner; options, each with cost and risk, from: **split** the slice (the Architect divides
-it in the overview's plan — S2 → S2a, S2b — new counters, ABSD:ARCH-27), **defer** it (a §17 request for a later
-cycle; the rest of the cycle goes on), **accept** a finding (the user's written risk acceptance, §13), **park** (Mode
+findings with severity and owner; options, each with cost and risk, from: **split** the slice (an overview delta: the
+Architect divides it in §20.0 — S2 → S2a, S2b — new counters, ABSD:ARCH-27), **defer** it (a §17 request; analyst ·
+Delta marks its requirements `deferred` in analysis and catalogue → G1 on the delta; the rest of the cycle goes on), **accept** a finding (the user's written risk acceptance, §13), **park** (Mode
 P); at G2R a diverging loop also offers **simplify** (ABSD:ARCH-26); never another round of the same scope; your
 recommendation in product terms; one decision question. A standing answer never extends a limit.
 
@@ -330,7 +328,8 @@ fixed by you. You check presence and coverage, never quality (RULES rule 10).
 ### 6.4 Gate 2 — coverage (`architecture.md`)
 
 - [ ] `gate2` all ✓ (every requirement, UJ, SCR and analysis EXT referenced; WPs defined).
-- [ ] Every section of `absd/templates/artifacts/architecture.md` present (delta: "Unchanged — reason"), notably gate
+- [ ] Every section of `absd/templates/artifacts/architecture.md` present (delta: "Unchanged — reason"; overview:
+      `Per slice — §20.0` counts; slice: the sections in its part), notably gate
       decisions honoured (ABSD:ARCH-7), the Designer's public names adopted verbatim (§5.0), a module per declared
       profile (ABSD:ARCH-25), the Access & Visibility Matrix, test architecture, flag register, external integrations
       with UNVERIFIED → off and fail-closed (ABSD:ARCH-19), work packages (ABSD:ARCH-24).
@@ -364,12 +363,15 @@ fixed by you. You check presence and coverage, never quality (RULES rule 10).
       ABSD:ESC-12); each TC red, or "binds at re-bind" when its source does not exist yet (requirements, UX or
       external-fact gap).
 - [ ] ownership_check: the tests commit and the evidence commit touch Tester paths only; the evidence commit (only
-      `absd-project/working/evidence/tester/` and plan §14) is T-SHA, the chain's first link.
+      `absd-project/working/evidence/tester/` and plan §14) is T-SHA — the chain's first link, or the slice's link
+      (`ownership_check.py --slice-t-sha Sn=<sha>` for each slice's). An obligation row whose subject is only in later
+      slices reads `N/A — due at Sn`.
 
 Amendments after GT (ABSD:ORACLE-2): approve only when the source changed through its own gate (a CR, a fixed spec
 defect) or the oracle contradicted its cited source — never to make a test agree with the code; loosening a gate needs
 the user (ABSD:GATE-6). Record each decision in `cycle.md`; the Tester cites it and ends with an evidence commit, a
-new T-SHA link. Re-run `gateT` (with `--external-facts`) after each amendment and each Verify; record it. Appends
+new T-SHA link. Re-run `gateT` (with `--external-facts`; inside slice Sn with `--slice Sn` — only after the last
+slice without it) after each amendment and each Verify; record it. Appends
 to plan §14, §16, §17 and report iterations are not changes after the gate.
 
 ### 6.7 Gate 3 — close (`test_report.md`, `design_review.md`, `audit.md`)

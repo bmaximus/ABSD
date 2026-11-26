@@ -31,9 +31,14 @@ INVOCATIONS = """
 
 
 def ledger(*rows, invocations=()):
-    text = HEAD + "".join(f"| {gate} | {n} | {verdict} | abc | 2026-11-26 | x | |\n" for n, (gate, verdict) in enumerate(rows, 1))
-    text += INVOCATIONS + "".join(f"| {n} | 10:00 | {agent} | Build | WP-1 | {status} | abc |\n"
-                                  for n, (agent, status) in enumerate(invocations, 1))
+    lines = []
+    for n, row in enumerate(rows, 1):
+        gate, verdict, round_cell = (*row, n) if len(row) == 2 else row
+        lines.append(f"| {gate} | {round_cell} | {verdict} | abc | 2026-11-26 | x | |\n")
+    text = HEAD + "".join(lines) + INVOCATIONS
+    for n, invocation in enumerate(invocations, 1):
+        agent, status, mode, brief = (*invocation, "Build", "WP-1")[:4] if len(invocation) == 2 else invocation
+        text += f"| {n} | 10:00 | {agent} | {mode} | {brief} | {status} | abc |\n"
     return text
 
 
@@ -91,7 +96,31 @@ class CycleLimitsTests(unittest.TestCase):
         text = ledger(("G1", "FAIL"), ("G2R·S2", "FAIL"), invocations=[("builder", "HALTED")])
         code, out = self.run_main(text, "status")
         self.assertEqual(code, 0)
-        self.assertEqual(out.strip(), "G1 1/3 · G2·2R·S2 1/3 · cycle FAIL rounds 2/8 · halts 1/3")
+        self.assertEqual(out.strip(), "G1 1/3 · G2·2R·S2 1/3 · Builder passes 1/3 · cycle FAIL rounds 2/8 · halts 1/3")
+
+    def test_builder_passes_count_per_slice_and_resumes_do_not_count(self):
+        runs = [("builder", "COMPLETE", "Build", "slice S1 WP-1, WP-2"), ("builder", "HALTED", "Build S2", "WP-3"),
+                ("builder", "COMPLETE", "Build S2 (Resume 1)", "WP-3"), ("builder", "COMPLETE", "Fix", "S2 TF-1"),
+                ("builder", "COMPLETE", "Fix", "S2 TF-2")]
+        self.assertEqual(self.run_main(ledger(invocations=runs), "check", "--next", "build-pass", "--slice", "S1")[0], 0)
+        code, out = self.run_main(ledger(invocations=runs), "check", "--next", "build-pass", "--slice", "S2")
+        self.assertEqual(code, 1)
+        self.assertIn("REFUSED Builder pass 4 of slice S2: 3/3 passes", out)
+
+    def test_re_passes_are_not_counted_and_a_cr_reset_clears_the_gate_counters(self):
+        text = ledger(("G2R", "FAIL", "1"), ("G2R", "FAIL", "re-pass (CLR-2)"), ("G2R", "FAIL", "2"), ("G2R", "FAIL", "3"))
+        self.assertEqual(self.run_main(text, "check", "--next", "G2R")[0], 1)
+        text = ledger(("G2R", "FAIL", "1"), ("G2R", "FAIL", "re-pass (CLR-2)"), ("G2R", "FAIL", "2"))
+        self.assertEqual(self.run_main(text, "check", "--next", "G2R")[0], 0)
+        text = ledger(("Gate 2R", "FAIL"), ("G2R", "FAIL"), ("G2R", "FAIL"), ("CR-1 reset", "—"), ("G2R", "FAIL"))
+        code, out = self.run_main(text, "check", "--next", "G2R")
+        self.assertEqual(code, 0, out)
+        self.assertIn("round 2 (1/3 FAIL rounds) · cycle FAIL rounds 4/8", out)
+
+    def test_a_ledger_row_naming_no_gate_is_an_error(self):
+        code, out = self.run_main(ledger(("review of slice two", "FAIL")), "check", "--next", "G2R")
+        self.assertEqual(code, 2)
+        self.assertIn("names no gate", out)
 
     def test_unreadable_input_exits_2(self):
         code, out = self.run_main("# no ledger\n", "check", "--next", "G1")

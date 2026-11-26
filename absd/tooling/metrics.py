@@ -10,7 +10,8 @@ context.md §14 makes `record` a no-op (notice, exit 0).
 File (`schema: 1`): {"schema": 1, "cycle": "C003", "kit": "2.4.0", "mode": "F", "events": [...]}. Every event has
 `seq` (1, 2, … in order) and `at` (UTC ISO 8601 ending in Z), plus by `kind` (required keys first, [optional]):
   invocation  agent step level model result [duration_s tokens]   tokens only when the platform reports them
-  gate        gate round verdict [findings rules]                 findings: {critical|major|minor: n}; rules: ids
+  gate        gate round verdict [findings rules slice]           findings: {critical|major|minor: n}; rules: ids;
+                                                                  slice: S2, S2a (a slice's round, ABSD:ARCH-27)
   halt        agent cause [step]
   rework      from to cause                                       from/to: a gate or an agent
   control     control red green                                   red/green: true|false (the negative control's runs)
@@ -111,7 +112,8 @@ KINDS = {   # kind -> {key: (validator, required?)}
                    "model": (_pattern(MODEL), True), "result": (_enum(RESULTS), True),
                    "duration_s": (_count, False), "tokens": (_count, False)},
     "gate": {"gate": (_enum(GATES), True), "round": (_positive, True), "verdict": (_enum(VERDICTS), True),
-             "findings": (_findings, False), "rules": (_rules, False), "repass": (_bool, False)},
+             "findings": (_findings, False), "rules": (_rules, False), "repass": (_bool, False),
+             "slice": (_pattern(re.compile(r"^S\d+[a-z]*$")), False)},
     "halt": {"agent": (_enum(AGENTS), True), "cause": (_enum(HALT_CAUSES), True), "step": (_enum(STEPS), False)},
     "rework": {"from": (_enum(ENDPOINTS), True), "to": (_enum(ENDPOINTS), True), "cause": (_enum(REWORK_CAUSES), True)},
     "control": {"control": (_pattern(ID), True), "red": (_bool, True), "green": (_bool, True)},
@@ -386,8 +388,9 @@ def build_report(docs: list[dict], playbook_ids: list[str] | None = None, never_
                 gate = gates[event["gate"]]
                 gate["rounds"] += 1
                 gate["fail"] += event["verdict"] == "FAIL"
-                if event["gate"] not in lowest or event["round"] < lowest[event["gate"]][0]:
-                    lowest[event["gate"]] = (event["round"], event["verdict"])
+                key = (event["gate"], event.get("slice", ""))   # each slice's gate is an instance of its own
+                if key not in lowest or event["round"] < lowest[key][0]:
+                    lowest[key] = (event["round"], event["verdict"])
                 findings.update(event.get("findings", {}))
                 cited.update(event.get("rules", []))
             elif kind == "halt":
@@ -402,9 +405,9 @@ def build_report(docs: list[dict], playbook_ids: list[str] | None = None, never_
                     controls["not_ok"].append(f"{cycle} {event['control']}")
             elif kind == "escape":
                 escapes[event["why"]] += 1
-        for gate_name, (_, verdict) in lowest.items():
-            first_round[(cycle, gate_name)] = verdict
-    for (_, gate_name), verdict in first_round.items():
+        for (gate_name, slice_id), (_, verdict) in lowest.items():
+            first_round[(cycle, gate_name, slice_id)] = verdict
+    for (_, gate_name, _), verdict in first_round.items():
         gates[gate_name]["instances"] += 1
         gates[gate_name]["first_pass"] += verdict == "PASS"
     for gate in gates.values():

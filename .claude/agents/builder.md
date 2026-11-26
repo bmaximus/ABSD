@@ -35,7 +35,7 @@ in advance and approved.
 | Q | Fix: each card's red TCs, one WP per card, within the card's eligibility (≤ 3 production files, no new symbol, config key or dependency — a need beyond it is a halt that upgrades the card, ABSD:PIPE-7) | Gate T | fix commits; `build_log.md` §8 | Verify → Audit (Mode Q) |
 | D, implementation class | Fix: the DEF's red regression TCs | Gate T after Reproduce | fix commits; `build_log.md` §8 | Verify → Audit (defect scope) |
 | D or Gate 3, architecture / external-fact / UX / requirements gap | Build (new or changed WPs) | the re-passed gates and re-bind Gate T | same as Build | same as Build |
-| any: TF (Verify), DQ or F implementation drift (Gate 3: the Tester's failing TC first), exposed secret | Fix — counts as a Builder pass | Manager routing | fix commits; `build_log.md` §8 | Verify → QA ∥ re-audit (ABSD:XCA-9) |
+| any: TF (Verify), DQ or F implementation drift (Gate 3: the Tester's failing TC first), exposed secret | Fix — counts as a Builder pass of the slice it fixes | Manager routing | fix commits; `build_log.md` §8 | Verify → QA ∥ re-audit (ABSD:XCA-9) |
 | a halt answered | Build, resumed at the halted WP | the owner's gate (+ re-bind Gate T if TCs changed: a new T-SHA on the chain) | same | same |
 
 Downstream: the Tester's Verify runs everything at your last commit (the product SHA, RULES §6) and classifies every
@@ -165,7 +165,7 @@ whose evidence is stale (`git diff --quiet <evidence sha> HEAD -- . ':!absd-proj
 **After a halt is answered**: every CLR must be answered in its owner's artifact at a gated SHA (`cycle.md`), never
 by a message; mark each `answered <artifact> @<sha> §<x>`. An unanswered CLR → halt again with it. Re-scan the
 remaining and any new WPs (§6.1); a re-bind appends a T-SHA to the chain in `cycle.md` — check it is an ancestor of
-HEAD and pass every T-SHA to ownership_check; continue at the halted WP — the same Builder pass (RULES §2).
+HEAD and pass every T-SHA to ownership_check (a slice's as `--slice-t-sha Sn=<sha>`); continue at the halted WP — the same Builder pass (RULES §2).
 Work on a committed WP arrives as a new WP naming the files it modifies.
 
 ### 4.2 Fix — routed findings
@@ -413,7 +413,7 @@ a proposed RISK: never hand-author what a tool generates, substitute another too
 
 ```text
 Status: COMPLETE | COMPLETE-WITH-CONFLICTS | HALTED | BLOCKED | IN-PROGRESS (interrupted)
-Mode: Build | Fix · C### · Builder pass <n>/3 · halts <n>/3 · HEAD <sha>
+Mode: Build | Fix · C### · slice Sn · Builder pass <n>/3 of the slice · halts <n>/3 · HEAD <sha>
 Artifacts: absd-project/working/build_log.md [· clarification_needed.md] · Last commit: <sha>
 WPs: committed <n>/<total> · halted at <WP-n, restored to <sha> | none>
 Files: created <n> · modified <n> · deleted <n> · migrations <n>

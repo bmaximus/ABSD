@@ -573,6 +573,29 @@ class OwnershipCheckTests(unittest.TestCase):
         code, out = self.run_check("--t-sha", t_sha, "--t-sha", t_sha)
         self.assertEqual(code, 2)
 
+    def test_slice_t_shas_order_each_slice_and_exempt_its_binding(self):
+        plan = "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n|---|---|---|---|---|\n" \
+               "| S1 | skeleton | QC-2 | WP-1, WP-2 | — |\n| S2 | deploy | QC-8 | WP-3 | S1 |\n"
+        self.commit("absd(C001): plan & bind S1 — tester", "tester", ["tests/test_cart.py"])
+        s1 = self.commit("absd(C001): plan & bind S1 evidence — tester", "tester", ["absd-project/working/test_report.md"])
+        self.commit("absd(C001): WP-1 — builder", "builder", ["src/cart.py"])
+        early = self.commit("absd(C001): WP-3 — builder", "builder", ["src/deploy.py"])   # S2 code before S2's tests
+        binding = self.commit("absd(C001): plan & bind S2 — tester", "tester", ["tests/test_deploy.py"])
+        s2 = self.commit("absd(C001): plan & bind S2 evidence — tester", "tester", ["absd-project/working/test_plan.md"])
+        self.commit("absd(C001): WP-3 again — builder", "builder", ["src/deploy.py"])
+        write(os.path.join(self.repo, "absd-project", "working", "architecture.md"), plan)
+        code, out, data = self.run_json("--slice-t-sha", f"S2={s2}", "--slice-t-sha", f"S1={s1}")
+        self.assertEqual(code, 1)
+        self.assertEqual(data["tShas"], [s1, s2])
+        self.assertEqual(data["errors"], [f"production change before Gate T of S2: {early[:7]} (builder) "
+                                          f"'absd(C001): WP-3 — builder' does not descend from its T-SHA {s2[:7]}"])
+        self.assertEqual(data["review"], [])   # S2's binding commit is Plan & Bind, not a change after Gate T
+        code, out, data = self.run_json("--t-sha", s1)   # without the slice link the binding is on the review list
+        self.assertIn(binding, [r["commit"] for r in data["review"]])
+        code, out = self.run_check("--slice-t-sha", "S1")
+        self.assertEqual(code, 2)
+        self.assertIn("--slice-t-sha expects Sn=<sha>", out)
+
     def test_review_list_includes_test_changes_by_other_agents(self):
         t_sha = self.commit("absd(C001): plan & bind — tester", "tester", ["tests/test_cart.py"])
         fix = self.commit("absd(C001): WP-01 — builder", "builder", ["src/cart.py", "tests/test_cart.py"])

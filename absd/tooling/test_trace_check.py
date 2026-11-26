@@ -429,6 +429,16 @@ class TraceCheckTests(unittest.TestCase):
         self.edit("working/test_plan.md", "| TC-0001 | ACC-1.AC1 | dashboard | SPEC:ACC-1.AC1 |\n", "")
         code, out, checks = self.gate_json("gateT", "--slice", "S1")   # S1's own ids stay due
         self.assertEqual(checks[name]["missing"], ["ACC-1.AC1"])
+        self.edit("working/architecture/09-slices.md", "| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1 | WP-1 | — |",
+                  "| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1, UJ-1 | WP-1 | — |")
+        self.edit("working/architecture/09-slices.md", "| S2 | reset and restore | ACC-2, ACC-3, EXT-MAIL-1 |",
+                  "| S2 | reset and restore | ACC-2, ACC-3, EXT-MAIL-1, UJ-1 |")
+        self.edit("working/test_plan.md", "### TC-0008 — journeys UJ-1 and UJ-2", "### TC-0008 — journey UJ-2")
+        self.edit("working/test_plan.md", "SPEC:UJ-1 and SPEC:UJ-2", "SPEC:UJ-2")
+        code, out, checks = self.gate_json("gateT", "--slice", "S1")   # a journey both slices name is due at the last
+        self.assertNotIn("UJ-1", checks["every UJ defined in design.md is referenced in a TC row of test_plan.md"]["missing"])
+        code, out, checks = self.gate_json("gateT", "--slice", "S2")
+        self.assertIn("UJ-1", checks["every UJ defined in design.md is referenced in a TC row of test_plan.md"]["missing"])
 
     def test_gate2_needs_every_requirement_in_one_slice(self):
         self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"

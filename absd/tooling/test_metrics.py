@@ -298,6 +298,18 @@ class ReportTests(MetricsTestCase):
         self.assertEqual(gate["first_pass_rate"], 0.5)
         self.assertEqual(report["findings"], {"critical": 0, "major": 1, "minor": 2})
 
+    def test_each_slice_round_is_its_own_gate_instance(self):
+        self.seed()
+        self.cycle("C002", [
+            {"kind": "gate", "gate": "GT", "round": 1, "verdict": "PASS", "slice": "S1"},
+            {"kind": "gate", "gate": "GT", "round": 1, "verdict": "FAIL", "slice": "S2"},
+            {"kind": "gate", "gate": "GT", "round": 2, "verdict": "PASS", "slice": "S2"},
+        ])
+        code, out, report = self.report()
+        self.assertEqual(code, 0, out)
+        gate = report["gates"]["GT"]
+        self.assertEqual((gate["rounds"], gate["instances"], gate["first_pass"]), (3, 2, 1))
+
     def test_repass_is_not_a_round_and_blocked_is_a_result(self):
         self.seed()
         self.cycle("C002", [

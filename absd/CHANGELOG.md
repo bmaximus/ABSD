@@ -22,7 +22,12 @@ Divide and conquer, from the 2.7.1 benchmark run (proposal benchmark-2.7.1-findi
 - **Narrow Builder gaps**: a blueprint CLR goes to a delta of the halted slice and a review of that delta only; Gate 1
   and Gate UX re-pass only when their artifact changes.
 - Tooling: `trace_check.py` gate2 checks that every requirement sits in exactly one slice row; gateT `--slice Sn`
-  defers ids named only in later slices. Skeletons: architecture §20.0 slice plan; cycle.md gate cells carry the
+  defers ids due at a later slice (an id several slices name is due at the last); `deferred` excludes an id like
+  `removed`. `ownership_check.py --slice-t-sha Sn=<sha>`: each slice's T-SHA is a chain link, its WPs must descend
+  from it, its binding commits are not changes after Gate T. `traceability_report.py` shows a `deferred` catalogue
+  requirement without a test as deferred, not untested. `metrics.py` gate events and `score.py` key rounds by slice.
+- Builder passes are counted per slice (3 each); a late non-Critical 2R finding in passed text keeps its severity and
+  goes to DEBT instead of failing the round; each review moves the previous one into an `arch_review/` part. Skeletons: architecture §20.0 slice plan; cycle.md gate cells carry the
   slice (`G2R·S2`).
 - Migration: a cycle in flight keeps its route; the next cycle starts with an overview. A product's existing
   `architecture.md` without §20.0 reads as one slice.

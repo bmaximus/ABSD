@@ -61,8 +61,8 @@ scope become DEF rows in the `context.md` defect backlog, never growth of the cy
 3 cycles and before any release) · **R** Release readiness · **H** Harvest (every archive) · **U** Upgrade the kit
 (between cycles only) · **P** Park/abandon. Details: `.claude/agents/manager.md`.
 
-**Limits** (enforced by `absd/tooling/cycle_limits.py`, PIPE-10): 3 Builder passes and 3 halts per cycle, 3 FAIL
-rounds per gate and slice, 8 FAIL rounds per cycle. At a limit the Manager escalates before the next step with only:
+**Limits** (enforced by `absd/tooling/cycle_limits.py`, PIPE-10): 3 Builder passes and 3 FAIL rounds per gate per
+slice, 3 halts and 8 FAIL rounds per cycle. At a limit the Manager escalates before the next step with only:
 split the slice, defer it, the user's written risk acceptance, or park — never another round of the same scope; a
 standing answer never extends a limit. A re-pass caused by an upstream gap, a spec defect, a halt or a CLR is logged,
 not counted; a resumed halted Builder is the same pass. An interrupted agent gets a Resume brief (max 2), never
@@ -76,7 +76,7 @@ finished by someone else. A Mode C re-entry at the analysis resets the gate roun
 4. Builder halts are atomic per work package: the Builder's paths return to the work-package start; no partial code.
 5. Every pipeline artifact and living document is Markdown (test assets use what the test stack needs).
 6. Living documents are never archived.
-7. The §2 limits hold; at a limit, escalate.
+7. The §2 limits hold; then escalate.
 8. YAGNI: nothing beyond `analysis.md`. Tests, harness and gates are not features. Operability is not a feature:
    deploy, same-version redeploy, rollback (also while busy and after a migration), backup→restore drill, first start
    on empty infrastructure, fresh clone → running from the docs, health/version, correct log levels and alerting are
@@ -115,8 +115,8 @@ finished by someone else. A Mode C re-entry at the analysis resets the gate roun
 - One branch per cycle: `absd/C###-<slug>`. Every hand-off is a commit by its producer with trailers
   `ABSD-Agent: <name>` and `ABSD-Cycle: C###`; the working tree is clean at every hand-off. The Builder commits once
   per work package. Plan & Bind commits the tests, runs them, then commits the red evidence (only `absd-project/`):
-  that evidence commit is **T-SHA**, an ancestor of every production change of the cycle; each approved Gate T
-  amendment, Reproduce and re-bind adds its own evidence commit to the T-SHA chain in `cycle.md`.
+  that evidence commit is **T-SHA**, an ancestor of every production change of its slice; each slice's Plan & Bind,
+  approved Gate T amendment, Reproduce and re-bind adds its evidence commit to the T-SHA chain in `cycle.md`.
 - Kit installs, upgrades and v1 migrations (`absd/tooling/absd_sync.py`) are committed on the default branch with the
   trailer `ABSD-Sync: <install|upgrade|migrate-v1> <version>` instead of `ABSD-Agent`; they may change only the kit,
   add the seeds (install also completes an existing `.claude/settings.json` and `CLAUDE.md`) and make the migration
@@ -154,7 +154,7 @@ finished by someone else. A Mode C re-entry at the analysis resets the gate roun
 | Cycle (cite `C005/F-3`) | `AR-n` `TF-n` `DQ-n` `F-n` `CLR-n` `WP-n` `TSEAM-n` `TC-CONFLICT-n` |
 | Kit | `LL-n`; playbook rules `CODE-n`, cited `ABSD:CODE-n` |
 
-Tests carry their ids in the name or as properties: `TC-0042` and `[AREA-n]` (see `absd/playbook/testing/traceability.md`).
+Tests carry their ids in the name or as properties: `TC-0042` and `[AREA-n]` (`absd/playbook/testing/traceability.md`).
 
 ## 8. Platforms
 

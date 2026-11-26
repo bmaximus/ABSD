@@ -4,7 +4,8 @@
 An id is
   DEFINED in a Markdown file when it is the first token of a table row's first cell, or the first token of a heading's
     text (Markdown decoration ** _ ` [ ] ~ around it is ignored; lines inside ``` / ~~~ code fences are neither).
-    A definition is EXCLUDED when its status says "removed" or "retired" (whole word, any case): the row's Status
+    A definition is EXCLUDED when its status says "removed", "retired" or "deferred" (a slice moved to a later
+    cycle, ABSD playbook ARCH-27; whole word, any case): the row's Status
     cell when its table has a Status column, otherwise the whole row or heading line. An id with at least one
     definition that is not excluded counts as defined.
   REFERENCED in files when it appears anywhere in them as a whole token (ACC-1 is not found in ACC-10 or XACC-1; an
@@ -116,7 +117,7 @@ HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 NON_FUNCTIONAL = re.compile(r"-(?:NF|BR)-")
-EXCLUDED = re.compile(r"\b(?:removed|retired)\b", re.IGNORECASE)
+EXCLUDED = re.compile(r"\b(?:removed|retired|deferred)\b", re.IGNORECASE)
 OPEN = re.compile(r"\bopen\b", re.IGNORECASE)
 ORACLE_SOURCE = re.compile(r"\b(?:SPEC|FACT|CHAR):[ \t]*[^\s|]")
 FINDING_ID = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+\b")
@@ -727,8 +728,9 @@ def slice_plan(architecture: Doc | None) -> list[tuple[str, str]]:
 
 
 def defer_to_later_slices(result: Result, architecture: Doc | None, slice_id: str) -> None:
-    """--slice Sn (ABSD:ARCH-27): an id named only in rows after Sn of the slice plan, and an AC of such a requirement,
-    is due at its own slice — it leaves the missing lists of this run. An id the plan never names stays due now."""
+    """--slice Sn (ABSD:ARCH-27): an id is due at the last slice row that names it (a journey or a fact several slices
+    share is due at the last of them); an id named in a row after Sn, and an AC of such a requirement, leaves the
+    missing lists of this run. An id the plan never names stays due now."""
     plan = slice_plan(architecture)
     ids = [s for s, _ in plan]
     if slice_id not in ids:
@@ -738,12 +740,12 @@ def defer_to_later_slices(result: Result, architecture: Doc | None, slice_id: st
     families = ("requirement", "ac", "uj", "scr", "ext", "def")
     named_now = {token for _, row in plan[:cut] for family in families for token in referenced_in(row, family)}
     named_later = {token for _, row in plan[cut:] for family in families for token in referenced_in(row, family)}
-    later = named_later - named_now
+    later = named_later
     deferred: set = set()
     for check in result.checks:
         keep = []
         for token in check.missing:
-            if token in later or (in_family(token, "ac") and requirement_of(token) in later and token not in named_now):
+            if token in later or (in_family(token, "ac") and requirement_of(token) in later):
                 deferred.add(token)
             else:
                 keep.append(token)

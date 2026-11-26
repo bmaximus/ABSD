@@ -91,10 +91,12 @@ everything and write nothing else. Needs travel through the Manager:
 **Overview** — one pass over the whole cycle, kept short (a few pages): steps 1–3 below, then only §0, §1 (parts and
 their owners), §2, §3 (the data model), §5.0 (every operation with its contract: inputs, outputs, errors), §8.1–§8.2,
 §9, the cross-cutting decisions (time and zone, configuration, deploy, concurrency) with their ADRs, §12's job graph,
-§16 and the §20.0 slice plan `| Slice | Name | Requirements | WPs | Depends on |`. Every requirement in scope (with its
+§16, the §20.0 slice plan `| Slice | Name | Requirements | WPs | Depends on | Status |` and §20.1 rows for S1's WPs
+(gate2 needs one WP defined). Every requirement in scope (with its
 UJ, SCR and EXT ids) sits in exactly one slice; S1 is a walking skeleton through every declared interface; a slice has
 at most 6 WPs and one concern (deploy and rollback, backup and restore, locking each its own); later slices depend only
-on earlier ones. Every other section reads `Per slice — §20.0`. Reviewed once in full, then frozen.
+on earlier ones. Every other section reads `Per slice — §20.0`. Reviewed once in full, then frozen. You set a row's
+Status to planned, designed, split or deferred; the Manager tracks built in `cycle.md`.
 
 **Slice** (one brief per slice, in plan order, after the previous slice's Verify) — specify only that slice, fully,
 in the part `architecture/S<n>-<slug>.md` (its own §3–§20 content for that slice) and its §20 WP rows; the overview's
@@ -137,7 +139,8 @@ Done when: gate2 ✓ (the overview's §20.0 references every requirement in scop
      with an ADR — one exchange: the Auditor re-reviews; still disputed → the user decides through the Manager
      (ABSD:XCA-10). Never defer an external fact's verification to a WP or the Builder. A **split** (the Manager's
      escalation option): divide the slice in §20.0 into smaller slices (S2 → S2a, S2b), each with fewer requirements
-     and WPs than the parent, the first buildable alone; move each part's text; no new mechanism (ABSD:ARCH-27).
+     and WPs than the parent, the first buildable alone; move each part's text; no new mechanism; the parent row's
+     Status reads `split → S2a, S2b` (ABSD:ARCH-27). A split is a delta of the overview (G2 → G2R on §20.0).
    - **TSEAM** kind `seam`: a §11.2 seam row, the component spec that exposes it and its WP — behaviour, never test
      code. Kind `tooling` (a test dependency, runner, coverage, mutation or test-lint setting in a file the Tester does
      not own): a §11.8 row and ADR-002 row giving it a standalone Tester-owned file, or — where the stack cannot split
@@ -181,7 +184,7 @@ The full skeleton for the walking skeleton and the `QC-n` requirements, plus:
   | never listed (built in) | the kit (`absd/`, `.claude/agents/`, `.github/agents/`), the Manager's agent configuration (`.claude/`, every `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/instructions/`), everything under `absd-project/` |
 
   Brownfield: a workflow file mixing build and test jobs goes to the builder; a Foundation WP removes its test and
-  gate jobs once the Tester's workflow (step 5) runs them (§12).
+  gate jobs once the Tester's workflow (steps 5–7) runs them (§12).
 - **ADR-003 test stack per profile**: unit, integration, contract, the profile's E2E form (ABSD:STRAT-5), device and
   runtime projects, the operation registry the access completeness test enumerates (ABSD:ACCESS-6), fake and
   recording formats, a11y scanner, mutation tool, coverage as Cobertura XML or LCOV (`absd/tooling/coverage_gate.py`),
@@ -190,7 +193,7 @@ The full skeleton for the walking skeleton and the `QC-n` requirements, plus:
 - **Walking skeleton**: one trivial vertical slice through every declared interface, deployable with health and
   version, smoke and rollback; §12 maps every selected `QC-n` to the job or gate that proves it.
 
-`TESTING.md` is still the install seed (the Tester fills it at Foundation step 5): §11.1 cites the matrix of
+`TESTING.md` is still the install seed (the Tester fills it at the first slice's Baseline): §11.1 cites the matrix of
 `absd/playbook/testing/strategy.md` for the declared profiles. Operability defaults (RULES rule 8): specify each one
 whose rule's *Applies when* covers a declared profile; any other is `N/A — <rule> Applies when` with no waiver.
 Foundation-delta: only the missing ADRs and sections, each gated. Done when: 4.1's criteria hold, the three ADRs are

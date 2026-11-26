@@ -39,7 +39,8 @@ empty did not run (ABSD:GATE-1), and is an input error, not a smaller report.
 --fail-on categories: failing  (a requirement or planned test case failed)
                       unknown  (a test links to a requirement id not in the catalogue, or to a retired one)
                       missing  (a planned test case has no test, or only skipped ones)
-                      untested (an active catalogue requirement has no test)
+                      untested (an active catalogue requirement has no test; one whose Status starts with
+                               "deferred" — moved to a later cycle — is shown as deferred, not a problem)
                       unplanned (a test carries a TC id neither the plan nor an inherited plan lists)
 Exit code: 0 pass, 1 a --fail-on category is non-empty, 2 usage/input error. Python 3.9+, standard library only.
 """
@@ -269,8 +270,8 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     why = "retired" if req in retired else "not in the catalogue"
                     problems["unknown"].append(f"{case.title} → {req} ({why})")
-        icon = {"verified": "✅", "failing": "❌", "untested": "⚪"}
-        counts = {"verified": 0, "failing": 0, "untested": 0}
+        icon = {"verified": "✅", "failing": "❌", "untested": "⚪", "deferred": "⏸"}
+        counts = {"verified": 0, "failing": 0, "untested": 0, "deferred": 0}
         rows, entries = [], []
         for entry in catalogue:
             tests = linked.get(entry["id"], [])
@@ -278,14 +279,19 @@ def main(argv: list[str] | None = None) -> int:
             counts[state] += 1
             if state == "failing":
                 problems["failing"].append(f"requirement {entry['id']}")
-            if state == "untested":
+            if state == "untested" and re.match(r"deferred\b", entry.get("status", "").strip(), re.IGNORECASE):
+                state = "deferred"   # moved to a later cycle by a decision (ABSD playbook ARCH-27): shown, not a problem
+                counts["untested"] -= 1
+                counts["deferred"] += 1
+            elif state == "untested":
                 problems["untested"].append(f"requirement {entry['id']}")
             proof = "<br>".join(f"{'✓' if t.status == 'passed' else ('–' if t.status == 'skipped' else '✗')} {t.title}" for t in tests) or "—"
             rows.append(f"| {icon[state]} **{entry['id']}** | {entry.get('area', '')} | {entry.get('story', '')} | {proof} |")
             entries.append({**entry, "state": state, "tests": [{"title": t.title, "status": t.status} for t in tests]})
         sections.append("\n".join([
             f"### Acceptance — {counts['verified']}/{len(catalogue)} requirements verified",
-            f"{counts['failing']} failing · {counts['untested']} without a test · catalogue: `{args.catalogue}`",
+            f"{counts['failing']} failing · {counts['untested']} without a test"
+            + (f" · {counts['deferred']} deferred" if counts["deferred"] else "") + f" · catalogue: `{args.catalogue}`",
             "",
             "| Requirement | Area | Story | Proven by |",
             "|---|---|---|---|",
