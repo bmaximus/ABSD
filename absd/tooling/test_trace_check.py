@@ -449,6 +449,14 @@ class TraceCheckTests(unittest.TestCase):
         code, out, checks = self.gate_json("gate1")          # a feature cycle has no such limits
         self.assertEqual(code, 0, out)
 
+    def test_every_gate_fails_on_a_working_file_over_the_budget(self):
+        self.write("working/design/02-huge.md", "x" * 80001)
+        self.write("working/evidence/tester/big.md", "y" * 90000)     # evidence is exempt
+        code, out, checks = self.gate_json("gate-ux")
+        name = "every working file is at most 80000 characters (split larger ones into an index and parts, RULES §9)"
+        self.assertEqual(checks[name]["missing"], ["design/02-huge.md (80001)"])
+        self.assertEqual(code, 1)
+
     def test_gate_t_slice_defers_ids_named_only_in_later_slices(self):
         self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"
                    "|---|---|---|---|---|\n| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1 | WP-1 | — |\n"
@@ -1091,7 +1099,8 @@ class TraceCheckTests(unittest.TestCase):
         self.assertTrue(data["passed"])
         self.assertEqual(data["title"], "gate1")
         self.assertEqual([c["passed"] for c in data["checks"]], [True, True, True])
-        self.assertEqual(data["notes"], [{"level": "notice", "text": "analysis.md: not checked, marked removed/retired — ACC-4"}])
+        self.assertEqual(data["notes"], [{"level": "notice", "text": "analysis.md: not checked, marked removed/retired — ACC-4"},
+                                         {"level": "notice", "text": "9 working files within 80000 characters each"}])
 
 
 if __name__ == "__main__":

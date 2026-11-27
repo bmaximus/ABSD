@@ -175,7 +175,6 @@ per invocation and records it, with the token count the platform reports, in the
 
 ## 9. Playbook and size
 
-Every agent reads the playbook files its manual lists before working and cites rules as `ABSD:CODE-n`; it opens a
-procedure (`absd/playbook/procedures/`) only at the step that cites it (ENR-17). Budgets: this
-file ≤ 4k tokens; agent manuals ≤ 9k; playbook files ≤ 5k (each opens with its checklist); artifacts ≤ 20k (split
-larger ones into an index plus parts); `context.md` ≤ 25 KB, current state only.
+Agents read the checklists of the playbook files their manual lists (`absd/tooling/checklists.py <files>`), a rule's
+full text when its item applies (`--rule CODE-n`), a procedure only at its step (ENR-17); they cite `ABSD:CODE-n`. Budgets: this file ≤ 4k tokens; manuals ≤ 9k; playbook files ≤ 5k, checklist first; artifacts ≤ 20k
+(80,000 characters, checked at every gate; split into index plus parts); `context.md` ≤ 25 KB, current state only.

@@ -28,7 +28,9 @@ an "Out of scope" line or a spec-defect row mentioning an id is not coverage; in
 only the row's Requirement and Source cells count (an id in Inputs or Purpose is not coverage).
 
 Gates (artifacts read from --working). gate1, gate-ux, gate2 and gateT also fail when cycle.md (in --working) exists and
-absd/tooling/cycle_limits.py refuses the round (ABSD:PIPE-10; gate2 and gateT take the round's --slice).
+absd/tooling/cycle_limits.py refuses the round (ABSD:PIPE-10; gate2 and gateT take the round's --slice). Every gate
+also fails when a Markdown file in --working or its part folders (evidence/ and briefs/ aside) is over 80,000
+characters (RULES §9: split it into an index and parts).
   gate1    analysis.md defines at least one requirement; every functional requirement it defines has an AC id in it
            (NF/BR exempt); every requirement it defines is defined in the catalogue (retired rows do not count). In a
            Mode B cycle (cycle.md) also: no QC-8 or QC-15 criterion (reserved for the cycle before a release) and at
@@ -922,6 +924,31 @@ GATES = {"gate1": gate1, "gate-ux": gate_ux, "gate2": gate2, "gateT": gate_t, "g
 # --- output -----------------------------------------------------------------------------------------------------------
 
 LIMIT_STEP = {"gate1": "G1", "gate-ux": "GUX", "gate2": "G2", "gateT": "GT"}
+MAX_FILE_CHARS = 80000   # about 20k tokens (RULES §9): a working file above it is split into an index and parts
+
+
+def size_check(result: Result, working: str) -> None:
+    """Every Markdown file in --working and its part folders (evidence/ and briefs/ aside) stays within the artifact
+    budget, so no invocation has to read one huge file (RULES §9)."""
+    if not os.path.isdir(working):
+        return
+    over, checked = [], 0
+    for root, dirs, files in os.walk(working):
+        dirs[:] = [d for d in dirs if d not in ("evidence", "briefs")]
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            path = os.path.join(root, name)
+            checked += 1
+            with open(path, encoding="utf-8", errors="replace") as f:
+                size = len(f.read())
+            if size > MAX_FILE_CHARS:
+                over.append(f"{os.path.relpath(path, working)} ({size})")
+    if over:
+        result.checks.append(Check(f"every working file is at most {MAX_FILE_CHARS} characters (split larger ones into "
+                                   "an index and parts, RULES §9)", checked, sorted(over), noun="over the budget"))
+    else:
+        result.notes.append(("notice", f"{checked} working files within {MAX_FILE_CHARS} characters each"))
 
 
 def limits_check(result: Result, working: str, name: str, slice_id: str) -> None:
@@ -1003,6 +1030,7 @@ def main(argv: list[str] | None = None) -> int:
                 ((args.slice,) if args.slice and args.name == "gateT" else ())
             result = GATES[args.name](*gate_args)
             limits_check(result, args.working, args.name, args.slice)
+            size_check(result, args.working)
         else:
             result = generic_check(args.ids, split_paths(args.defined_in), split_paths(args.referenced_in))
     except InputError as error:

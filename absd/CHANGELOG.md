@@ -3,6 +3,19 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.14.0 — 2026-11-27
+
+What an invocation reads is bounded (kit review 2026-11-27, problem 9). Ledger: LL-77.
+
+- `trace_check.py`: every gate fails when a Markdown file in the working folder or its part folders (evidence and
+  briefs aside) is over 80,000 characters — the 20k-token artifact budget, now checked instead of written.
+- New `absd/tooling/checklists.py`: prints the Checklist section of the named playbook files (about 50 KB for the
+  whole playbook instead of about 550 KB), and `--rule CODE-n` prints one rule's full text.
+- RULES §9: agents read the checklists through the tool and open a rule's full text only when its item applies; the
+  invocation brief tells a delta to name the exact parts to read (the Auditor and the Tester keep full reading).
+- Why: the artifact budget was prose only — an analysis.md reached 234 KB — and workers loaded 190–540 KB of kit text
+  per invocation.
+
 ## 3.13.0 — 2026-11-27
 
 A contract-only blueprint (kit review 2026-11-27, problem 3). Ledger: LL-77.
