@@ -1,4 +1,4 @@
-# ABSD 3.11.0
+# ABSD 3.12.0
 f1419de11252b5c1b3697d0f0abe1d4f3284deb277023a0b0e672da561cec63a  .claude/agents/analyst.md
 e533f8d3fdc042f04a05a09a9a82416f1841c87fdc318378c8ce94a9645e04d8  .claude/agents/architect.md
 06f9b26d778e55680d5cf1cc0c86e242ece4633958b0b6ad51edde5e2bea6fc6  .claude/agents/auditor.md
@@ -13,9 +13,9 @@ e5d98401c795a0efe25adfdaa47433db3f9662b77ba7c8fb1bdeed3294837772  .github/agents
 4c733fc4648d9f3d546493385962364f447609f75f8d39062466d4220c8e0021  .github/agents/Designer.agent.md
 0b5ab2f68ac2c66cbe36fe99ec08e67f738c318e858ff9d52138eadb0d372e8a  .github/agents/Manager.agent.md
 cf2405ce8ecc32fdd5cbfb1e7dbb1a479661e42d2c4a6b0f9031b44ecd6918aa  .github/agents/Tester.agent.md
-56eaaadfa83220b6e24f835c3be771b153bb0a96b8fa4b0f5bb537a55b95a916  absd/CHANGELOG.md
+22ed5712c149ee3ec8c8b5de196b7d4172ddc42b584d785cf0e6b4b1b28de722  absd/CHANGELOG.md
 2cbdbbd03888a9817013107eec28691527b7c64c0e1b80a90e6af70f55b1ded8  absd/RULES.md
-d30f1520c6b70aa635e37a22df030c16723c65eb74814c5e751fe40eeed95b7a  absd/VERSION
+4ee3cbf41cc9299a8d53e8f0b03b6ab94af15583b82e386a10bd47aa51ca0d95  absd/VERSION
 03288cbfd9ed3ffa1bae6c0dd84ef79e7f196e725cf978cc9b52839d617747ca  absd/lessons/LEDGER.md
 fc729a0152aac82fd1b071b606bb39340a1c0b66ccd23d36580796d3f20aaf91  absd/playbook/README.md
 46b5f2ae7fbdf14db72de163371cb1e8771ada8d2d519ea1cd16cbc889d0727d  absd/playbook/design/content-and-locale.md

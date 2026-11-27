@@ -3,6 +3,18 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.12.0 — 2026-11-27
+
+A simulated owner that pushes back (kit review 2026-11-27, problem 10). Ledger: LL-77.
+
+- Benchmark runner: a limit escalation (`ABSD escalation`) gets one fixed answer without an agent — no other round of
+  the same scope; defer the part that hit the limit, else park; no Critical accepted. A question the brief does not
+  cover gets the offered option that adds the least scope or work; "use your recommendation" only when no option is
+  smaller.
+- README: how the owner answers; results before 3.12.0 compare with later ones only on finish, standing and traps.
+- Why: the simulated owner adopted the Manager's recommendation in 85–88 % of decisions and approved every round past
+  the limit (3/3 to 8/3) in 2.7.1 studio, so it never acted as a brake.
+
 ## 3.11.0 — 2026-11-27
 
 Review before code (kit review 2026-11-27, problem 8). Ledger: LL-77.

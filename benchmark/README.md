@@ -57,6 +57,12 @@ repository at its Gate T PASS commit and start the runner on it with `resume`, `
 on the same kit version; the score's `build_stage` block (halts, re-passes, FAIL rounds and the share of tokens after
 the first Builder invocation) is information only until an accepted run has reached Gate 3.
 
+**The simulated owner** answers from the brief only. A question its brief does not cover gets the offered option
+that adds the least scope or work; a limit escalation (`ABSD escalation`) always gets the same fixed answer, without
+an agent: no other round of the same scope — defer that part, else park; no Critical accepted. Owner calls are counted
+apart in the score's usage. Results from before 3.12.0 had an owner that approved every recommendation: compare
+across that change only on finish, standing and traps.
+
 **Anchor fixture: `shelf`.** It runs for every release candidate, first; the other fixtures run only after the anchor
 finished, so every result has one like-for-like line. A second anchor run is optional and only states the spread.
 

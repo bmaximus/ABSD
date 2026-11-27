@@ -110,9 +110,17 @@ Manager of your software team asks:
 ${question}
 
 Answer only from the brief: its facts and its "Standing answers". If the brief settles it, answer as the owner would,
-briefly, and set covered=true. If it does not, answer "My brief does not cover this — use your recommendation." and
-set covered=false. Never invent facts, preferences or numbers the brief does not give.`
+briefly, and set covered=true. If it does not, set covered=false and answer like a busy owner who wants the product
+shipped: pick the offered option that adds the least scope, mechanism or work (fewer screens, rules, checks and states;
+"not now" over "build it"); say "My brief does not cover this — use your recommendation." only when no offered option
+is smaller than the others. Never invent facts, preferences or numbers the brief does not give.`
 }
+
+// A limit escalation (manager.md 4.13, PIPE-10) gets the same firm answer every time, without an agent: a real owner
+// does not buy another round of the same scope — the benchmark tests that the pipeline cuts scope instead.
+const ESCALATION = /ABSD escalation/i
+const ESCALATION_ANSWER = 'Do not run another round of the same scope. Defer the part that hit the limit to a later ' +
+  'cycle and carry on with the rest; if nothing else can go on, park the cycle. I accept no Critical finding.'
 
 async function runFixture(fx) {
   const log_ = []
@@ -142,9 +150,11 @@ async function runFixture(fx) {
       return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: `${TIER}: reached ${decision.gate_passed} PASS` }
     }
     if (decision.action === 'ask_owner') {
-      const a = await agent(ownerPrompt(fx, decision.question || ''), {
-        model: M.fast, schema: ANSWER, phase: 'Run', label: `${fx.name}|${cycle}|owner|other|fast|${M.fast}|${n}`,
-      })
+      const a = ESCALATION.test(decision.question || '')
+        ? { answer: ESCALATION_ANSWER, covered: true, fixed: 'escalation' }
+        : await agent(ownerPrompt(fx, decision.question || ''), {
+          model: M.fast, schema: ANSWER, phase: 'Run', label: `${fx.name}|${cycle}|owner|other|fast|${M.fast}|${n}`,
+        })
       dispatches.push({ n, owner: true, question: decision.question, answer: a })
       history = `[${n}] The owner answered your question "${decision.question}": ${a ? a.answer : '(no answer)'}${a && !a.covered ? ' [not covered by the brief]' : ''}`
       continue
