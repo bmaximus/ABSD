@@ -416,6 +416,10 @@ class Score(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(run_dir, "usage.json")))
         self.assertIn("6 fresh tokens, 300 cache-read tokens, 1 owner calls", out)
         self.assertEqual(self.score("--run-dir", self.tmp.name)[0], 2)   # no journal there
+        self.metrics(telemetry(tokens=(100, 200)))                        # telemetry knows 2, the run dir 1
+        code, out = self.score("--run-dir", run_dir)
+        self.assertEqual(code, 1, out)
+        self.assertIn("telemetry records 2 invocations but the run directories hold 1", out)
 
     def test_progress_finished_only_when_every_cycle_passed_gate_3(self):
         done = [telemetry(gates=(("G1", "PASS"), ("G3", "PASS"))),

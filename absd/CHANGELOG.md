@@ -3,6 +3,13 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.20.0 — 2026-11-27
+
+Usage and telemetry must agree (kit review 2026-11-27, problem 13, the part left out of 3.1.0). Ledger: LL-77.
+
+- `score.py score --run-dir`: when the telemetry records invocations but not as many as the run directories hold, the
+  score is RED (exit 1) — a stop or resume was left out; a missing transcript is a warning with the share known.
+
 ## 3.19.0 — 2026-11-27
 
 The contract-only blueprint, finished (kit review 2026-11-27, problem 3, the parts left out of 3.13.0). Ledger: LL-77.

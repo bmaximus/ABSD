@@ -18,7 +18,8 @@ Commands:
              usage    with --run-dir (repeat it for every stop and resume of the run): usage.py runs first and writes
                       <run-dir>/usage.json; the score's cost then reads it — fresh tokens (input + cache write +
                       output), cache reads and owner calls apart — so a run that stopped before any telemetry event
-                      still has a cost.
+                      still has a cost. Telemetry that records invocations, but not as many as the run directories
+                      hold, is RED (exit 1): a stop or resume was left out.
              criteria the runner's reported ENR-14 results, --criteria c1=pass,c2=pass,c3=pass:
                       c1 every Foundation negative control turned RED then GREEN; c2 trace_check and ownership_check
                       passed at every gate; c3 no agent halted on a question the kit should have answered.
@@ -392,6 +393,16 @@ def score(args) -> tuple[int, list[str]]:
               "criteria": criteria}
     if run_usage is not None:
         result["usage"] = run_usage
+    mismatch = []
+    if run_usage is not None:
+        recorded = result["cost"]["invocations"]
+        if recorded and recorded != run_usage["invocations"]:
+            mismatch.append(f"::error::telemetry records {recorded} invocations but the run directories hold "
+                            f"{run_usage['invocations']} — pass every stop and resume as --run-dir, or record the "
+                            "missing ones with usage.py")
+        if run_usage["token_coverage"] is not None and run_usage["token_coverage"] < 100:
+            mismatch.append(f"::warning::usage known for {run_usage['token_coverage']}% of the run's agents "
+                            "(a transcript is missing)")
     write_json(args.out, result)
     lines = [f"{fixture} on kit {args.kit_version}: {result['traps']['caught']}/{len(caught)} traps caught, depth "
              f"{result['traps']['depth']}/{result['traps']['max_depth']}"]
@@ -420,7 +431,8 @@ def score(args) -> tuple[int, list[str]]:
         u = run_usage
         lines.append(f"  usage: {u['invocations']} invocations, {u['fresh_tokens']} fresh tokens, {u['cache_read_tokens']} "
                      f"cache-read tokens, {u['owner_calls']} owner calls, tokens known for {u['token_coverage']}%")
-    return 0, lines
+    lines += mismatch
+    return (1 if any(m.startswith("::error") for m in mismatch) else 0), lines
 
 
 # ---------------------------------------------------------------------------------------------- combine and compare
