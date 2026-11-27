@@ -90,10 +90,13 @@ does not fail this round: its AR row's Status reads `resolved — routed to DEBT
 the DEBT row (or a DEF) for a later cycle. A finding records a failure a user, the data or the money would meet, with
 the trigger — not a preference. Each review keeps `arch_review.md` for the current one (its verdict line first) and
 moves the previous review into a part `arch_review/NN-<scope>.md`, so Gate 3 reads the latest verdict and every AR's
-resolution.
+resolution. No test binding and no code on a blueprint change no review followed: `ownership_check.py` fails a Tester
+or Builder product commit whose latest architect commit before it has no auditor `arch_review` commit after it — so
+an overview change after a spent limit is reviewed at the latest in the next slice's review, before its code.
 - *Why:* an adversarial reviewer on the strongest model finds another issue in any large document; unbounded
-  re-reviews kept the 2.7.1 loops open without reaching the build (LL-76).
+  re-reviews kept the 2.7.1 loops open without reaching the build (LL-76). In 3.0.0 two overview changes after the
+  spent limit had no guaranteed review (LL-77).
 - *Check:* every round ≥ 2 AR cites a changed section or is Minor/Critical with the reason; each AR names a trigger and
   an outcome.
 - *Applies when:* every Gate 2R round after the first, and every slice review.
-- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25)
+- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25); LL-77 (kit review, 2026-11-27: review before code)

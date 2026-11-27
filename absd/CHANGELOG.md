@@ -3,6 +3,19 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.11.0 — 2026-11-27
+
+Review before code (kit review 2026-11-27, problem 8). Ledger: LL-77.
+
+- `ownership_check.py` check 4: a Tester or Builder commit that changes a product path must have an auditor
+  `arch_review` commit between it and the last architect commit to the blueprint before it — no test binding and no
+  code on a blueprint change nobody reviewed. The Tester's Facts (living docs and recordings only) may answer a
+  blueprint before its review. `--no-review-order` exists for histories without an architecture review.
+- ARCH-28: an overview change after a spent review limit is reviewed at the latest in the next slice's review, before
+  its code.
+- Both 2.7.1 run histories pass the new check.
+- Why: in 3.0.0 two overview changes after the 3/3 limit were reviewed only later, by chance, in slice 1.
+
 ## 3.10.0 — 2026-11-27
 
 Owner questions only for product decisions (kit review 2026-11-27, problem 5). Ledger: LL-77.

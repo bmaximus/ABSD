@@ -33,6 +33,12 @@ the range this check proves that
      Bind, not a change after Gate T; a builder commit whose subject names a WP of slice Sn (the architecture's
      §20.0 slice plan in --working) must descend from Sn's link — otherwise "production change before Gate T of Sn".
 
+  4. review before code (ABSD playbook ARCH-28): a tester or builder commit that changes a path outside absd-project/
+     must have, between it and the last architect commit to architecture.md (or its parts) before it, an auditor
+     commit to arch_review.md (or its parts) — no test binding and no code on a blueprint change nobody reviewed
+     (the Tester's Facts — docs/testing/ and recordings only — may answer the blueprint before its review).
+     Checked only for architect commits in the range; --no-review-order turns it off (a kit test only).
+
 Kit-sync commits carry the trailer `ABSD-Sync: <install|upgrade|migrate-v1> <version>` instead of ABSD-Agent (absd_sync.py
 prints the command): they may change the kit paths (absd/, .claude/agents/*.md, .github/agents/*.agent.md), ADD the
 product-owned seeds, complete .claude/settings.json and CLAUDE.md, write absd-project/upgrade-local-edits.md and make
@@ -595,6 +601,32 @@ def slice_of_wp(working: str) -> dict[str, str]:
     return mapping
 
 
+ARCHITECTURE = re.compile(rf"^{PROJECT_DIR}/working/architecture(\.md$|/)")
+ARCH_REVIEW = re.compile(rf"^{PROJECT_DIR}/working/arch_review(\.md$|/)")
+
+
+def check_review_order(repo: str, commits: list[Commit], findings: "Findings") -> None:
+    """Every tester or builder product commit follows a review of the latest blueprint change before it."""
+    blueprint = [c for c in commits if c.agent == "architect" and any(ARCHITECTURE.match(f) for f in c.files)]
+    if not blueprint:
+        return
+    reviews = [c for c in commits if c.agent == "auditor" and any(ARCH_REVIEW.match(f) for f in c.files)]
+    for commit in commits:
+        if commit.agent not in ("tester", "builder"):
+            continue
+        product = [f for f in commit.files if not f.startswith(PROJECT_DIR + "/")]
+        if not product or (commit.agent == "tester" and all(f.startswith("docs/testing/") or "/recordings/" in f
+                                                            for f in product)):
+            continue   # pipeline records, or the Tester's Facts (living docs and recordings) — no test binding, no code
+        before = [b for b in blueprint if is_ancestor(repo, b.sha, commit.sha)]
+        if not before:
+            continue
+        latest = max(before, key=lambda b: sum(is_ancestor(repo, o.sha, b.sha) for o in before))
+        if not any(is_ancestor(repo, latest.sha, r.sha) and is_ancestor(repo, r.sha, commit.sha) for r in reviews):
+            findings.errors.append(("Review order", f"{describe(commit)} builds on blueprint change {latest.short} that no "
+                                                    "auditor review commit follows (ARCH-28)"))
+
+
 def check_gate_t(repo: str, commits: list[Commit], rules: list[Rule], t_shas: list[str], findings: Findings,
                  slice_links: dict[str, str] | None = None, wp_slices: dict[str, str] | None = None) -> None:
     first = t_shas[0]
@@ -711,6 +743,8 @@ def main(argv: list[str] | None = None) -> int:
                              "(repeat for each approved Gate T amendment's T-SHA, oldest first)")
     parser.add_argument("--slice-t-sha", action="append", default=[], metavar="Sn=SHA",
                         help="a slice's Plan & Bind evidence commit (ARCH-27): a chain link; the slice's WPs must descend from it")
+    parser.add_argument("--no-review-order", action="store_true",
+                        help="skip check 4 (review before code); only for histories without an architecture review")
     parser.add_argument("--working", default=f"{PROJECT_DIR}/working",
                         help="cycle artifacts holding the §20.0 slice plan (relative: inside --repo)")
     parser.add_argument("--allow-unattributed", action="store_true", help="commits without an ABSD-Agent trailer are warnings, not errors")
@@ -757,6 +791,8 @@ def main(argv: list[str] | None = None) -> int:
         check_attribution(checked, args.allow_unattributed, findings)
         check_ownership(checked, rules, args.strict, findings)
         check_sync_placement(commits, findings)
+        if not args.no_review_order:
+            check_review_order(args.repo, checked, findings)
         if t_shas:
             check_gate_t(args.repo, checked, rules, t_shas, findings, slice_links, wp_slices)
     except (OSError, InputError, GitError) as error:
