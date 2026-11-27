@@ -3,6 +3,15 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.17.0 — 2026-11-27
+
+Owner question batches are capped (kit review 2026-11-27, problem 5, the part left out of 3.10.0). Ledger: LL-77.
+
+- `cycle_limits.py --next ask --gate <G1|GUX|G2|G2R|GT|DQA> [--slice Sn]`: at most 2 owner question batches per gate
+  and slice, counted from `cycle.md` Route rows whose Agent · mode starts with `owner`; past it the options are the
+  recommended defaults as listed assumptions, deferring the product question, or park — never a third batch.
+- Manager §7 logs each batch as a Route row `owner · questions` and runs the check first.
+
 ## 3.16.1 — 2026-11-27
 
 Python 3.9 compatibility. Ledger: LL-77.

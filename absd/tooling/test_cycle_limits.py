@@ -144,6 +144,18 @@ class CycleLimitsTests(unittest.TestCase):
         resumed = runs + [("builder", "COMPLETE", "Build S1 (Resume 1)", "WP-2"), ("architect", "COMPLETE", "Slice", "S2")]
         self.assertEqual(self.run_main(ledger(invocations=resumed), "check", "--next", "halt-delta")[0], 0)   # no halt open
 
+    def test_two_owner_batches_per_gate_and_slice(self):
+        head = HEAD.replace("| 1 | analyst · Analyze | G1 | done |", "| 1 | analyst · Analyze | G1 | done |\n"
+                            "| 2 | owner · questions OQ-1–OQ-7 | G1 | done |\n| 3 | owner · questions OQ-8 | G1 | done |\n"
+                            "| 4 | owner · questions UXQ-1 | GUX | done |")
+        text = head + INVOCATIONS
+        code, out = self.run_main(text, "check", "--next", "ask", "--gate", "G1")
+        self.assertEqual(code, 1, out)
+        self.assertIn("2/2 owner question batches", out)
+        self.assertEqual(self.run_main(text, "check", "--next", "ask", "--gate", "GUX")[0], 0)
+        self.assertEqual(self.run_main(text, "check", "--next", "ask", "--gate", "G1", "--slice", "S1")[0], 0)
+        self.assertEqual(self.run_main(text, "check", "--next", "ask")[0], 2)
+
     def test_a_ledger_row_naming_no_gate_is_an_error(self):
         code, out = self.run_main(ledger(("review of slice two", "FAIL")), "check", "--next", "G2R")
         self.assertEqual(code, 2)

@@ -259,8 +259,8 @@ archive (LL-54); the template's machine-read headers kept exactly.
 
 ### 5.5 `absd-project/lessons.md`
 
-Structure = `absd/templates/project/lessons.md`, kept as a ledger (ABSD:ENR-2): ids `<slug>-L<n>` never reused, rows
-never deleted, a sent lesson amended by reference, never re-sent.
+Structure = `absd/templates/project/lessons.md`, a ledger (ABSD:ENR-2): ids never reused, rows never deleted, a sent
+lesson amended by reference.
 
 ## 6. Checklists
 
@@ -320,7 +320,7 @@ fixed by you. You check coverage, never quality (RULES rule 10).
       data-pipeline: the public surface named, contracts, runbook (ABSD:DSN-18).
 - [ ] Rubric scored with evidence per dimension by the profile's definitions (ABSD:DSN-19; machine profiles N/A on
       D1–D3, D5, D7).
-- [ ] Every UXQ/UXA has a default and impact (ABSD:DSN-2); product questions answered by the user as D-n.
+- [ ] Every UXQ/UXA has a default and impact (ABSD:DSN-2); product ones answered as D-n.
 - [ ] `gate-ux` all ✓.
 
 ### 6.4 Gate 2 — coverage (`architecture.md`)
@@ -378,9 +378,9 @@ to plan §14, §16, §17 and report iterations are not changes after the gate.
 - [ ] Clean = Audit `Overall: PASS`, Design QA PASS for every profile with a visual or output surface (Mode D: when
       the fix changes one; always for a UX gap), 0 open Critical/Major across AR, TF, DQ, F; catalogue report at the
       product SHA 0 failing / untested / unknown in scope; plan conformance 0 missing (ABSD:TRACE-12).
-- [ ] One product SHA — the G3 product SHA — verified, QA'd and audited, and
-      `git diff --quiet <it> HEAD -- . ':!absd-project'` true; otherwise re-verify and re-audit (ABSD:XCA-9; LL-46).
-- [ ] Not clean → route every finding (6.8); Minor → same route or a DEBT row; only the user accepts (ABSD:XCA-8).
+- [ ] One product SHA — the G3 product SHA — verified, QA'd and audited; `git diff --quiet <it> HEAD -- .
+      ':!absd-project'` true; else re-verify and re-audit (ABSD:XCA-9; LL-46).
+- [ ] Not clean → route every finding (6.8); Minor → same route or DEBT; only the user accepts (ABSD:XCA-8).
 - [ ] Each finding's Evidence has location, trigger, outcome, guards (security: reachability), else back to its
       finder (ABSD:XCA-14); a second audit the user chose is present (ABSD:XCA-17).
 - [ ] Close rows due now ticked with evidence (ABSD:DOD-2 rows 1–8 and 12 · ABSD:DOD-4 rows 1–6 · ABSD:DOD-5 all);
@@ -423,7 +423,8 @@ for it (an amendment when an oracle changes).
   PASS.
 - **Worker questions** (OQ, UXQ, CLR): route by the worker's topic, not your judgement. Settled by the brief or a
   D-n → cite it, no question; operability → its default stands, listed once at the next sign-off (ABSD:ELIC-19);
-  product → the user, one numbered batch per gate, with context and your recommendation → D-n; technical → its agent.
+  product → the user, one numbered batch per gate (Route row `owner · questions`; `--next ask --gate <g>`, 2 per
+  gate) with context and your recommendation → D-n; technical → its agent.
 - **Loosening or a permission refusal** (a weaker check, a scan exclusion, a refused action): ask the owner for an
   explicit yes and quote it in D-n; "use your recommendation" is not one; never re-send a refused action with
   permission stated in the brief (ABSD:SEC-17).

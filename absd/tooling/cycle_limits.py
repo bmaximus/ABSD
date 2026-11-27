@@ -12,6 +12,8 @@ It reads absd-project/working/cycle.md:
                 G2 and G2R share one counter (G2·2R). A row whose Gate cell reads "CR-n reset" (a Mode C re-entry at
                 the analysis) clears every gate counter above it; the cycle total keeps counting. Any other Gate
                 cell naming no gate is an error (exit 2): an unreadable ledger is never counted as zero.
+  Route         a row whose Agent · mode cell starts with "owner" (the Manager's question batch to the user) and whose
+                Gate cell names a gate counts one owner batch for that gate and slice.
   Invocation log  a Builder row whose Reply status holds HALTED counts one halt; a Builder Build or Fix row (not a
                 Resume) counts one pass of the slice it names in its Mode or Brief cell (S2) — none: the cycle. An
                 Analyst or Designer row whose Mode says delta or apply, logged after the first row of a later stage
@@ -21,7 +23,8 @@ It reads absd-project/working/cycle.md:
 Limits: 3 FAIL rounds per gate counter and slice (a split slice gets new ids, S2a and S2b, with fresh counters
 — the split itself is the convergence step, ABSD:ARCH-27) · 3 Builder passes per slice · 3 halts per cycle · 8 FAIL
 rounds per cycle in total · 6 re-entries per artifact (analysis, design) per cycle — G1 and GUX are refused past it ·
-2 Architect repairs per Builder halt (`--next halt-delta`): a gap two repairs did not close is split or deferred.
+2 Architect repairs per Builder halt (`--next halt-delta`): a gap two repairs did not close is split or deferred ·
+2 owner question batches per gate and slice (`--next ask --gate G1 [--slice Sn]`): past it, take the defaults or park.
 A limit reached is never extended by another round of the same scope: the options are split (a slice), defer (to a
 later cycle), the user's written risk acceptance, or park (Mode P).
 
@@ -30,7 +33,8 @@ Usage:
                   [--slice S2]
     build: resume a halted Builder (the halt limit) · build-pass: start a new Build or Fix pass (the pass limit) ·
     analyst-delta, designer-delta: re-enter the analysis or the design after a later stage started (re-entry limit) ·
-    halt-delta: another Architect repair of the blueprint gap the last Builder halt named (2 per halt)
+    halt-delta: another Architect repair of the blueprint gap the last Builder halt named (2 per halt) ·
+    ask: another question batch to the owner for --gate (2 per gate and slice)
   cycle_limits.py status --cycle <cycle.md>
 Exit codes: 0 allowed (status: printed), 1 refused, 2 unreadable input.
 """
@@ -47,6 +51,7 @@ PASS_LIMIT = 3
 CYCLE_BUDGET = 8
 REENTRY_LIMIT = 6
 HALT_REPAIR_LIMIT = 2
+ASK_LIMIT = 2
 STAGES = ("analyst", "designer", "architect", "tester", "builder", "auditor")
 DELTA = re.compile(r"\b(delta|apply)\b", re.IGNORECASE)
 COUNTER = {"G1": "G1", "GUX": "GUX", "G2": "G2·2R", "G2R": "G2·2R", "GT": "GT", "DQA": "DQA", "G3": "G3"}
@@ -169,6 +174,34 @@ def label(key: tuple[str, str]) -> str:
     return key[0] + (f"·{key[1]}" if key[1] else "")
 
 
+def owner_batches(text: str) -> dict:
+    """{(counter, slice): owner question batches} from Route rows whose Agent · mode starts with "owner"."""
+    try:
+        header, rows = section_rows(text, "Route")
+    except InputError:
+        return {}
+    agent_col, gate_col = column(header, "agent", 1), column(header, "gate", 2)
+    batches: dict = {}
+    for row in rows:
+        agent = row[agent_col] if agent_col < len(row) else ""
+        if not re.match(r"^[\W_]*owner\b", agent, re.IGNORECASE):
+            continue
+        key = key_of(row[gate_col] if gate_col < len(row) else "")
+        if key:
+            batches[key] = batches.get(key, 0) + 1
+    return batches
+
+
+def check_ask(text: str, gate: str, slice_id: str) -> tuple[bool, str]:
+    key = (COUNTER[gate], slice_id)
+    used = owner_batches(text).get(key, 0)
+    if used >= ASK_LIMIT:
+        return False, (f"REFUSED ask {label(key)}: {used}/{ASK_LIMIT} owner question batches — take the recommended "
+                       "defaults (operability) as listed assumptions, defer the product question to a later cycle, "
+                       "or park; never a third batch for the same gate (ABSD:ELIC-19)")
+    return True, f"ALLOWED ask {label(key)}: batch {used + 1} of {ASK_LIMIT}"
+
+
 def check(text: str, step: str, slice_id: str) -> tuple[bool, str]:
     rounds, total, halts, passes, reentries = counts(text)
     artifact = {"analyst-delta": "analyst", "designer-delta": "designer", "G1": "analyst", "GUX": "designer"}.get(step)
@@ -253,7 +286,8 @@ def main(argv: list[str] | None = None) -> int:
     run = commands.add_parser("check", help="may this gate round or Builder resume start?")
     run.add_argument("--cycle", default="absd-project/working/cycle.md")
     run.add_argument("--next", required=True, choices=["G1", "GUX", "G2", "G2R", "GT", "DQA", "build", "build-pass",
-                                                   "analyst-delta", "designer-delta", "halt-delta"])
+                                                   "analyst-delta", "designer-delta", "halt-delta", "ask"])
+    run.add_argument("--gate", choices=["G1", "GUX", "G2", "G2R", "GT", "DQA"], help="ask: the gate the batch serves")
     run.add_argument("--slice", default="", help="the slice the round reviews (S2, S2a); omit for a whole-cycle gate")
     show = commands.add_parser("status", help="print every counter")
     show.add_argument("--cycle", default="absd-project/working/cycle.md")
@@ -265,7 +299,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.slice and not SLICE.fullmatch(args.slice):
             raise InputError(f"--slice {args.slice}: expected S<n>, optionally with a letter (S2, S2a)")
-        allowed, message = check(text, args.next, args.slice)
+        if args.next == "ask":
+            if not args.gate:
+                raise InputError("--next ask needs --gate")
+            allowed, message = check_ask(text, args.gate, args.slice)
+        else:
+            allowed, message = check(text, args.next, args.slice)
     except (OSError, InputError) as error:
         print(f"::error::{error}")
         return 2
