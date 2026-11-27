@@ -1,10 +1,9 @@
 # Non-functional testing — accessibility, resilience, visual, operability
 
-Codes **A11Y** (accessibility), **RESIL** (behaviour when external or owned dependencies fail), **VIS** (gallery,
-visual regression, golden output), **OPS** (first start, deploy, rollback, backup, docs, logs, alerts). Each turns a
-REQ-NF — RULES rule 8's operability defaults included — into a measurable TC (STRAT-10). Performance budgets, load and
-interface compatibility (PERF, COMPAT): `absd/playbook/testing/load-and-compatibility.md`. Related: DSN, LOC, VAR-14
-(fault injection), FAKE-7 (failure classes), GATE (`absd/playbook/testing/gates.md`).
+Codes **A11Y**, **RESIL** (dependencies failing), **VIS** (gallery, visual regression, golden output), **OPS** (first
+start, deploy, rollback, backup, docs, logs, alerts). Each turns a REQ-NF — RULES rule 8's defaults included — into a
+measurable TC (STRAT-10). PERF, COMPAT: `absd/playbook/testing/load-and-compatibility.md`. Related: DSN, LOC, VAR-14,
+FAKE-7, GATE (`absd/playbook/testing/gates.md`).
 
 ## Checklist
 
@@ -178,11 +177,13 @@ ARCH-15) — re-verifies the previous version with the same checks, reports what
 refused rollback prints the manual command; "could not run" (exit 2) keeps the deploy, marked unverified (RED, GATE-1),
 and alerts.
 - *Why:* a 200-only health check passed an unchanged deploy beside a blank page (LL-32); a same-version redeploy was
-  smoke-tested mid-restart and its rollback refused while the platform was busy (LL-7).
+  smoke-tested mid-restart, its rollback refused while busy (LL-7).
 - *Check:* the deploy log shows each step with the expected version; a push-lane job runs the previous release on the
-  new schema through its smoke; busy, timeout and refusal scenarios per OPS-4.
-- *Applies when:* every deploy (cli, library: registry install, withdraw or yank; data-pipeline: canary or replay).
-- *Provenance:* LL-7, LL-32 (KatenatsioTipster, 2026-10)
+  new schema through its smoke; platform scenarios per OPS-4.
+- *Applies when:* every deploy, due at release readiness (cli, library: registry install, withdraw or yank;
+  data-pipeline: canary or replay). No deploy platform (local run, versioned folder): one rehearsed manual
+  rollback; busy, timeout, refusal: N/A.
+- *Provenance:* LL-7, LL-32 (KatenatsioTipster, 2026-10); LL-77 (kit review)
 
 **OPS-4** — Test deploy, release and ops scripts against a stateful platform fake that deploys asynchronously and
 refuses writes while busy (EXT-3), one scenario per outcome — healthy, product failure, platform failure, timeout, smoke
@@ -194,7 +195,7 @@ output, nothing in use deleted); dry runs print setting names, never values, tes
   stateful fake made the deploy script testable (LL-39).
 - *Check:* every script branch has a scenario; ephemeral ports, event-driven settling, no sleeps; incidents become
   scenarios first (ESC-1).
-- *Applies when:* custom deploy, release, backup or ops automation exists.
+- *Applies when:* deploy, release, backup or ops automation on a deploy platform.
 - *Provenance:* LL-7, LL-8, LL-39 (KatenatsioTipster, 2026-10)
 
 **OPS-5** — Protect persistent state: stateful services use named, backed-up storage (a manifest test rejects anonymous

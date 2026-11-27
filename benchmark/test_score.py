@@ -470,6 +470,15 @@ class Score(unittest.TestCase):
         self.assertEqual(got["token_share"], 25.0)
         self.assertIsNone(score.build_stage([telemetry()]))
 
+    def test_foundation_criteria_come_from_the_archived_or_open_foundation(self):
+        repo = os.path.join(self.tmp.name, "f")
+        self.assertIsNone(score.foundation_criteria(repo))
+        write(os.path.join(repo, "absd-project/working/cycle.md"), "Cycle: C001 | Mode: B\n")
+        write(os.path.join(repo, "absd-project/working/analysis.md"), "QC-2.AC1 QC-2.AC2 QC-2.AC1 SHELF-1.AC1\n")
+        self.assertEqual(score.foundation_criteria(repo), 3)
+        write(os.path.join(repo, "absd-project/archive/001_2026-11-27_foundation/analysis.md"), "QC-2.AC1\n")
+        self.assertEqual(score.foundation_criteria(repo), 1)
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)

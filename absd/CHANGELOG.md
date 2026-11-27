@@ -3,6 +3,16 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.18.0 — 2026-11-27
+
+The lighter Foundation, finished (kit review 2026-11-27, problem 1, the parts left out of 3.6.0). Ledger: LL-77.
+
+- OPS-3: due at release readiness; a product without a deploy platform (a local run, a versioned folder) needs one
+  rehearsed manual rollback, and the busy, timeout and refusal steps are N/A; OPS-4 applies to automation on a deploy
+  platform. Paid for inside `nonfunctional.md`, so no reading load grew.
+- `score.py` reports `foundation_criteria`: the acceptance criteria the Foundation specified (2.7.1: studio 134,
+  shelf 113; 3.0.0 shelf 122), the number the lighter Foundation should bring down.
+
 ## 3.17.0 — 2026-11-27
 
 Owner question batches are capped (kit review 2026-11-27, problem 5, the part left out of 3.10.0). Ledger: LL-77.

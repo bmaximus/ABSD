@@ -250,6 +250,30 @@ def build_stage(docs: list[dict]) -> dict | None:
             "token_share": share("tokens", inv_after, inv), "time_share": share("duration_s", inv_after, inv)}
 
 
+AC_ID = re.compile(r"\b[A-Z][A-Z0-9]*-(?:NF-|BR-)?\d+\.AC\d+\b")
+
+
+def foundation_criteria(repo: str) -> int | None:
+    """Acceptance criteria the Foundation (cycle 001) specified: its archived analysis, else the working one while
+    C001 is open — the weight of the first cycle, which a light Foundation keeps small."""
+    paths = glob.glob(os.path.join(repo, "absd-project", "archive", "001_*", "analysis.md"))
+    paths += glob.glob(os.path.join(repo, "absd-project", "archive", "001_*", "analysis", "*.md"))
+    if not paths:
+        cycle = os.path.join(repo, "absd-project", "working", "cycle.md")
+        with open(cycle, encoding="utf-8", errors="replace") if os.path.isfile(cycle) else open(os.devnull) as f:
+            in_foundation = bool(re.search(r"Cycle:\s*C001\b", f.read()))
+        if in_foundation:
+            paths = glob.glob(os.path.join(repo, "absd-project", "working", "analysis.md"))
+            paths += glob.glob(os.path.join(repo, "absd-project", "working", "analysis", "*.md"))
+    if not paths:
+        return None
+    found: set = set()
+    for path in paths:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            found |= set(AC_ID.findall(f.read()))
+    return len(found)
+
+
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
@@ -334,7 +358,8 @@ def score(args) -> tuple[int, list[str]]:
               "traps": {"total": len(caught), "caught": sum(t["caught"] for t in caught),
                         "depth": sum(t["depth"] for t in caught), "max_depth": sum(t["max_depth"] for t in caught),
                         "list": caught},
-              **telemetry_summary(docs), "delivered": delivered(args.repo, docs), "criteria": criteria}
+              **telemetry_summary(docs), "delivered": delivered(args.repo, docs),
+              "foundation_criteria": foundation_criteria(args.repo), "criteria": criteria}
     if run_usage is not None:
         result["usage"] = run_usage
     write_json(args.out, result)
@@ -351,7 +376,7 @@ def score(args) -> tuple[int, list[str]]:
                  f"{result['controls']['total']} ok; {c['invocations']} invocations, tokens known for "
                  f"{c['token_coverage']}%")
     lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']} (first build "
-                 f"after {result['hours_to_first_build']} h) · delivered "
+                 f"after {result['hours_to_first_build']} h; Foundation criteria {result['foundation_criteria']}) · delivered "
                  + ("yes" if result["delivered"]["ok"] else "no — " + "; ".join(result["delivered"]["why_not"])))
     b = result["build_stage"]
     if b:
