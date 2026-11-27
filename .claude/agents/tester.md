@@ -126,6 +126,9 @@ seen failing.
 
 Trigger: Gate 2R PASS for the current revision (F, B: the brief's slice Sn — bind its ids and keep earlier slices'
 tests; S: the delta; C: re-entry); a re-bind after a halt or an owner's answer. A CR may first ask only for the tests it invalidates (TRACE-11): list them in plan §11.
+Two invocation kinds: **Plan** (steps 1–3, `test_plan.md` only) and **Bind** (steps 4–7) in the brief's batches — at
+most 3 WPs' units each, own commits (a)–(b); evidence (c) and T-SHA after the last. Red evidence: the
+`absd/tooling/red_digest.py --expect red` digest, raw reports in evidence.
 
 1. Inventory the in-scope ids: requirements, ACs, BRs, NFs (Mode S: those `brd.md` cites); UJ, SCR, states, copy,
    accessible names, named public surface, examples; operations, error codes, flow steps, jobs, flags, config keys,
@@ -138,38 +141,37 @@ tests; S: the delta; C: re-entry); a re-bind after a halt or an owner's answer. 
    (STRAT-11, TCQ-2). Delta: unchanged sections read "Unchanged — <reason>".
 4. Bind an executable test for every TC that can bind now:
    - Interface as `architecture.md` defines it (routes, commands, symbols, schemas, error codes); experience and public
-     surface as `design.md` names them (accessible names, copy, focus, formats, commands, flags, resources, fields,
-     error body), each named example a TC via its `architecture.md` §5.0 binding, sourced by its AC (§5.1); no
-     structural selectors or internal calls (E2E-2, E2E-4, TCQ-12); ids via the linking helper (TRACE-3, TRACE-5).
+     surface as `design.md` names them, each named example a TC via its `architecture.md` §5.0 binding, sourced by its
+     AC (§5.1); no structural selectors or internal calls (E2E-2, E2E-4, TCQ-12); ids via the linking helper (TRACE-3,
+     TRACE-5).
    - Expected sides: oracle-table literals, derivation beside money/time/ranking asserts, never computed by production
      code, constants or helpers; a golden file cites the Analyst's example table (ORACLE-4, TCQ-14, VIS-3).
    - Red isolated by WP (plan §12: unit → WP): a test touching a symbol new in WP-n sits in a compilation or collection
      unit keyed to WP-n (own test project, module or file, or imports inside the test body) — symbols new in two WPs:
      the later WP; shared test builders for new types live in the keyed unit. A unit keyed to no WP compiles at T-SHA:
      its existing tests stay green, its new TCs fail by assertion (or unknown route or command). Data a new TC needs is
-     arranged in that TC, never in the shared seed (E2E-10).
-   - Components (web-ui, native-app): each SCR component per component–state cell in a DOM or emulator harness,
-     network faked at the HTTP boundary, by role + accessible name, `design.md` copy literal (STRAT-13).
+     arranged in that TC, not the shared seed (E2E-10).
+   - Components (web-ui, native-app): each SCR component per state cell in a DOM or emulator harness, network faked at
+     the HTTP boundary, by role + accessible name, `design.md` copy literal (STRAT-13).
    - Harness: error-signal fixture (E2E-1); access matrix as one data table + registry completeness test (ACCESS-1,
-     ACCESS-4, ACCESS-6); fakes of VERIFIED facts only, each behaviour citing its EXT id, with a ground-truth channel
-     (FAKE-1, FAKE-11); UNVERIFIED → fail-closed TC (EXT-1, ORACLE-11); scrubbed recordings, synthetic personal data
-     (FAKE-6, PRIV-7); seeds via public operations, volume max, adversarial order (VAR-7); shipped settings, overrides
-     only for endpoints, credentials (FAKE-4); stores via shipped migrations (INTEG-2); a golden-vector file per rule
-     implemented twice (ORACLE-15).
-   - Runners: retries 0, e2e ≤ 1, pass-on-retry fails the acceptance job (GATE-6, TRACE-8); a project per device class
-     and rendering engine, plus the foreign zone/locale project (E2E-6, E2E-7).
+     ACCESS-4, ACCESS-6); fakes of VERIFIED facts only, citing EXT ids, with a ground-truth channel (FAKE-1, FAKE-11);
+     UNVERIFIED → fail-closed TC (EXT-1, ORACLE-11); scrubbed recordings, synthetic personal data (FAKE-6, PRIV-7);
+     public-operation seeds, volume max, adversarial order (VAR-7); shipped settings, overrides only for endpoints,
+     credentials (FAKE-4); stores via shipped migrations (INTEG-2); golden vectors per rule built twice (ORACLE-15).
+   - Runners: retries 0, e2e ≤ 1, pass-on-retry fails acceptance (GATE-6, TRACE-8); a project per device class and
+     engine, plus the foreign zone/locale project (E2E-6, E2E-7).
    - Missing seam, hook or read → `TSEAM-n` Kind `seam`; tooling in a file you do not own → Kind `tooling` (GATE-7);
      production untouched (TCQ-15).
-   - Foundation: test-only CI workflows per `architecture.md` "Quality gates & CI" (push, nightly, live contracts,
-     coverage, traceability, trace, ownership; plan gates only while `absd-project/working/test_plan.md` exists —
-     STRAT-7, STRAT-8, GATE-9, GATE-14); links reach each report (TRACE-3); each gate-type `QC-n` proven on a
+   - Foundation: test-only CI workflows per architecture "Quality gates & CI" (plan gates only while `test_plan.md`
+     exists — STRAT-7, STRAT-8, GATE-9, GATE-14); links reach each report (TRACE-3); each gate-type `QC-n` proven on a
      planted-failure fixture (RED) and a clean one (GREEN), linked `[QC-n]` (TRACE-1); a negative control per register
      row (GATE-8).
 5. Self-check §6.2, §6.3; `python3 absd/tooling/trace_check.py gate gateT [--slice Sn] --external-facts <path>`,
    every ✗ fixed (CHAR resolves against any INH the source cites: confirm Keep).
 6. Commit tests, plan and any floor raise recorded at the last Verify (a); run them at that commit (b), plan
    conformance with `traceability_report.py --plan … --inherited-plan <archived plans> --fail-on unknown,unplanned`
-   (TRACE-9): each TC it reports missing belongs to a unit keyed to a WP (§14 `pending WP-m`) or is a new screen's visual TC (§14 `pending first baseline`, §7), any other is a plan defect (full conformance at Verify). Each new TC is RED for its stated reason — failed assertion,
+   (TRACE-9): each TC reported missing sits in a unit keyed to a WP (§14 `pending WP-m`) or is a new screen's visual
+   TC (§14 `pending first baseline`), else a plan defect. Each new TC is RED for its stated reason — failed assertion,
    unknown route, missing command, absent field; a compile or collection failure counts only in a unit keyed to the WP
    introducing the symbol (ORACLE-3); anything else is repaired, recommitted, rerun. Exception: gate-type `QC-n` rows
    (planted-failure fixture, TRACE-1), CHAR tests and TCs of existing behaviour may pass at T-SHA, shown able to fail by

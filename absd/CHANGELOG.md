@@ -3,6 +3,19 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.15.0 — 2026-11-27
+
+Plan & Bind split into small invocations (kit review 2026-11-27, problem 12). Ledger: LL-77.
+
+- Tester: **Plan** (steps 1–3, `test_plan.md` only) and **Bind** (steps 4–7) are separate invocations; Bind runs in
+  the brief's batches of at most 3 work packages' test units, each with its own commits; the evidence commit and the
+  T-SHA follow the last batch. Manager route: Plan, then Bind in batches, then Gate T.
+- New `absd/tooling/red_digest.py`: a short digest of a run from its JUnit XML reports — counts, then one line per TC
+  with its state and the first line of its failure; `--expect red` lists every test bound before its code that passed
+  anyway. Red evidence is the digest; raw reports stay in evidence for the Auditor.
+- Why: one Tester invocation wrote about 220 test cases in about 55 minutes (17 % of shelf's tokens, 6.8 % of
+  studio's).
+
 ## 3.14.0 — 2026-11-27
 
 What an invocation reads is bounded (kit review 2026-11-27, problem 9). Ledger: LL-77.
