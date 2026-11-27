@@ -114,11 +114,13 @@ upstream with its numbers in the proposal (ENR-1, ENR-3).
 
 ### Benchmark (kit side)
 
-**PIPE-6** — Before tagging a MINOR or MAJOR kit version, run the agent benchmark (`benchmark/README.md` at the kit
-repository root): every fixture product with its seeded traps, scored by `benchmark/score.py`; commit the combined
-result as `benchmark/results/<version>.json` and compare it with the last accepted result (`score.py compare`). The
-release fails on fewer traps caught, more kit-gap halts, any ENR-14 criterion failing, or a first-pass gate rate more
-than 10 points lower; token or time growth above 25 % is a warning recorded in the CHANGELOG. A model-map experiment
+**PIPE-6** — Check every kit change with a smoke run (one fixture, 40 decisions, stopped at the first Gate T) compared
+with the last smoke result; before tagging a MINOR or MAJOR kit version, run the full agent benchmark
+(`benchmark/README.md` at the kit repository root): every fixture product with its seeded traps, scored by
+`benchmark/score.py`; commit the combined result as `benchmark/results/<version>.json` and compare it with the last
+accepted result (`score.py compare`). The release fails on an unfinished or undelivered fixture, fewer traps caught,
+more kit-gap halts, any ENR-14 criterion failing, or a first-pass gate rate more than 10 points lower; fresh-token or
+time growth above 25 % is a warning recorded in the CHANGELOG. A model-map experiment
 is a benchmark run with another level → model map, compared the same way; a role or step moves to a cheaper level
 only on a non-regressing result. Each role step runs as its own invocation on its mapped model (never one agent
 playing every role); tokens are captured for at least 90 % of invocations; traps are scored by depth (raised,
@@ -129,7 +131,7 @@ planned, tested), so a weaker model scores lower even when it notices the same t
   accepted result; the CHANGELOG lists the score and every cost warning.
 - *Applies when:* the ABSD repository, every MINOR or MAJOR release and every proposed default-level change.
 - *Provenance:* LL-67 (owner request after the 2.3.0 release and the ECC evaluation, 2026-11); LL-70 (owner review of
-  the 2.4.0 benchmark, 2026-11-11)
+  the 2.4.0 benchmark, 2026-11-11); LL-77 (kit review, 2026-11-27: smoke tier, delivery, fresh tokens)
 
 ### Light routes
 

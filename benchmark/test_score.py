@@ -598,6 +598,24 @@ class CombineCompare(unittest.TestCase):
         self.assertEqual(code, 3, out)                # an unfinished run never becomes the first baseline
         self.assertIn("cannot become the first baseline", out)
 
+    def test_smoke_results_compare_only_with_smoke(self):
+        def smoke(hours):
+            r = result("shelf")
+            r.update(tier="smoke", status="stopped", standing="C001 GT·S1", hours=hours)
+            return r
+        base = self.combined("old", smoke(2.0))
+        code, out = self.compare(base, self.combined("new", smoke(3.0)))
+        self.assertEqual(code, 0, out)
+        self.assertIn("smoke hours grew", out)
+        self.assertIn("shelf: standing C001 GT·S1 in 3.0 h", out)
+        self.assertEqual(self.compare(os.path.join(self.tmp.name, "none.json"), self.combined("first", smoke(2.0)))[0], 0)
+        full = self.combined("full", result("shelf"))
+        self.assertEqual(self.compare(full, self.combined("mix", smoke(2.0)))[0], 2)
+        mixed = [self.path("a.json"), self.path("b.json")]
+        score.write_json(mixed[0], smoke(1.0))
+        score.write_json(mixed[1], result("tally"))
+        self.assertEqual(run(["combine", *mixed, "--out", self.path("c.json")])[0], 2)
+
     def test_first_pass_drop_of_ten_points_or_less_is_fine(self):
         base = self.combined("old", result("tally", first_pass=(6, 10)))
         cand = self.combined("new", result("tally", first_pass=(5, 10)))

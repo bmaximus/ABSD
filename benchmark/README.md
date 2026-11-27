@@ -46,6 +46,12 @@ transcript directory of every stop and resume, and pass each to `score.py score 
 also record the invocation events with `usage.py --run-dir <dir> --repo <fixture>=<repo> …`; the score needs tokens
 for at least 90 % of invocations.
 
+**Tiers.** A **smoke** run (`"tier": "smoke"` in the runner's args) takes one fixture, at most 40 Manager decisions,
+and stops as soon as the Manager reports the first Gate T passed (`stopAtGate`, default `GT`): requirements, design,
+the overview and slice 1 reviewed, slice 1's tests red — the stage where every recent run lost its hours. Use it for
+every kit change; score it with `--tier smoke` and compare it only with smoke results (standing, hours, fresh tokens).
+The **full** run (default, 120 decisions, Bootstrap and the feature cycle to Gate 3) is for release candidates.
+
 **Anchor fixture: `shelf`.** It runs for every release candidate, first; the other fixtures run only after the anchor
 finished, so every result has one like-for-like line. A second anchor run is optional and only states the spread.
 

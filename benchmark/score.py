@@ -38,10 +38,13 @@ Commands:
            (record it in the CHANGELOG); a side without a usage sidecar is "tokens not comparable" (older results
            mixed cache reads into tokens). A missing baseline is a notice: a finished candidate becomes the first
            baseline. A result without a status (before 3.2.0) counts as finished.
+           Tiers: a smoke result (score --tier smoke: one fixture, stopped at a named gate on purpose) is compared only
+           with smoke results — standing, hours and fresh tokens; mixing tiers is an input error.
 
 usage:
   score.py score --fixture benchmark/fixtures/tally --repo <run repo> --kit-version 2.4.0
-                 [--criteria c1=pass,c2=pass,c3=pass] [--run-dir <workflow transcript dir> ...] --out result.json
+                 [--criteria c1=pass,c2=pass,c3=pass] [--run-dir <workflow transcript dir> ...] [--tier smoke]
+                 --out result.json
   score.py combine RESULT.json... --out benchmark/results/2.4.0.json
   score.py compare --baseline benchmark/results/<prev>.json --candidate benchmark/results/<new>.json
   --summary-md OUT (any command) writes the printed lines as Markdown; also appended to $GITHUB_STEP_SUMMARY.
@@ -300,7 +303,7 @@ def score(args) -> tuple[int, list[str]]:
             rows += found
         run_usage = usage.summarize(rows, fixture)
     caught = [detect_trap(t, args.repo) for t in traps]
-    result = {"schema": SCHEMA, "fixture": fixture, "kit": args.kit_version,
+    result = {"schema": SCHEMA, "fixture": fixture, "kit": args.kit_version, "tier": args.tier,
               "traps": {"total": len(caught), "caught": sum(t["caught"] for t in caught),
                         "depth": sum(t["depth"] for t in caught), "max_depth": sum(t["max_depth"] for t in caught),
                         "list": caught},
@@ -382,7 +385,10 @@ def combine(args) -> tuple[int, list[str]]:
         if result["fixture"] in fixtures:
             raise InputError(f"{path}: fixture {result['fixture']} given twice")
         fixtures[result["fixture"]] = result
-    combined = {"schema": SCHEMA, "kit": kit, "fixtures": fixtures, "totals": totals(fixtures)}
+    tiers = {r.get("tier", "full") for r in fixtures.values()}
+    if len(tiers) > 1:
+        raise InputError(f"combine one tier at a time, got {', '.join(sorted(tiers))}")
+    combined = {"schema": SCHEMA, "kit": kit, "tier": tiers.pop(), "fixtures": fixtures, "totals": totals(fixtures)}
     write_json(args.out, combined)
     t = combined["totals"]
     return 0, [f"kit {kit}: {len(fixtures)} fixtures, {t['traps_caught']}/{t['traps_total']} traps caught, depth "
@@ -390,9 +396,27 @@ def combine(args) -> tuple[int, list[str]]:
                f"first-pass gate rate {t['first_pass_rate']}%, kit-gap halts {t['kit_gap_halts']}"]
 
 
+def smoke_compare(base: dict, cand: dict) -> tuple[int, list[str]]:
+    """Smoke results: reaching the gate is the pass; standing, hours and fresh tokens are compared, nothing else."""
+    lines, worse = [], False
+    for name, c in sorted(cand["fixtures"].items()):
+        b = base["fixtures"].get(name)
+        lines.append(f"{name}: standing {c.get('standing')} in {c.get('hours')} h, "
+                     f"{(c.get('usage') or {}).get('fresh_tokens')} fresh tokens"
+                     + (f" (baseline {b.get('standing')} in {b.get('hours')} h, {(b.get('usage') or {}).get('fresh_tokens')})"
+                        if b else " (no smoke baseline)"))
+        if b and b.get("hours") and c.get("hours") and c["hours"] > b["hours"] * (1 + COST_GROWTH):
+            lines.append(f"::warning::{name}: smoke hours grew more than {COST_GROWTH:.0%}")
+            worse = True
+    lines.append(f"{cand['kit']} smoke against {base['kit']} smoke: " + ("slower" if worse else "no slowdown"))
+    return 0, lines
+
+
 def compare(args) -> tuple[int, list[str]]:
     cand_only = read_json(args.candidate)
-    stopped = sorted(n for n, r in cand_only.get("fixtures", {}).items() if r.get("status", "finished") != "finished")
+    smoke = cand_only.get("tier") == "smoke"   # a smoke run stops on purpose: never INCOMPLETE
+    stopped = [] if smoke else sorted(n for n, r in cand_only.get("fixtures", {}).items()
+                                      if r.get("status", "finished") != "finished")
     if not os.path.isfile(args.baseline):
         if stopped:
             return INCOMPLETE, [f"::warning::{n}: did not finish (standing {cand_only['fixtures'][n].get('standing')})"
@@ -403,6 +427,11 @@ def compare(args) -> tuple[int, list[str]]:
     for path, doc in ((args.baseline, base), (args.candidate, cand)):
         if "fixtures" not in doc:
             raise InputError(f"{path}: not a combined result (run combine first)")
+    if base.get("tier", "full") != cand.get("tier", "full"):
+        raise InputError(f"tiers differ: baseline {base.get('tier', 'full')}, candidate {cand.get('tier', 'full')} — "
+                         "compare smoke with smoke and full with full")
+    if cand.get("tier") == "smoke":
+        return smoke_compare(base, cand)
     regressions, warnings = [], []
     for name, b in sorted(base["fixtures"].items()):
         c = cand["fixtures"].get(name)
@@ -475,6 +504,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True, help="the fixture run's final repository")
     p.add_argument("--kit-version", required=True)
     p.add_argument("--criteria", help="c1=pass,c2=pass,c3=pass (the runner's ENR-14 results)")
+    p.add_argument("--tier", choices=["full", "smoke"], default="full",
+                   help="smoke: a one-fixture run stopped on purpose at a named gate (compared only with smoke results)")
     p.add_argument("--run-dir", action="append", default=[],
                    help="the run's workflow transcript directory (repeat for each stop and resume): usage is read from it")
     p.add_argument("--out", required=True)

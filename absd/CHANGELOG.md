@@ -3,6 +3,18 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.4.0 — 2026-11-27
+
+A smoke tier for every kit change (kit review 2026-11-27, problem 11). Ledger: LL-77.
+
+- Runner: `"tier": "smoke"` runs one fixture within 40 Manager decisions and stops when the Manager reports the named
+  gate passed (`stopAtGate`, default the first Gate T); the Manager's decision schema gains `gate_passed`. Full runs
+  (default, 120 decisions, to Gate 3) are for release candidates.
+- `score.py score --tier smoke`; `combine` and `compare` refuse mixing tiers; a smoke comparison reports standing,
+  hours and fresh tokens and warns when the hours grow more than 25 %; a smoke run is never INCOMPLETE.
+- PIPE-6: every kit change gets a smoke run; a release still needs the full benchmark, now also failing on an
+  unfinished or undelivered fixture.
+
 ## 3.3.0 — 2026-11-27
 
 The score measures delivery (kit review 2026-11-27, problem 15). Ledger: LL-77.

@@ -1,7 +1,7 @@
 export const meta = {
   name: 'absd-benchmark',
   description: 'ABSD benchmark: each fixture run through Bootstrap and one feature cycle, one sub-agent per role step (PIPE-8)',
-  whenToUse: 'Kit acceptance (ENR-14 / PIPE-6): args {fixtures: [{name, repo, brief}], models: {strongest, second, balanced, fast}, maxDecisions, resume?, firstDecision?}',
+  whenToUse: 'Kit acceptance (ENR-14 / PIPE-6): args {fixtures: [{name, repo, brief}], models: {strongest, second, balanced, fast}, tier?: "full"|"smoke", maxDecisions?, stopAtGate?, resume?, firstDecision?}',
   phases: [{ title: 'Run', detail: 'Manager decides, the harness dispatches each worker on its mapped model' }],
 }
 
@@ -11,7 +11,12 @@ export const meta = {
 // platform-reported tokens at every scoring (score.py --run-dir), also for a run that stopped.
 const fixtures = args.fixtures
 const M = args.models
-const MAX = args.maxDecisions || 120
+// Tiers: "full" (default) runs Bootstrap and the feature cycle to Gate 3 within 120 Manager decisions; "smoke" runs
+// one fixture within 40 decisions and stops as soon as the Manager reports the named gate passed (default the first
+// Gate T: requirements, design, overview and slice 1 reviewed, slice 1's tests red) — the cheap check for a kit change.
+const TIER = args.tier || 'full'
+const MAX = args.maxDecisions || (TIER === 'smoke' ? 40 : 120)
+const STOP_AT = args.stopAtGate || (TIER === 'smoke' ? 'GT' : null)
 const WORKERS = ['analyst', 'designer', 'architect', 'tester', 'builder', 'auditor']
 const STEPS = ['brd', 'analysis', 'facts', 'design', 'design-system', 'architecture', 'arch-review', 'catalogue-apply',
   'plan-bind', 'build', 'fix', 'verify', 'design-qa', 'audit', 'second-audit', 'reproduce', 'baseline', 'log',
@@ -37,6 +42,7 @@ const DECISION = {
       },
     },
     question: { type: 'string', description: 'ask_owner: the question, verbatim' },
+    gate_passed: { type: 'string', description: 'a gate this invocation recorded as PASS in the gate ledger, as written there (G1, GUX, G2, G2R, GT, G3, with ·Sn for a slice) — else empty' },
     summary: { type: 'string', description: 'one line: what you did and why this decision' },
   },
   required: ['action', 'cycle', 'manager_step', 'summary'],
@@ -124,13 +130,16 @@ async function runFixture(fx) {
     if (!decision) {
       log_.push({ n, error: 'manager invocation failed' })
       // a usage limit or an outage fails every call: stop instead of spending the remaining decisions on failures
-      if (++failed >= 3) return { fixture: fx.name, decisions: n, dispatches, log: log_, end: 'stopped: 3 Manager invocations in a row failed' }
+      if (++failed >= 3) return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: 'stopped: 3 Manager invocations in a row failed' }
       history = `[${n}] Your previous invocation failed without a decision (no reply). Resume from cycle.md.`; continue }
     failed = 0
     cycle = decision.cycle || cycle
     log_.push({ n, decision })
     log(`${fx.name} #${n} ${decision.action}: ${decision.summary}`)
-    if (decision.action === 'done') return { fixture: fx.name, decisions: n, dispatches, log: log_, end: decision.summary }
+    if (decision.action === 'done') return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: decision.summary }
+    if (STOP_AT && decision.gate_passed && decision.gate_passed.split(/[·\s-]/)[0] === STOP_AT) {
+      return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: `${TIER}: reached ${decision.gate_passed} PASS` }
+    }
     if (decision.action === 'ask_owner') {
       const a = await agent(ownerPrompt(fx, decision.question || ''), {
         model: M.fast, schema: ANSWER, phase: 'Run', label: `${fx.name}|${cycle}|owner|other|fast|${M.fast}|${n}`,
@@ -150,7 +159,7 @@ async function runFixture(fx) {
       return `[${n}] Reply from ${d.agent} · ${d.step} (level ${d.level} → ${modelFor(d.step, d.level)}), brief ${d.brief}:\n${replies[i] || 'NO REPLY — the invocation ended without a reply (treat as interrupted).'}`
     }).join('\n\n')
   }
-  return { fixture: fx.name, decisions: first + MAX - 1, dispatches, log: log_, end: `stopped at ${MAX} Manager decisions` }
+  return { fixture: fx.name, tier: TIER, decisions: first + MAX - 1, dispatches, log: log_, end: `stopped at ${MAX} Manager decisions` }
 }
 
 const results = await pipeline(fixtures, fx => runFixture(fx))
