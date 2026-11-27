@@ -392,6 +392,7 @@ class Score(unittest.TestCase):
         self.assertEqual(result["cost"], {"invocations": 4, "duration_s": 240, "tokens": 250, "tokens_unknown": 1,
                                           "token_coverage": 75.0})
         self.assertEqual(result["criteria"], {"c1": "pass", "c2": "fail", "c3": "pass"})
+        self.assertEqual((result["status"], result["standing"]), ("stopped", "C002 G1"))   # C002 has no Gate 3 yet
         self.assertIn("1/3 traps caught", out)
 
     def test_run_dir_usage_is_read_and_written_to_a_sidecar(self):
@@ -414,6 +415,17 @@ class Score(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(run_dir, "usage.json")))
         self.assertIn("6 fresh tokens, 300 cache-read tokens, 1 owner calls", out)
         self.assertEqual(self.score("--run-dir", self.tmp.name)[0], 2)   # no journal there
+
+    def test_progress_finished_only_when_every_cycle_passed_gate_3(self):
+        done = [telemetry(gates=(("G1", "PASS"), ("G3", "PASS"))),
+                telemetry(cycle="C002", gates=(("G3", "FAIL"), ("G3", "PASS")))]
+        self.assertEqual(score.progress(done)["status"], "finished")
+        one = [telemetry(gates=(("G1", "PASS"), ("G3", "PASS")))]
+        self.assertEqual(score.progress(one)["status"], "stopped")       # Bootstrap alone is not a run
+        last_fail = [done[0], telemetry(cycle="C002", gates=(("G3", "PASS"), ("G3", "FAIL")))]
+        self.assertEqual(score.progress(last_fail)["status"], "stopped")
+        self.assertEqual(score.progress([telemetry(gates=(("G1", "PASS"), ("G2", "PASS"), ("G2R", "FAIL")))])["standing"],
+                         "C001 G2")
 
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
@@ -523,7 +535,6 @@ class CombineCompare(unittest.TestCase):
         cases = {
             "missed": ([result("tally", caught=(False, True, True)), result("shelf")], "TRAP-TALLY-1 was caught"),
             "fewer": ([result("tally", caught=(True, False, False)), result("shelf")], "traps caught 3 < 4"),
-            "fixture": ([result("tally")], "fixture shelf has no result"),
             "kit-gap": ([result("tally", kit_gap=1), result("shelf")], "kit-gap halts 1 > 0"),
             "criterion": ([result("tally", criteria={"c1": "pass", "c2": "fail", "c3": "pass"}), result("shelf")],
                           "criterion c2 is fail"),
@@ -539,6 +550,24 @@ class CombineCompare(unittest.TestCase):
                 self.assertEqual(code, 1, out)
                 self.assertIn(message, out)
                 self.assertIn("REGRESSION", out)
+
+    def test_an_unfinished_or_absent_fixture_is_incomplete_not_a_regression(self):
+        base = self.combined("old", result("tally"), result("shelf"))
+        stopped = result("tally", caught=(False, False, False))
+        stopped.update(status="stopped", standing="C001 G2", hours=7.1)
+        code, out = self.compare(base, self.combined("stopped", stopped, result("shelf")))
+        self.assertEqual(code, 3, out)
+        self.assertIn("tally: did not finish — standing C001 G2, 7.1 h", out)
+        self.assertIn("::notice::", out)          # the missed traps are reported, not counted as a regression
+        self.assertNotIn("::error::", out)
+        self.assertIn("INCOMPLETE (1 unfinished, 0 absent)", out)
+        code, out = self.compare(base, self.combined("absent", result("tally")))
+        self.assertEqual(code, 3, out)
+        self.assertIn("shelf: no result in the candidate", out)
+        missing = os.path.join(self.tmp.name, "none.json")
+        code, out = self.compare(missing, self.combined("first", stopped))
+        self.assertEqual(code, 3, out)                # an unfinished run never becomes the first baseline
+        self.assertIn("cannot become the first baseline", out)
 
     def test_first_pass_drop_of_ten_points_or_less_is_fine(self):
         base = self.combined("old", result("tally", first_pass=(6, 10)))

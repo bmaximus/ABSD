@@ -3,6 +3,18 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.2.0 — 2026-11-27
+
+Comparable benchmark verdicts (kit review 2026-11-27, problem 14). Ledger: LL-77.
+
+- `score.py score` reports `status` (finished only when every cycle's last Gate 3 round passed and the run has a
+  Bootstrap and a feature cycle), `standing` (the furthest gate the last cycle passed) and `hours` (by timestamp).
+- `score.py compare` exits 3 **INCOMPLETE** when a candidate fixture did not finish or a baseline fixture is absent:
+  where each run stood is printed and differences are notices. An unfinished run is never a regression and never a
+  baseline. Results without a status (before 3.2.0) count as finished.
+- ENR-14 and `benchmark/README.md`: `shelf` is the anchor fixture, run first for every candidate; the others only
+  after it finished; a tag needs `compare` exit 0.
+
 ## 3.1.0 — 2026-11-27
 
 Benchmark cost you can trust (kit review 2026-11-27, proposal kit-review-2026-11-27, problem 13). Ledger: LL-77.

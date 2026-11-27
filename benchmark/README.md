@@ -46,6 +46,9 @@ transcript directory of every stop and resume, and pass each to `score.py score 
 also record the invocation events with `usage.py --run-dir <dir> --repo <fixture>=<repo> …`; the score needs tokens
 for at least 90 % of invocations.
 
+**Anchor fixture: `shelf`.** It runs for every release candidate, first; the other fixtures run only after the anchor
+finished, so every result has one like-for-like line. A second anchor run is optional and only states the spread.
+
 One run per fixture, each in a fresh, empty repository outside this one:
 
 1. Create the repository (`git init`, default branch `main`) and install the kit at the version under test, as a
@@ -76,11 +79,14 @@ python3 benchmark/score.py combine /tmp/tally.json /tmp/shelf.json /tmp/ledger.j
 python3 benchmark/score.py compare --baseline benchmark/results/2.3.0.json --candidate benchmark/results/2.4.0.json
 ```
 
-`compare` fails (exit 1) on a regression: a baseline fixture without a result, a trap the baseline caught now missed
+`compare` says INCOMPLETE (exit 3) when a candidate fixture did not finish (its status is `stopped`) or a baseline
+fixture has no result: it prints where each run stood (`standing`, the furthest gate passed, and `hours`) and reports
+differences only as notices. An unfinished run is not a measurement: it is never a regression and never a baseline.
+Otherwise `compare` fails (exit 1) on a regression: a baseline fixture without a result, a trap the baseline caught now missed
 (or fewer traps caught in total), lower total depth on the baseline's fixtures, tokens known for fewer than 90 % of
 the candidate's invocations, more kit-gap halts, any ENR-14 criterion not `pass`, or a first-pass gate rate more
-than 10 points lower. Token or time growth above 25 % is a warning: record it in the CHANGELOG entry. With no
-baseline yet, the candidate becomes the first one. Commit the accepted result with the release.
+than 10 points lower. Fresh-token or time growth above 25 % is a warning: record it in the CHANGELOG entry. With no
+baseline yet, a finished candidate becomes the first one. A tag needs `compare` exit 0. Commit the accepted result with the release.
 
 ## Model-map experiment
 

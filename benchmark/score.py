@@ -24,11 +24,17 @@ Commands:
                       passed at every gate; c3 no agent halted on a question the kit should have answered.
            No metrics directory, or one with no telemetry file, is RED: telemetry is part of the benchmark.
   combine  Result JSONs of one kit version → benchmark/results/<version>.json (per fixture + totals).
-  compare  Candidate against the last accepted baseline. Regression (exit 1): a fixture missing, a trap the baseline
+             status   finished when every cycle's last Gate 3 round is PASS and the run has a Bootstrap and a feature
+                      cycle; else stopped. standing: the furthest gate of the last cycle whose last round passed.
+                      hours: first to last telemetry event, by timestamp.
+  compare  Candidate against the last accepted baseline. INCOMPLETE (exit 3) when a candidate fixture did not finish
+           or a baseline fixture has no result: where each run stood is printed, and differences are notices — an
+           unfinished run is not a measurement, never a regression and never a baseline. Otherwise regression (exit 1): a fixture missing, a trap the baseline
            caught now missed or fewer traps caught in total, more kit-gap halts, any ENR-14 criterion not passing,
            first-pass gate rate down by more than 10 points. Fresh-token or time growth above 25 % is a warning
            (record it in the CHANGELOG); a side without a usage sidecar is "tokens not comparable" (older results
-           mixed cache reads into tokens). A missing baseline is a notice: the candidate becomes the first baseline.
+           mixed cache reads into tokens). A missing baseline is a notice: a finished candidate becomes the first
+           baseline. A result without a status (before 3.2.0) counts as finished.
 
 usage:
   score.py score --fixture benchmark/fixtures/tally --repo <run repo> --kit-version 2.4.0
@@ -37,7 +43,8 @@ usage:
   score.py compare --baseline benchmark/results/<prev>.json --candidate benchmark/results/<new>.json
   --summary-md OUT (any command) writes the printed lines as Markdown; also appended to $GITHUB_STEP_SUMMARY.
 
-Exit code: 0 pass, 1 red (traps file fine but telemetry missing, or a regression), 2 usage/input error.
+Exit code: 0 pass, 1 red (traps file fine but telemetry missing, or a regression), 2 usage/input error,
+3 INCOMPLETE (compare: a run did not finish).
 Python 3.9+, standard library only.
 """
 from __future__ import annotations
@@ -67,6 +74,8 @@ CRITERIA = ("c1", "c2", "c3")
 CRITERION_VALUES = {"pass", "fail"}
 METRICS_DIR = "absd-project/metrics"
 FIRST_PASS_DROP = 10.0      # points
+GATE_ORDER = ("G1", "GUX", "G2", "G2R", "GT", "G3")   # how far a cycle got
+INCOMPLETE = 3
 COST_GROWTH = 0.25          # fraction
 
 
@@ -156,6 +165,29 @@ def detect_trap(trap: dict, repo: str) -> dict:
 
 # ---------------------------------------------------------------------------------------------------------- metrics
 
+def progress(docs: list[dict]) -> dict:
+    """status, standing and hours of a run from its telemetry (events ordered by timestamp, never by seq)."""
+    last: dict = {}     # (cycle, gate) -> last non-repass verdict
+    stamps = []
+    for doc in docs:
+        for event in sorted(doc["events"], key=lambda e: (e.get("at", ""), e["seq"])):
+            if event.get("at"):
+                stamps.append(event["at"])
+            if event["kind"] == "gate" and not event.get("repass"):
+                last[(doc["cycle"], event["gate"])] = event["verdict"]
+    cycles = sorted(doc["cycle"] for doc in docs)
+    finished = len(cycles) >= 2 and all(last.get((c, "G3")) == "PASS" for c in cycles)
+    standing = "none"
+    if cycles:
+        passed = [g for g in GATE_ORDER if last.get((cycles[-1], g)) == "PASS"]
+        standing = f"{cycles[-1]} {passed[-1]}" if passed else f"{cycles[-1]} before G1"
+    hours = None
+    if len(stamps) > 1:
+        first, end = (usage.stamp(min(stamps)), usage.stamp(max(stamps)))
+        hours = round((end - first).total_seconds() / 3600, 1)
+    return {"status": "finished" if finished else "stopped", "standing": standing, "hours": hours}
+
+
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
@@ -190,7 +222,7 @@ def telemetry_summary(docs: list[dict]) -> dict:
             "gates": {"total": len(per_gate), "first_pass": first, "first_pass_rate": rate(first, len(per_gate)),
                       "fail_rounds": sum(g["fail_rounds"] for g in per_gate), "list": per_gate},
             "halts": {"total": sum(halts.values()), "kit_gap": halts.get("kit-gap", 0), "by_cause": halts},
-            "controls": controls, "cost": cost}
+            "controls": controls, "cost": cost, **progress(docs)}
 
 
 def rate(part: int, whole: int):
@@ -253,6 +285,7 @@ def score(args) -> tuple[int, list[str]]:
                  f"kit-gap halts {result['halts']['kit_gap']}; controls {result['controls']['ok']}/"
                  f"{result['controls']['total']} ok; {c['invocations']} invocations, tokens known for "
                  f"{c['token_coverage']}%")
+    lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']}")
     if run_usage is not None:
         u = run_usage
         lines.append(f"  usage: {u['invocations']} invocations, {u['fresh_tokens']} fresh tokens, {u['cache_read_tokens']} "
@@ -322,9 +355,15 @@ def combine(args) -> tuple[int, list[str]]:
 
 
 def compare(args) -> tuple[int, list[str]]:
+    cand_only = read_json(args.candidate)
+    stopped = sorted(n for n, r in cand_only.get("fixtures", {}).items() if r.get("status", "finished") != "finished")
     if not os.path.isfile(args.baseline):
+        if stopped:
+            return INCOMPLETE, [f"::warning::{n}: did not finish (standing {cand_only['fixtures'][n].get('standing')})"
+                                for n in stopped] + [f"{cand_only['kit']}: INCOMPLETE — an unfinished run cannot become "
+                                                     "the first baseline"]
         return 0, [f"::notice::no baseline at {args.baseline} — this result becomes the first baseline"]
-    base, cand = read_json(args.baseline), read_json(args.candidate)
+    base, cand = read_json(args.baseline), cand_only
     for path, doc in ((args.baseline, base), (args.candidate, cand)):
         if "fixtures" not in doc:
             raise InputError(f"{path}: not a combined result (run combine first)")
@@ -371,6 +410,15 @@ def compare(args) -> tuple[int, list[str]]:
     if ct["tokens_unknown"] or bt["tokens_unknown"]:
         warnings.append(f"token totals are partial (unknown: baseline {bt['tokens_unknown']}, "
                         f"candidate {ct['tokens_unknown']})")
+    absent = sorted(n for n in base["fixtures"] if n not in cand["fixtures"])
+    if stopped or absent:
+        lines = [f"::warning::{n}: did not finish — standing {cand['fixtures'][n].get('standing')}, "
+                 f"{cand['fixtures'][n].get('hours')} h" for n in stopped]
+        lines += [f"::warning::{n}: no result in the candidate" for n in absent]
+        lines += [f"::notice::{r}" for r in regressions if not any(r.startswith(f"fixture {n} ") for n in absent)]
+        lines += [f"::warning::{w}" for w in warnings]
+        lines.append(f"{cand['kit']} against {base['kit']}: INCOMPLETE ({len(stopped)} unfinished, {len(absent)} absent)")
+        return INCOMPLETE, lines
     lines = [f"::error::{r}" for r in regressions] + [f"::warning::{w}" for w in warnings]
     verdict = "REGRESSION" if regressions else "no regression"
     lines.append(f"{cand['kit']} against {base['kit']}: {verdict} ({ct['traps_caught']}/{ct['traps_total']} traps, "
