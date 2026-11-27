@@ -136,13 +136,10 @@ Stack, vendor and tool names appear only in labelled illustrations naming at lea
   renumbered.
 - Pinned ids — the ones `absd/RULES.md` cites in its quality laws — keep their meaning; changing one is a MAJOR
   version (ENR-12).
-- Retire, never delete. A tombstone keeps the id and its four bullets, and no new text may cite it:
+- Retire, never delete. A tombstone keeps the id on one line, and no new text may cite it:
 
 ```markdown
-**CODE-n** — Retired in x.y.z: superseded by CODE-m (or: no successor — <reason>).
-- *Why:* <unchanged> · *Check:* <unchanged>
-- *Applies when:* never — retired
-- *Provenance:* <unchanged, plus the LL that retired it>
+**CODE-n** — Retired in x.y.z: superseded by CODE-m (or: no successor — <reason>); LL-n.
 ```
 
 - Products and artifacts cite `ABSD:CODE-n`; product and cycle ids follow `absd/RULES.md` §7.

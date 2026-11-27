@@ -1,0 +1,12 @@
+{
+ "ceilings": {
+  "analyst": 259439,
+  "architect": 264585,
+  "auditor": 539235,
+  "builder": 263479,
+  "designer": 189153,
+  "manager": 206767,
+  "tester": 380456
+ },
+ "note": "Characters each role reads before working (kit_lint check 11, LL-77): RULES.md + its manual + the playbook files it cites. A load may only fall; lower a ceiling when it does."
+}

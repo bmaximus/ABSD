@@ -3,6 +3,21 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.16.0 — 2026-11-27
+
+The kit stops growing (kit review 2026-11-27, problem 16). Ledger: LL-77.
+
+- `kit_lint.py` check 11, **reading load**: per role, the characters it reads before working (RULES.md + its manual +
+  the playbook files and folders it cites) may not exceed its ceiling in `absd/tooling/reading_load.json` (today:
+  designer 189 k, manager 207 k, analyst 259 k, builder 263 k, architect 265 k, tester 380 k, auditor 539 k
+  characters); a load 2 % under its ceiling is a warning to lower it. This release already paid for its own text.
+- ENR-10 and the playbook README: a retired rule shrinks to a one-line tombstone; added text is paid for by removing
+  or merging.
+- Auditor: the Architecture Review reads a shorter list (architecture review, architecture, code quality, security,
+  audit modes); the Audit keeps the full list, all through `checklists.py`.
+- Why: the manuals were at their budgets and every fix added rules; the size was not what stopped the runs (2.4.0
+  finished with full manuals), so this is hygiene: lighter from here on, never heavier.
+
 ## 3.15.0 — 2026-11-27
 
 Plan & Bind split into small invocations (kit review 2026-11-27, problem 12). Ledger: LL-77.

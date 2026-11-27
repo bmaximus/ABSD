@@ -71,6 +71,7 @@ CHECKS = {          # number -> (name, what "checked" counts)
     8: ("budgets", "files"),
     9: ("version", "files"),
     10: ("hidden chars", "files"),
+    11: ("reading load", "roles"),
 }
 
 PLAYBOOK = "absd/playbook"
@@ -635,6 +636,51 @@ def check_budgets(kit: Kit) -> tuple:
     return findings, checked
 
 
+READING_LOAD = "absd/tooling/reading_load.json"
+PLAYBOOK_REF = re.compile(r"absd/playbook/[A-Za-z0-9_./-]*[A-Za-z0-9_/]")
+
+
+def reading_load(kit: Kit, manual: str) -> int:
+    """Characters a role reads before working: RULES.md + its manual + every playbook file or folder the manual cites
+    (procedures aside — they are opened at their step)."""
+    text = kit.text(manual)
+    files = set()
+    for ref in PLAYBOOK_REF.findall(text):
+        ref = ref.rstrip("/.")
+        if kit.is_file(ref):
+            files.add(ref)
+        else:
+            files |= {f for f in kit.walk(PLAYBOOK) if f.startswith(ref + "/") and "/procedures/" not in f}
+    return len(kit.text(RULES)) + len(text) + sum(len(kit.text(f)) for f in files)
+
+
+def check_reading_load(kit: Kit) -> tuple:
+    """No role's reading load grows past its recorded ceiling (LL-77): the kit gets lighter, never heavier. Lower a
+    ceiling in absd/tooling/reading_load.json when a change shrinks a load; raising one is a reviewed decision."""
+    findings: list = []
+    if not kit.is_file(READING_LOAD):
+        return findings, 0
+    try:
+        ceilings = json.loads(kit.text(READING_LOAD))["ceilings"]
+    except (ValueError, KeyError) as error:
+        return [Finding(11, "error", READING_LOAD, 0, f"unreadable: {error}")], 0
+    checked = 0
+    for manual in kit.listing(MANUALS, ".md"):
+        role = os.path.splitext(os.path.basename(manual))[0]
+        load = reading_load(kit, manual)
+        checked += 1
+        ceiling = ceilings.get(role)
+        if ceiling is None:
+            findings.append(Finding(11, "error", READING_LOAD, 0, f"no ceiling for {role} (its load is {load})"))
+        elif load > ceiling:
+            findings.append(Finding(11, "error", manual, 0, f"{role} reads {load} characters, over its ceiling {ceiling} "
+                                    "— remove or merge text before adding it"))
+        elif load < ceiling * 0.98:
+            findings.append(Finding(11, "warning", READING_LOAD, 0, f"{role}: load {load} is below its ceiling {ceiling} "
+                                    "— lower the ceiling to lock the gain in"))
+    return findings, checked
+
+
 def check_version(kit: Kit) -> tuple:
     findings, version = [], None
     if not kit.is_file(VERSION):
@@ -687,6 +733,7 @@ def lint(kit: Kit, only: set) -> dict:
         8: lambda: check_budgets(kit),
         9: lambda: check_version(kit),
         10: lambda: check_hidden(kit),
+        11: lambda: check_reading_load(kit),
     }
     return {number: runners[number]() for number in sorted(only)}
 

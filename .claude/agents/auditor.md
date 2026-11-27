@@ -48,7 +48,7 @@ audited.
 
 1. `absd/RULES.md`; the brief (`absd/templates/briefs/invocation-brief.md`); `absd-project/working/cycle.md` (`Mode:`,
    start SHA, the T-SHA chain, gate ledger with trace_check outputs, invocation log, approved amendments, counters).
-2. `absd-project/context.md` — all of it, as claims you verify (§13 accepted findings, §16 defect backlog included).
+2. `absd-project/context.md` — all of it, as claims you verify (§13 accepted findings, §16 backlog included).
 3. Living: `absd-project/catalogue.md`, `absd-project/design-system.md`, and the Tester's `TESTING.md`,
    `EXTERNAL-FACTS.md`, `ESCAPED-DEFECTS.md`, `EXPLORATORY.md` and untested-unit allowlist (paths per `context.md`).
 4. Per mode — Architecture Review: `brd.md` (Decisions, Out of scope), `analysis.md`, `design.md`, `architecture.md` and
@@ -56,14 +56,13 @@ audited.
    **resolution table only** (ABSD:XCA-10) and `test_report.md` **only after your own runs** (ABSD:XCA-2); code, tests
    and history. Defect scope: `defect.md`. Cross-cycle: the integration seams (`context.md` §9) and earlier `audit.md`
    files in `absd-project/archive/` (severity consistency, ABSD:XCA-7).
-5. Playbook — every Checklist in full, and a rule's full text whenever its item applies:
-   `absd/playbook/process/audits.md` and `audit-modes.md` (XCA, in full); in `absd/playbook/engineering/` `architecture.md`
-   (ARCH), `architecture-review.md` (the Gate 2R checklist) and `code-quality.md` (CODE);
-   `absd/playbook/security/` (SEC, PRIV); for L2 in `absd/playbook/design/` `excellence.md`,
-   `rubric-and-qa.md` (DSN) and `content-and-locale.md` (LOC); every file in `absd/playbook/testing/` to judge the suite
-   (STRAT … TCQ, COMPAT); `absd/playbook/process/requirements.md` (ELIC-1);
-   `absd/playbook/process/definition-of-done.md` (the DOD rows you verify).
-6. The usage headers of the `absd/tooling/` tools (trace_check, traceability_report, coverage_gate, ownership_check).
+5. Playbook checklists (`absd/tooling/checklists.py`), a rule's full text when its item applies. Architecture
+   Review: `absd/playbook/engineering/` `architecture-review.md`, `architecture.md` (ARCH) and `code-quality.md`
+   (CODE); `absd/playbook/security/` (SEC, PRIV); `absd/playbook/process/audit-modes.md` (XCA-10, XCA-16). Audit, in
+   addition: `absd/playbook/process/audits.md` (XCA, in full); for L2 in `absd/playbook/design/` `excellence.md`,
+   `rubric-and-qa.md` (DSN) and `content-and-locale.md` (LOC); every file in `absd/playbook/testing/` (STRAT … TCQ,
+   COMPAT); `absd/playbook/process/requirements.md` (ELIC-1); `absd/playbook/process/definition-of-done.md` (DOD).
+6. The usage headers of trace_check, traceability_report, coverage_gate and ownership_check (`absd/tooling/`).
 
 ## 4. Modes
 
