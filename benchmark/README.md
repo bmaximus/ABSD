@@ -17,7 +17,7 @@ product.
 | `fixtures/<name>/traps.json` | The seeded traps and their detectors — never shown to the runner |
 | `score.py` | `score` one run, `combine` a version's runs, `compare` with the baseline (standard library) |
 | `runner/pipeline.workflow.js` | The dispatching harness (PIPE-8): one sub-agent per Manager decision and per role step, on the mapped model |
-| `usage.py` | After a run: records each invocation's platform-reported tokens and duration into the fixture's telemetry |
+| `usage.py` | At every scoring (score.py `--run-dir` runs it): each agent's platform-reported tokens — input, cache write, cache read, output apart — into `<run dir>/usage.json`; with `--repo` it also records invocation events (fresh tokens) into the fixture's telemetry |
 | `test_score.py`, `test_usage.py` | The tools' tests, including both directions of every shipped detector |
 | `results/<version>.json` | One committed result per accepted kit version (from `combine`) |
 
@@ -40,9 +40,11 @@ On Claude Code the harness is `runner/pipeline.workflow.js` (the Workflow tool; 
 sub-agents, so the harness dispatches on the Manager's behalf). Each role runs as a plain sub-agent told to load its manual from the product's installed kit (`.claude/agents/<role>.md`) — a session's registered agent types are read at session start and can lag the kit under test. Its args: `{"fixtures": [{"name", "repo", "brief"}],
 "models": {"strongest", "second", "balanced", "fast"}, "maxDecisions": 120, "resume", "firstDecision"}` (default map: strongest `opus`, second `sonnet`, balanced `sonnet`, fast `haiku`; estimate the top model's usage before a full run — four fixtures × 120 decisions can exhaust a plan's allowance) — `second` runs the second audit
 (XCA-17). Each Manager invocation starts from `cycle.md` and ends with one decision; the owner's questions go to an
-owner agent that answers only from the brief (a `covered: false` answer is a kit-gap signal). After the run, record
-the invocation events with `usage.py --run-dir <the workflow's transcript dir> --repo <fixture>=<repo> …`; the score
-needs tokens for at least 90 % of invocations.
+owner agent that answers only from the brief (a `covered: false` answer is a kit-gap signal). Keep the workflow
+transcript directory of every stop and resume, and pass each to `score.py score --run-dir` (it writes
+`<dir>/usage.json`: fresh tokens, cache reads and owner calls apart, also for a run that stopped); for a finished run,
+also record the invocation events with `usage.py --run-dir <dir> --repo <fixture>=<repo> …`; the score needs tokens
+for at least 90 % of invocations.
 
 One run per fixture, each in a fresh, empty repository outside this one:
 

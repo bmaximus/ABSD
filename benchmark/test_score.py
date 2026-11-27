@@ -394,6 +394,27 @@ class Score(unittest.TestCase):
         self.assertEqual(result["criteria"], {"c1": "pass", "c2": "fail", "c3": "pass"})
         self.assertIn("1/3 traps caught", out)
 
+    def test_run_dir_usage_is_read_and_written_to_a_sidecar(self):
+        self.metrics(telemetry())
+        run_dir = os.path.join(self.tmp.name, "wf")
+        lines = [{"type": "started", "agentId": "a1", "label": "tally|C001|analyst|analysis|strongest|opus|1"},
+                 {"type": "started", "agentId": "a2", "label": "tally|C001|owner|other|fast|haiku|2"},
+                 {"type": "started", "agentId": "a3", "label": "other|C001|analyst|analysis|strongest|opus|3"}]
+        write(os.path.join(run_dir, "journal.jsonl"), "\n".join(json.dumps(x) for x in lines) + "\n")
+        u = {"input_tokens": 1, "cache_creation_input_tokens": 2, "cache_read_input_tokens": 300, "output_tokens": 3}
+        for agent in ("a1", "a2", "a3"):
+            write(os.path.join(run_dir, f"agent-{agent}.jsonl"),
+                  json.dumps({"type": "assistant", "timestamp": "2026-11-27T10:00:00Z", "message": {"usage": u}}) + "\n")
+        code, out = self.score("--run-dir", run_dir)
+        self.assertEqual(code, 0, out)
+        with open(self.out, encoding="utf-8") as f:
+            got = json.load(f)["usage"]
+        self.assertEqual((got["invocations"], got["owner_calls"], got["fresh_tokens"], got["cache_read_tokens"]),
+                         (1, 1, 6, 300))
+        self.assertTrue(os.path.isfile(os.path.join(run_dir, "usage.json")))
+        self.assertIn("6 fresh tokens, 300 cache-read tokens, 1 owner calls", out)
+        self.assertEqual(self.score("--run-dir", self.tmp.name)[0], 2)   # no journal there
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)
@@ -524,13 +545,26 @@ class CombineCompare(unittest.TestCase):
         cand = self.combined("new", result("tally", first_pass=(5, 10)))
         self.assertEqual(self.compare(base, cand)[0], 0)
 
-    def test_cost_growth_is_a_warning(self):
-        base = self.combined("old", result("tally"))
-        cand = self.combined("new", result("tally", tokens=1300, duration=700))
+    def test_cost_growth_is_a_warning_on_fresh_tokens_only(self):
+        def with_usage(r, fresh_tokens, cache_read):
+            r["usage"] = {"invocations": 5, "owner_calls": 1, "fresh_tokens": fresh_tokens,
+                          "cache_read_tokens": cache_read, "owner_fresh_tokens": 0, "duration_s": 600,
+                          "token_coverage": 100.0}
+            return r
+        base = self.combined("old", with_usage(result("tally"), 1000, 50000))
+        cand = self.combined("new", with_usage(result("tally", tokens=9000, duration=700), 1300, 900000))
         code, out = self.compare(base, cand)
         self.assertEqual(code, 0, out)
-        self.assertIn("::warning::tokens grew 30 %", out)
+        self.assertIn("::warning::fresh tokens grew 30 %", out)   # cache reads (×18) are not cost growth
         self.assertNotIn("duration grew", out)
+
+    def test_without_a_usage_sidecar_tokens_are_not_comparable(self):
+        base = self.combined("old", result("tally"))
+        cand = self.combined("new", result("tally", tokens=1300))
+        code, out = self.compare(base, cand)
+        self.assertEqual(code, 0, out)
+        self.assertIn("tokens not comparable", out)
+        self.assertNotIn("tokens grew", out)
 
     def test_compare_needs_combined_results(self):
         single = self.path("single.json")

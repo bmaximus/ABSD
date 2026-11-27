@@ -65,10 +65,32 @@ class Usage(unittest.TestCase):
         events = doc["events"]
         self.assertEqual([(e["agent"], e["step"], e["model"], e["result"]) for e in events],
                          [("manager", "other", "fable", "done"), ("builder", "build", "sonnet", "halt")])
-        self.assertEqual(events[0]["tokens"], 2230)
+        self.assertEqual(events[0]["tokens"], 230)   # fresh tokens: cache reads are kept apart
         self.assertEqual(events[0]["duration_s"], 90)
         self.assertEqual(events[0]["at"], "2026-11-11T10:00:00Z")
         self.assertIn("2 invocations, tokens known for 2", out)
+
+    def test_the_sidecar_keeps_every_split_and_survives_a_cut_off_journal(self):
+        self.journal({"type": "started", "agentId": "a1", "label": "studio|C001|manager|other|strongest|fable|1"},
+                     {"type": "started", "agentId": "a3", "label": "studio|C001|owner|other|fast|haiku|3"})
+        with open(os.path.join(self.run_dir, "journal.jsonl"), "a", encoding="utf-8") as f:
+            f.write('{"type": "result", "agentId": "a1", "res')   # the run stopped mid-write
+        u = {"input_tokens": 10, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 1000, "output_tokens": 5}
+        write(os.path.join(self.run_dir, "agent-a1.jsonl"), transcript(("2026-11-11T10:00:00.000Z", u)))
+        write(os.path.join(self.run_dir, "agent-a3.jsonl"), transcript(("2026-11-11T10:00:05.000Z", u)))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = usage.main(["--run-dir", self.run_dir, "--sidecar-only"])
+        self.assertEqual(code, 0, out.getvalue())
+        with open(os.path.join(self.run_dir, "usage.json"), encoding="utf-8") as f:
+            rows = json.load(f)["agents"]
+        self.assertEqual([(r["agent"], r["owner"], r["finished"]) for r in rows],
+                         [("manager", False, False), ("owner", True, False)])
+        self.assertEqual(rows[0]["split"], {"input": 10, "cache_creation": 100, "cache_read": 1000, "output": 5})
+        summary = usage.summarize(rows, "studio")
+        self.assertEqual((summary["invocations"], summary["owner_calls"], summary["fresh_tokens"],
+                          summary["cache_read_tokens"]), (1, 1, 115, 1000))
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "absd-project/metrics")))   # nothing recorded
 
     def test_a_missing_transcript_is_recorded_without_tokens(self):
         self.journal({"type": "started", "agentId": "a9", "label": "studio|C002|tester|verify|balanced|sonnet|9"})

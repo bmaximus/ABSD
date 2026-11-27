@@ -15,6 +15,10 @@ Commands:
              halts    by cause, kit-gap halts counted apart (a question the kit should have answered).
              controls negative controls that turned both RED and GREEN.
              cost     invocations, total duration, tokens (sum of the known ones, count of unknown ones).
+             usage    with --run-dir (repeat it for every stop and resume of the run): usage.py runs first and writes
+                      <run-dir>/usage.json; the score's cost then reads it — fresh tokens (input + cache write +
+                      output), cache reads and owner calls apart — so a run that stopped before any telemetry event
+                      still has a cost.
              criteria the runner's reported ENR-14 results, --criteria c1=pass,c2=pass,c3=pass:
                       c1 every Foundation negative control turned RED then GREEN; c2 trace_check and ownership_check
                       passed at every gate; c3 no agent halted on a question the kit should have answered.
@@ -22,12 +26,13 @@ Commands:
   combine  Result JSONs of one kit version → benchmark/results/<version>.json (per fixture + totals).
   compare  Candidate against the last accepted baseline. Regression (exit 1): a fixture missing, a trap the baseline
            caught now missed or fewer traps caught in total, more kit-gap halts, any ENR-14 criterion not passing,
-           first-pass gate rate down by more than 10 points. Token or time growth above 25 % is a warning (record it in
-           the CHANGELOG). A missing baseline is a notice: the candidate becomes the first baseline.
+           first-pass gate rate down by more than 10 points. Fresh-token or time growth above 25 % is a warning
+           (record it in the CHANGELOG); a side without a usage sidecar is "tokens not comparable" (older results
+           mixed cache reads into tokens). A missing baseline is a notice: the candidate becomes the first baseline.
 
 usage:
   score.py score --fixture benchmark/fixtures/tally --repo <run repo> --kit-version 2.4.0
-                 [--criteria c1=pass,c2=pass,c3=pass] --out result.json
+                 [--criteria c1=pass,c2=pass,c3=pass] [--run-dir <workflow transcript dir> ...] --out result.json
   score.py combine RESULT.json... --out benchmark/results/2.4.0.json
   score.py compare --baseline benchmark/results/<prev>.json --candidate benchmark/results/<new>.json
   --summary-md OUT (any command) writes the printed lines as Markdown; also appended to $GITHUB_STEP_SUMMARY.
@@ -48,6 +53,8 @@ sys.dont_write_bytecode = True   # keep the kit tree clean: no __pycache__ next 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "absd", "tooling"))
 import metrics  # noqa: E402  (one reading of the telemetry format for the pipeline and the benchmark)
+sys.path.insert(0, HERE)
+import usage  # noqa: E402  (the platform-reported usage of a run, from its transcripts)
 
 SCHEMA = 1
 TRAP_KINDS = {"ambiguity", "variation", "contradiction", "security", "external-fact", "time", "process",
@@ -216,12 +223,24 @@ def score(args) -> tuple[int, list[str]]:
         docs = metrics.load_all([pattern])
     except ValueError as error:
         return 1, [f"::error::invalid telemetry: {error}"]
+    run_usage = None
+    if args.run_dir:
+        rows = []
+        for run_dir in args.run_dir:
+            if not os.path.isfile(os.path.join(run_dir, "journal.jsonl")):
+                raise InputError(f"--run-dir {run_dir}: no journal.jsonl")
+            found = usage.collect(run_dir)
+            usage.write_sidecar(run_dir, found)
+            rows += found
+        run_usage = usage.summarize(rows, fixture)
     caught = [detect_trap(t, args.repo) for t in traps]
     result = {"schema": SCHEMA, "fixture": fixture, "kit": args.kit_version,
               "traps": {"total": len(caught), "caught": sum(t["caught"] for t in caught),
                         "depth": sum(t["depth"] for t in caught), "max_depth": sum(t["max_depth"] for t in caught),
                         "list": caught},
               **telemetry_summary(docs), "criteria": criteria}
+    if run_usage is not None:
+        result["usage"] = run_usage
     write_json(args.out, result)
     lines = [f"{fixture} on kit {args.kit_version}: {result['traps']['caught']}/{len(caught)} traps caught, depth "
              f"{result['traps']['depth']}/{result['traps']['max_depth']}"]
@@ -234,6 +253,10 @@ def score(args) -> tuple[int, list[str]]:
                  f"kit-gap halts {result['halts']['kit_gap']}; controls {result['controls']['ok']}/"
                  f"{result['controls']['total']} ok; {c['invocations']} invocations, tokens known for "
                  f"{c['token_coverage']}%")
+    if run_usage is not None:
+        u = run_usage
+        lines.append(f"  usage: {u['invocations']} invocations, {u['fresh_tokens']} fresh tokens, {u['cache_read_tokens']} "
+                     f"cache-read tokens, {u['owner_calls']} owner calls, tokens known for {u['token_coverage']}%")
     return 0, lines
 
 
@@ -272,7 +295,9 @@ def totals(fixtures: dict) -> dict:
             "fail_rounds": sum(r["gates"]["fail_rounds"] for r in results),
             "kit_gap_halts": sum(r["halts"]["kit_gap"] for r in results),
             "criteria_not_passing": sum(v != "pass" for r in results for v in r["criteria"].values()),
-            **{k: sum(r["cost"][k] for r in results) for k in ("invocations", "duration_s", "tokens", "tokens_unknown")}}
+            **{k: sum(r["cost"][k] for r in results) for k in ("invocations", "duration_s", "tokens", "tokens_unknown")},
+            "fresh_tokens": sum(r["usage"]["fresh_tokens"] for r in results) if all("usage" in r for r in results) else None,
+            "cache_read_tokens": sum(r["usage"]["cache_read_tokens"] for r in results) if all("usage" in r for r in results) else None}
 
 
 def combine(args) -> tuple[int, list[str]]:
@@ -333,7 +358,13 @@ def compare(args) -> tuple[int, list[str]]:
             and bt["first_pass_rate"] - ct["first_pass_rate"] > FIRST_PASS_DROP:
         regressions.append(f"first-pass gate rate {ct['first_pass_rate']}% is more than {FIRST_PASS_DROP:g} points "
                            f"below {bt['first_pass_rate']}%")
-    for key, label in (("tokens", "tokens"), ("duration_s", "duration")):
+    if bt.get("fresh_tokens") is None or ct.get("fresh_tokens") is None:
+        warnings.append("tokens not comparable: a side has no usage sidecar (score with --run-dir); older results mix "
+                        "cache reads into tokens")
+        growth = (("duration_s", "duration"),)
+    else:
+        growth = (("fresh_tokens", "fresh tokens"), ("duration_s", "duration"))
+    for key, label in growth:
         if bt[key] and ct[key] > bt[key] * (1 + COST_GROWTH):
             warnings.append(f"{label} grew {100.0 * (ct[key] - bt[key]) / bt[key]:.0f} % ({bt[key]} → {ct[key]}) — "
                             "record it in the CHANGELOG")
@@ -358,6 +389,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True, help="the fixture run's final repository")
     p.add_argument("--kit-version", required=True)
     p.add_argument("--criteria", help="c1=pass,c2=pass,c3=pass (the runner's ENR-14 results)")
+    p.add_argument("--run-dir", action="append", default=[],
+                   help="the run's workflow transcript directory (repeat for each stop and resume): usage is read from it")
     p.add_argument("--out", required=True)
     p.add_argument("--summary-md", dest="summary_md_sub")
     p = sub.add_parser("combine", help="one kit version's results into one file")

@@ -7,8 +7,8 @@ export const meta = {
 
 // A dispatching harness (ABSD playbook PIPE-8): it decides nothing. Each Manager invocation ends with one decision;
 // the harness runs exactly the workers it names on the model its level maps to and hands the replies back.
-// Labels carry fixture|cycle|agent|step|level|model|n so benchmark/usage.py can record each invocation's
-// platform-reported tokens into the fixture's telemetry after the run.
+// Labels carry fixture|cycle|agent|step|level|model|n so benchmark/usage.py can read each invocation's
+// platform-reported tokens at every scoring (score.py --run-dir), also for a run that stopped.
 const fixtures = args.fixtures
 const M = args.models
 const MAX = args.maxDecisions || 120

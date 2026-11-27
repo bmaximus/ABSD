@@ -3,6 +3,18 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.1.0 — 2026-11-27
+
+Benchmark cost you can trust (kit review 2026-11-27, proposal kit-review-2026-11-27, problem 13). Ledger: LL-77.
+
+- `benchmark/usage.py` splits each agent's platform-reported usage into input, cache write, cache read and output and
+  writes `<run dir>/usage.json` (owner answers flagged), also for a run that stopped mid-write. Invocation events now
+  carry fresh tokens (input + cache write + output); cache reads are kept apart.
+- `benchmark/score.py score --run-dir` (repeat per stop and resume) reads the sidecar: fresh tokens, cache reads and
+  owner calls apart. `compare` warns on fresh-token growth only, and says "tokens not comparable" when a side has no
+  sidecar (results up to 2.7.1 mixed cache reads in).
+- Tooling-only and benchmark-only; MINOR because the scoring of a kit release changes.
+
 ## 3.0.0 — 2026-11-26
 
 Divide and conquer, from the 2.7.1 benchmark run (proposal benchmark-2.7.1-findings-2026-11-25). Ledger: LL-76.
