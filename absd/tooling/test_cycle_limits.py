@@ -107,15 +107,30 @@ class CycleLimitsTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("REFUSED Builder pass 4 of slice S2: 3/3 passes", out)
 
-    def test_re_passes_are_not_counted_and_a_cr_reset_clears_the_gate_counters(self):
-        text = ledger(("G2R", "FAIL", "1"), ("G2R", "FAIL", "re-pass (CLR-2)"), ("G2R", "FAIL", "2"), ("G2R", "FAIL", "3"))
-        self.assertEqual(self.run_main(text, "check", "--next", "G2R")[0], 1)
+    def test_a_failing_re_pass_counts_a_passing_one_does_not_and_a_cr_reset_clears_the_gate_counters(self):
         text = ledger(("G2R", "FAIL", "1"), ("G2R", "FAIL", "re-pass (CLR-2)"), ("G2R", "FAIL", "2"))
+        self.assertEqual(self.run_main(text, "check", "--next", "G2R")[0], 1)   # a re-pass that FAILs is a round
+        text = ledger(("G2R", "FAIL", "1"), ("G2R", "PASS", "re-pass (CLR-2)"), ("G2R", "FAIL", "2"))
         self.assertEqual(self.run_main(text, "check", "--next", "G2R")[0], 0)
         text = ledger(("Gate 2R", "FAIL"), ("G2R", "FAIL"), ("G2R", "FAIL"), ("CR-1 reset", "—"), ("G2R", "FAIL"))
         code, out = self.run_main(text, "check", "--next", "G2R")
         self.assertEqual(code, 0, out)
         self.assertIn("round 2 (1/3 FAIL rounds) · cycle FAIL rounds 4/8", out)
+
+    def test_re_entries_of_the_analysis_after_a_later_stage_started_are_limited(self):
+        runs = [("analyst", "COMPLETE", "Analyze", "b"), ("analyst", "COMPLETE", "Delta", "OQ answers")]   # before design
+        runs += [("designer", "COMPLETE", "Design", "b")]
+        runs += [("analyst", "COMPLETE", "Delta", f"design §0.2 #{n}") for n in range(5)]
+        runs += [("analyst", "COMPLETE", "Catalogue apply", "rows")]
+        text = ledger(invocations=runs)
+        code, out = self.run_main(text, "check", "--next", "analyst-delta")
+        self.assertEqual(code, 1, out)
+        self.assertIn("re-entered 6 times after a later stage started (limit 6)", out)
+        self.assertEqual(self.run_main(text, "check", "--next", "G1")[0], 0)     # the 6th re-entry's own gate runs
+        text = ledger(invocations=runs + [("analyst", "COMPLETE", "Delta", "one more")])
+        self.assertEqual(self.run_main(text, "check", "--next", "G1")[0], 1)     # a delta past the limit: gate refused
+        self.assertEqual(self.run_main(text, "check", "--next", "designer-delta")[0], 0)
+        self.assertIn("analyst re-entries 7/6", self.run_main(text, "status")[1])
 
     def test_a_ledger_row_naming_no_gate_is_an_error(self):
         code, out = self.run_main(ledger(("review of slice two", "FAIL")), "check", "--next", "G2R")

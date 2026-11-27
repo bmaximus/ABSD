@@ -64,8 +64,8 @@ scope become DEF rows in the `context.md` defect backlog, never growth of the cy
 **Limits** (enforced by `absd/tooling/cycle_limits.py`, PIPE-10): 3 Builder passes and 3 FAIL rounds per gate per
 slice, 3 halts and 8 FAIL rounds per cycle. At a limit the Manager escalates before the next step with only:
 split the slice, defer it, the user's written risk acceptance, or park — never another round of the same scope; a
-standing answer never extends a limit. A re-pass caused by an upstream gap, a spec defect, a halt or a CLR is logged,
-not counted; a resumed halted Builder is the same pass. An interrupted agent gets a Resume brief (max 2), never
+standing answer never extends a limit. A re-pass is logged; its FAIL counts, and so does every re-entry of the
+analysis or the design after a later stage started (6 per artifact); a resumed halted Builder is the same pass. An interrupted agent gets a Resume brief (max 2), never
 finished by someone else. A Mode C re-entry at the analysis resets the gate rounds downstream of it.
 
 ## 3. Immutable rules

@@ -7,23 +7,27 @@ a dispatching harness (ABSD:PIPE-8) may run it too. Prose limits are read and ar
 It reads absd-project/working/cycle.md:
   Gate ledger   one row per gate verdict. The Gate cell names the gate (G1, GUX, G2, G2R, GT, DQA or "Design QA",
                 G3; "Gate 2R", "Gate T", "Gate UX", "Gate 1" … also read) and, for every round of a slice — its G2
-                included — the slice (G2·S2, G2R·S2, GT S3, G2R-S2b). The Verdict cell holding FAIL counts one round;
-                a row whose Round cell starts with "re-pass" (an upstream gap, a halt or a CLR) does not (RULES §2).
+                included — the slice (G2·S2, G2R·S2, GT S3, G2R-S2b). The Verdict cell holding FAIL counts one round,
+                a re-pass row's FAIL included (a re-pass that passes counts nothing — RULES §2).
                 G2 and G2R share one counter (G2·2R). A row whose Gate cell reads "CR-n reset" (a Mode C re-entry at
                 the analysis) clears every gate counter above it; the cycle total keeps counting. Any other Gate
                 cell naming no gate is an error (exit 2): an unreadable ledger is never counted as zero.
   Invocation log  a Builder row whose Reply status holds HALTED counts one halt; a Builder Build or Fix row (not a
-                Resume) counts one pass of the slice it names in its Mode or Brief cell (S2) — none: the cycle.
+                Resume) counts one pass of the slice it names in its Mode or Brief cell (S2) — none: the cycle. An
+                Analyst or Designer row whose Mode says delta or apply, logged after the first row of a later stage
+                (Designer, Architect, Tester, Builder, Auditor), counts one re-entry of that artifact.
 
 Limits: 3 FAIL rounds per gate counter and slice (a split slice gets new ids, S2a and S2b, with fresh counters
 — the split itself is the convergence step, ABSD:ARCH-27) · 3 Builder passes per slice · 3 halts per cycle · 8 FAIL
-rounds per cycle in total.
+rounds per cycle in total · 6 re-entries per artifact (analysis, design) per cycle — G1 and GUX are refused past it.
 A limit reached is never extended by another round of the same scope: the options are split (a slice), defer (to a
 later cycle), the user's written risk acceptance, or park (Mode P).
 
 Usage:
-  cycle_limits.py check --cycle <cycle.md> --next <G1|GUX|G2|G2R|GT|DQA|build|build-pass> [--slice S2]
-    build: resume a halted Builder (the halt limit) · build-pass: start a new Build or Fix pass (the pass limit)
+  cycle_limits.py check --cycle <cycle.md> --next <G1|GUX|G2|G2R|GT|DQA|build|build-pass|analyst-delta|designer-delta>
+                  [--slice S2]
+    build: resume a halted Builder (the halt limit) · build-pass: start a new Build or Fix pass (the pass limit) ·
+    analyst-delta, designer-delta: re-enter the analysis or the design after a later stage started (re-entry limit)
   cycle_limits.py status --cycle <cycle.md>
 Exit codes: 0 allowed (status: printed), 1 refused, 2 unreadable input.
 """
@@ -36,12 +40,14 @@ ROUND_LIMIT = 3
 HALT_LIMIT = 3
 PASS_LIMIT = 3
 CYCLE_BUDGET = 8
+REENTRY_LIMIT = 6
+STAGES = ("analyst", "designer", "architect", "tester", "builder", "auditor")
+DELTA = re.compile(r"\b(delta|apply)\b", re.IGNORECASE)
 COUNTER = {"G1": "G1", "GUX": "GUX", "G2": "G2·2R", "G2R": "G2·2R", "GT": "GT", "DQA": "DQA", "G3": "G3"}
 GATE = re.compile(r"\b(G2R|G2|G1|GUX|GT|G3|DQA|Design QA|Gate 2R|Gate 2|Gate 1|Gate UX|Gate T|Gate 3|2R)\b", re.IGNORECASE)
 LONG = {"GATE 2R": "G2R", "2R": "G2R", "GATE 2": "G2", "GATE 1": "G1", "GATE UX": "GUX", "GATE T": "GT", "GATE 3": "G3",
         "DESIGN QA": "DQA"}
 RESET = re.compile(r"\bCR-\d+\s+reset\b", re.IGNORECASE)
-REPASS = re.compile(r"^[\W_]*re-?pass\b", re.IGNORECASE)
 RESUME = re.compile(r"\bresume", re.IGNORECASE)
 SLICE = re.compile(r"(?<![A-Za-z0-9])S\d+[a-z]*(?![A-Za-z0-9])")
 FAIL = re.compile(r"\bFAIL\b")
@@ -97,8 +103,9 @@ def key_of(gate_cell: str) -> tuple[str, str] | None:
     return COUNTER[name], sliced.group(0) if sliced else ""
 
 
-def counts(text: str) -> tuple[dict, int, int, dict]:
-    """({(counter, slice): FAIL rounds}, FAIL rounds in total, Builder halts, {slice: Builder passes})."""
+def counts(text: str) -> tuple[dict, int, int, dict, dict]:
+    """({(counter, slice): FAIL rounds}, FAIL rounds in total, Builder halts, {slice: Builder passes},
+    {analyst|designer: re-entries})."""
     header, rows = section_rows(text, "Gate ledger")
     gate_col, round_col, verdict_col = column(header, "gate", 0), column(header, "round", 1), column(header, "verdict", 2)
     rounds: dict = {}
@@ -114,13 +121,13 @@ def counts(text: str) -> tuple[dict, int, int, dict]:
         if key is None:
             raise InputError(f"Gate ledger row names no gate: '{gate_cell}' (write G1, GUX, G2, G2R, GT, DQA or G3, "
                              "with ·Sn for a slice round)")
-        if REPASS.search(row[round_col] if round_col < len(row) else ""):
-            continue
-        if verdict_col < len(row) and FAIL.search(row[verdict_col]):
+        if verdict_col < len(row) and FAIL.search(row[verdict_col]):   # a re-pass row's FAIL counts too
             rounds[key] = rounds.get(key, 0) + 1
             total += 1
     halts = 0
     passes: dict = {}
+    reentries = {"analyst": 0, "designer": 0}
+    seen: set = set()
     try:
         header, rows = section_rows(text, "Invocation log")
     except InputError:
@@ -129,7 +136,13 @@ def counts(text: str) -> tuple[dict, int, int, dict]:
     brief_col, status_col = column(header, "brief", 4), column(header, "reply", 5)
     for row in rows:
         cell = lambda i: row[i] if i < len(row) else ""   # noqa: E731
-        if "builder" not in cell(agent_col).lower():
+        agent = next((a for a in STAGES if a in cell(agent_col).lower()), "")
+        if agent in reentries and DELTA.search(cell(mode_col)) \
+                and any(STAGES.index(a) > STAGES.index(agent) for a in seen):
+            reentries[agent] += 1
+        if agent:
+            seen.add(agent)
+        if agent != "builder":
             continue
         if HALTED.search(cell(status_col)):
             halts += 1
@@ -138,7 +151,7 @@ def counts(text: str) -> tuple[dict, int, int, dict]:
             sliced = SLICE.search(mode) or SLICE.search(cell(brief_col))
             name = sliced.group(0) if sliced else ""
             passes[name] = passes.get(name, 0) + 1
-    return rounds, total, halts, passes
+    return rounds, total, halts, passes, reentries
 
 
 def label(key: tuple[str, str]) -> str:
@@ -146,7 +159,16 @@ def label(key: tuple[str, str]) -> str:
 
 
 def check(text: str, step: str, slice_id: str) -> tuple[bool, str]:
-    rounds, total, halts, passes = counts(text)
+    rounds, total, halts, passes, reentries = counts(text)
+    artifact = {"analyst-delta": "analyst", "designer-delta": "designer", "G1": "analyst", "GUX": "designer"}.get(step)
+    if artifact and reentries[artifact] >= REENTRY_LIMIT + (step in ("G1", "GUX")):
+        # a delta past the limit is refused; its gate is refused once a delta beyond the limit was run anyway
+        what = "analysis" if artifact == "analyst" else "design"
+        return False, (f"REFUSED {step}: the {what} was re-entered {reentries[artifact]} times after a later stage "
+                       f"started (limit {REENTRY_LIMIT}) — batch the open points into one delta with one sign-off, "
+                       "defer the requirement to a later cycle, the user's written risk acceptance, or park")
+    if step in ("analyst-delta", "designer-delta"):
+        return True, f"ALLOWED {step}: {reentries[artifact]}/{REENTRY_LIMIT} re-entries"
     if step == "build-pass":
         used = passes.get(slice_id, 0)
         where = f"slice {slice_id}" if slice_id else "the cycle"
@@ -169,8 +191,9 @@ def check(text: str, step: str, slice_id: str) -> tuple[bool, str]:
 
 
 def status(text: str) -> str:
-    rounds, total, halts, passes = counts(text)
+    rounds, total, halts, passes, reentries = counts(text)
     parts = [f"{label(key)} {n}/{ROUND_LIMIT}" for key, n in sorted(rounds.items())] or ["no FAIL round"]
+    parts += [f"{a} re-entries {n}/{REENTRY_LIMIT}" for a, n in sorted(reentries.items()) if n]
     parts += [f"Builder passes{' ' + name if name else ''} {n}/{PASS_LIMIT}" for name, n in sorted(passes.items())]
     return " · ".join(parts) + f" · cycle FAIL rounds {total}/{CYCLE_BUDGET} · halts {halts}/{HALT_LIMIT}"
 
@@ -209,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("check", help="may this gate round or Builder resume start?")
     run.add_argument("--cycle", default="absd-project/working/cycle.md")
-    run.add_argument("--next", required=True, choices=["G1", "GUX", "G2", "G2R", "GT", "DQA", "build", "build-pass"])
+    run.add_argument("--next", required=True, choices=["G1", "GUX", "G2", "G2R", "GT", "DQA", "build", "build-pass",
+                                                   "analyst-delta", "designer-delta"])
     run.add_argument("--slice", default="", help="the slice the round reviews (S2, S2a); omit for a whole-cycle gate")
     show = commands.add_parser("status", help="print every counter")
     show.add_argument("--cycle", default="absd-project/working/cycle.md")

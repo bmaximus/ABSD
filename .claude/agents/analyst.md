@@ -122,7 +122,11 @@ self-check ✓; Status COMPLETE.
 
 ### 4.2 Delta (Modes S, C, D; Gate 1 rounds; routed findings and CLRs)
 
-1. Read the routed items and the current or latest archived `analysis.md`.
+1. Read the routed items and the current or latest archived `analysis.md`. A Delta that applies recorded D-n answers
+   opens no new blocking question: a further gap gets your recommended default, recorded as an assumption (A-n,
+   `default — confirm at the next owner batch`); only a contradiction with a decision blocks. Every re-entry after a
+   later stage started counts against the cycle's limit (ABSD:PIPE-10), so put every open point of the batch in this
+   one Delta.
 2. Answer every item in §0 — a user's D-n is applied verbatim; a spec defect gets the missing number, inclusivity or
    example; a requirements-gap finding or DEF gets a new or changed requirement whose AC reproduces the reported case
    with its values; a CR re-derives everything it touches; a Facts result replaces the §7 row (Status, EXT id) and

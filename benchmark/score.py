@@ -235,6 +235,7 @@ def delivered(repo: str, docs: list[dict], default_branch: str = "main") -> dict
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
+    repasses = 0
     controls = {"total": 0, "ok": 0}
     cost = {"invocations": 0, "duration_s": 0, "tokens": 0, "tokens_unknown": 0}
     for doc in docs:
@@ -242,7 +243,8 @@ def telemetry_summary(docs: list[dict]) -> dict:
             kind = event["kind"]
             if kind == "gate":
                 if event.get("repass"):
-                    continue   # a re-pass after an upstream change is not a review round
+                    repasses += 1   # a re-pass after an upstream change is reported, not a review round
+                    continue
                 rounds = gates.setdefault((doc["cycle"], event["gate"], event.get("slice", "")), [])
                 rounds.append(event["verdict"])
             elif kind == "halt":
@@ -264,7 +266,7 @@ def telemetry_summary(docs: list[dict]) -> dict:
     first = sum(g["first_pass"] for g in per_gate)
     return {"cycles": sorted(doc["cycle"] for doc in docs),
             "gates": {"total": len(per_gate), "first_pass": first, "first_pass_rate": rate(first, len(per_gate)),
-                      "fail_rounds": sum(g["fail_rounds"] for g in per_gate), "list": per_gate},
+                      "fail_rounds": sum(g["fail_rounds"] for g in per_gate), "repasses": repasses, "list": per_gate},
             "halts": {"total": sum(halts.values()), "kit_gap": halts.get("kit-gap", 0), "by_cause": halts},
             "controls": controls, "cost": cost, **progress(docs)}
 
@@ -325,7 +327,8 @@ def score(args) -> tuple[int, list[str]]:
               for t in caught]
     g = result["gates"]
     c = result["cost"]
-    lines.append(f"  gates {g['first_pass']}/{g['total']} first pass, {g['fail_rounds']} FAIL rounds; "
+    lines.append(f"  gates {g['first_pass']}/{g['total']} first pass, {g['fail_rounds']} FAIL rounds, "
+                 f"{g.get('repasses', 0)} re-passes; "
                  f"kit-gap halts {result['halts']['kit_gap']}; controls {result['controls']['ok']}/"
                  f"{result['controls']['total']} ok; {c['invocations']} invocations, tokens known for "
                  f"{c['token_coverage']}%")

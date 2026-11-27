@@ -412,7 +412,8 @@ class TraceCheckTests(unittest.TestCase):
         self.assertEqual(len(checks["no blocking upstream issue in architecture.md is open"]["missing"]), 1)
 
     def test_gate1_in_a_foundation_refuses_reserved_capabilities_and_long_requirements(self):
-        self.write("working/cycle.md", "# Cycle C001\nCycle: C001 | Mode: B | Status: IN-PROGRESS | Date: 2026-11-27\n")
+        self.write("working/cycle.md", "# Cycle C001\nCycle: C001 | Mode: B | Status: IN-PROGRESS | Date: 2026-11-27\n"
+                   "\n## Gate ledger\n| Gate | Round | Verdict |\n|---|---|---|\n")
         self.edit("working/analysis.md", "| ACC-4 | Export to CSV | Removed |",
                   "| ACC-4 | Export to CSV | Removed |\n| QC-8 | Deploy and rollback | new |\n| QC-2 | No error signal | new |")
         self.edit("working/analysis.md", "ACC-4.AC1 is gone with ACC-4.",
@@ -429,7 +430,8 @@ class TraceCheckTests(unittest.TestCase):
         self.write("working/brd.md", "# BRD\n## 9. Decisions\n- Foundation scope: QC-8, QC-2 (D-4, the owner ships at once)\n")
         code, out, checks = self.gate_json("gate1")
         self.assertEqual(code, 0, out)
-        self.write("working/cycle.md", "Cycle: C002 | Mode: F | Status: IN-PROGRESS | Date: 2026-11-27\n")
+        self.write("working/cycle.md", "Cycle: C002 | Mode: F | Status: IN-PROGRESS | Date: 2026-11-27\n"
+                   "\n## Gate ledger\n| Gate | Round | Verdict |\n|---|---|---|\n")
         self.remove("working/brd.md")
         code, out, checks = self.gate_json("gate1")          # a feature cycle has no such limits
         self.assertEqual(code, 0, out)
@@ -477,9 +479,22 @@ class TraceCheckTests(unittest.TestCase):
         code, out = self.run_gate("gateT", "--slice", "S1")
         self.assertEqual(code, 2)
         self.assertIn("no slice plan found", out)
-        code, out = self.run_gate("gate2", "--slice", "S1")
+        code, out = self.run_gate("gate1", "--slice", "S1")
         self.assertEqual(code, 2)
-        self.assertIn("gateT only", out)
+        self.assertIn("gate2 and gateT only", out)
+
+    def test_a_gate_fails_when_cycle_limits_refuse_the_round(self):
+        ledger = ("# Cycle C002\nCycle: C002 | Mode: F | Status: IN-PROGRESS | Date: 2026-11-27\n\n## Gate ledger\n"
+                  "| Gate | Round | Verdict | Product SHA | Date | trace_check invocation | Notes |\n|---|---|---|---|---|---|---|\n")
+        self.write("working/cycle.md", ledger + "| G2R | 1 | FAIL | a | d | x | |\n" * 3)
+        code, out, checks = self.gate_json("gate2")
+        self.assertEqual(code, 1, out)
+        self.assertIn("REFUSED G2·2R round 4", checks["cycle limits allow this round (cycle_limits.py)"]["failure"])
+        code, out, checks = self.gate_json("gate2", "--slice", "S1")    # a slice has its own counter
+        self.assertTrue(checks["cycle limits allow this round (cycle_limits.py)"]["passed"], out)
+        self.write("working/cycle.md", ledger + "| a review | 1 | FAIL | a | d | x | |\n")
+        code, out, checks = self.gate_json("gate1")
+        self.assertIn("names no gate", checks["cycle limits readable (cycle_limits.py)"]["failure"])
 
     def test_mode_s_brief_stays_in_scope_after_an_analyst_delta(self):
         self.write("working/brd.md", "# BRD\n## 8. Out of scope\n- ACC-3.AC1 stays as it is\n"

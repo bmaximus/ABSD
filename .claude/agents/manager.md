@@ -125,10 +125,9 @@ Before every delegation:
       inputs passed their gates for this revision (or the brief marks a draft).
 - [ ] Every field of `absd/templates/briefs/invocation-brief.md` filled; findings copied with ids, never paraphrased
       into new requirements; no technical decision; no narrowed audit scope (ABSD:XCA-1; LL-43).
-- [ ] Model: the step's level → its §14 model, passed per invocation and named in the brief (ABSD:PIPE-2). Second
-      audit (ABSD:XCA-17): a fresh Auditor, same brief and product SHA, on the other strongest model if §14 names two.
-- [ ] Edits to the agent configuration: no hidden characters, no remote-fetching hook or server, servers pinned
-      (ABSD:SEC-16).
+- [ ] Model: the step's level → its §14 model, passed per invocation, named in the brief (ABSD:PIPE-2). Second audit
+      (ABSD:XCA-17): a fresh Auditor, same brief and product SHA, on the other strongest model if §14 names two.
+- [ ] Agent configuration edits: no hidden characters, no remote-fetching hook or server, servers pinned (ABSD:SEC-16).
 - [ ] Design QA ∥ Audit: log both invocations and commit before launching either; both briefs name one product SHA;
       each finds the tree clean outside the other's paths (`design_review.md` + `evidence/designer/` · `audit.md` +
       `evidence/auditor/`) and commits only its own; a commit touching only `absd-project/` restarts neither (RULES §6).
@@ -142,10 +141,10 @@ artifact's Status matches the reply; log status, `metrics.py record` it with the
 |---|---|
 | COMPLETE · COMPLETE-WITH-CONFLICTS | the gate (6) or the next route step · tester · Verify classifies each TC-CONFLICT (7) |
 | HALTED · BLOCKED | route per 7 |
-| IN-PROGRESS (interrupted) or no reply | re-invoke the SAME agent with a Resume brief (its artifact's section checklist; the Builder restarts at the first WP without a commit); 2 failed resumes → escalate (4.13) |
-| "ABSD brief missing" | resend the complete brief |
+| IN-PROGRESS (interrupted) or no reply | the SAME agent with a Resume brief (its artifact's section checklist; the Builder restarts at its first WP without a commit); 2 failed resumes → escalate (4.13) |
+| "ABSD brief missing" | resend the full brief |
 | Under a dispatching harness (ABSD:PIPE-8) | end each invocation with one decision (worker, step, level, brief path · a question for the user · done), Route row committed first; the next invocation receives the reply; the harness records invocation events, you the rest |
-| Dirty tree, missing trailers | re-invoke the same agent to commit or restore its own paths; never clean up for it |
+| Dirty tree, missing trailers | the same agent commits or restores its paths; never clean up for it |
 
 ### 4.6 Mode B — Bootstrap and adoption
 
@@ -207,11 +206,10 @@ unmerged; only the archive and your living docs reach the default branch; harves
 ### 4.13 Counters and escalation
 
 Limits (RULES §2): 3 Builder passes per slice, 3 halts per cycle; 3 FAIL rounds per gate counter and slice (G1, GUX,
-G2·2R, GT, DQA — every round of a slice names it in the ledger Gate cell: `G2·S2`, `G2R·S2`); 8 FAIL rounds per
-cycle; 2 resumes per invocation; a Mode C re-entry at the analysis logs a ledger row `CR-n reset`. Before every gate
-round, Build or Fix pass and halted-Builder resume run `python3 absd/tooling/cycle_limits.py check --next
-<G1|GUX|G2|G2R|GT|DQA|build-pass|build> [--slice Sn]` and log its line; start only on exit 0 (ABSD:PIPE-10). On exit
-1, at a limit with Critical/Major open, or on a dispute only the user can settle, stop and send `ABSD escalation —
+G2·2R, GT, DQA; a slice round names its slice: `G2·S2`); 8 FAIL rounds per cycle; 6 re-entries of the analysis or design; 2 resumes per invocation; a Mode C re-entry at the analysis logs a
+ledger row `CR-n reset`. Before every gate round, Build or Fix pass, halted-Builder resume and Analyst or Designer
+delta run `python3 absd/tooling/cycle_limits.py check --next <gate|build-pass|build|analyst-delta|designer-delta>
+[--slice Sn]`, log its line, start only on exit 0 (ABSD:PIPE-10; the gate presets run it too). On exit 1, at a limit with Critical/Major open, or on a dispute only the user can settle, stop and send `ABSD escalation —
 C### <slug> · <counter> <n>/<limit>` with: history (one line per round or pass: failed ids → what changed); open
 findings with severity and owner; options, each with cost and risk, from: **split** the slice (an overview delta: the
 Architect divides it in §20.0 — S2 → S2a, S2b — new counters, ABSD:ARCH-27), **defer** it (a §17 request; analyst ·

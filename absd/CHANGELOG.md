@@ -3,6 +3,21 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.7.0 — 2026-11-27
+
+Re-passes and re-entries count (kit review 2026-11-27, problem 2). Ledger: LL-77.
+
+- `cycle_limits.py`: a re-pass row that FAILs counts as a round (one that passes counts nothing); each Analyst or
+  Designer delta or apply logged after a later stage started is a re-entry, 6 per artifact per cycle
+  (`--next analyst-delta | designer-delta`); past the limit G1 or GUX is refused too. Options: one batched delta with
+  one sign-off, defer, written acceptance, park.
+- `trace_check.py`: gate1, gate-ux, gate2 and gateT also fail when `cycle_limits.py` refuses the round (gate2 now takes
+  `--slice` for the slice's counter), so the limit holds even when nobody ran the check first.
+- Analyst: a Delta that applies recorded D-n answers opens no new blocking question — a further gap gets a recommended
+  default as an assumption for the next owner batch. RULES §2, PIPE-10 and the Manager's limits text say so.
+- `score.py` reports re-passes.
+- Why: re-passes were the largest uncounted cost — 35 of 49 ledger rows in 3.0.0 shelf, 58 of 73 in 2.7.1 studio.
+
 ## 3.6.0 — 2026-11-27
 
 A lighter Foundation (kit review 2026-11-27, problem 1; the owner's decision to implement every fix, 2026-11-27).

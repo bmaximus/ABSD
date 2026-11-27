@@ -27,7 +27,8 @@ for gateT (EXT check skipped). "In a TC row" means inside a table row or heading
 an "Out of scope" line or a spec-defect row mentioning an id is not coverage; in a table with a Requirement column,
 only the row's Requirement and Source cells count (an id in Inputs or Purpose is not coverage).
 
-Gates (artifacts read from --working):
+Gates (artifacts read from --working). gate1, gate-ux, gate2 and gateT also fail when cycle.md (in --working) exists and
+absd/tooling/cycle_limits.py refuses the round (ABSD:PIPE-10; gate2 and gateT take the round's --slice).
   gate1    analysis.md defines at least one requirement; every functional requirement it defines has an AC id in it
            (NF/BR exempt); every requirement it defines is defined in the catalogue (retired rows do not count). In a
            Mode B cycle (cycle.md) also: no QC-8 or QC-15 criterion (reserved for the cycle before a release) and at
@@ -887,6 +888,26 @@ GATES = {"gate1": gate1, "gate-ux": gate_ux, "gate2": gate2, "gateT": gate_t, "g
 
 # --- output -----------------------------------------------------------------------------------------------------------
 
+LIMIT_STEP = {"gate1": "G1", "gate-ux": "GUX", "gate2": "G2", "gateT": "GT"}
+
+
+def limits_check(result: Result, working: str, name: str, slice_id: str) -> None:
+    """Every gate run also asks cycle_limits.py whether this round may happen (ABSD:PIPE-10): a refused round fails the
+    gate, so the limit holds even when nobody ran `cycle_limits.py check` first. No cycle.md: nothing to check."""
+    path = os.path.join(working, "cycle.md")
+    if name not in LIMIT_STEP or not os.path.isfile(path):
+        return
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import cycle_limits   # noqa: E402  (same directory)
+    try:
+        allowed, message = cycle_limits.check(cycle_limits.read_cycle(path), LIMIT_STEP[name], slice_id)
+    except cycle_limits.InputError as error:
+        result.checks.append(Check("cycle limits readable (cycle_limits.py)", 1, failure=str(error)))
+        return
+    result.checks.append(Check("cycle limits allow this round (cycle_limits.py)", 1,
+                               failure="" if allowed else message))
+
+
 def report(result: Result, json_out: str | None, summary_md: str | None) -> int:
     failed = [check for check in result.checks if not check.passed]
     if failed:
@@ -932,8 +953,9 @@ def main(argv: list[str] | None = None) -> int:
     gate.add_argument("--catalogue", default="absd-project/catalogue.md", help="requirement catalogue (gate1, gate-ux, gateT)")
     gate.add_argument("--external-facts", default="docs/testing/EXTERNAL-FACTS.md",
                       help="external-facts register: FACT: sources must be VERIFIED there (gateT; skipped with a notice when absent)")
-    gate.add_argument("--slice", default="", help="gateT only: check the slice plan's slices up to this one (e.g. S2); "
-                      "ids named only in later slice rows are due there (ABSD:ARCH-27)")
+    gate.add_argument("--slice", default="", help="gateT: check the slice plan's slices up to this one (e.g. S2); "
+                      "ids named only in later slice rows are due there (ABSD:ARCH-27). gate2, gateT: the slice whose "
+                      "round limit applies")
     check = commands.add_parser("check", parents=[common], help="every id of a family defined in A is referenced in B")
     check.add_argument("--ids", required=True, choices=list(FAMILIES))
     check.add_argument("--defined-in", required=True, help="comma-separated files or directories")
@@ -942,10 +964,12 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "gate":
-            if args.slice and args.name != "gateT":
-                raise InputError("--slice applies to gateT only")
-            gate_args = (args.working, args.catalogue, args.external_facts) + ((args.slice,) if args.slice else ())
+            if args.slice and args.name not in ("gateT", "gate2"):
+                raise InputError("--slice applies to gate2 and gateT only")
+            gate_args = (args.working, args.catalogue, args.external_facts) + \
+                ((args.slice,) if args.slice and args.name == "gateT" else ())
             result = GATES[args.name](*gate_args)
+            limits_check(result, args.working, args.name, args.slice)
         else:
             result = generic_check(args.ids, split_paths(args.defined_in), split_paths(args.referenced_in))
     except InputError as error:

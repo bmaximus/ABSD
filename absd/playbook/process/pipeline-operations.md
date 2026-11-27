@@ -183,16 +183,18 @@ routes anything left back to that agent.
 Build or Fix pass and every resume of a halted Builder, the Manager runs `python3 absd/tooling/cycle_limits.py check
 --next <gate|build-pass|build> [--slice Sn]` and starts the step only on exit 0; a dispatching harness may run the same check (PIPE-8). Exit 1 means
 the limit is reached: the Manager escalates with only these options — split the slice, defer it to a later cycle, the
-user's written risk acceptance, or park — never another round of the same scope. A standing answer ("use your
-recommendation") never extends a limit, and every question to the user carries the Manager's recommendation so a
+user's written risk acceptance, or park — never another round of the same scope. A re-pass that fails counts as a
+round, and each re-entry of the analysis or the design after a later stage started counts against 6 per artifact
+(`--next analyst-delta | designer-delta`); the trace_check gate presets run the same check, so a refused round also
+fails its gate. A standing answer ("use your recommendation") never extends a limit, and every question to the user carries the Manager's recommendation so a
 standing answer can settle it in one exchange.
 - *Why:* in the 2.7.1 benchmark the Manager read "3 rounds" and still recommended a 4th, 5th … 18th round each time
   the simulated owner answered "use your recommendation"; one question without a recommendation cost a round trip
-  (LL-76).
+  (LL-76). In 3.0.0 the uncounted re-passes became the largest cost: 35 of 49 ledger rows (LL-77).
 - *Check:* every gate round and Builder resume in `cycle.md` is preceded by a `cycle_limits.py` ALLOWED line; no round
   follows a REFUSED one; every user question in the Decisions trail carries a recommendation.
 - *Applies when:* always.
-- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25)
+- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25); LL-77 (kit review, 2026-11-27: re-entries, gate presets)
 
 **PIPE-11** — Keep the Manager's state small. `cycle.md` holds what is true now; closed history (done route rows, old
 gate rounds and invocations, closed routes, old decisions) moves to `cycle_log.md` through `absd/tooling/cycle_log.py
