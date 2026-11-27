@@ -26,7 +26,8 @@ Commands:
   combine  Result JSONs of one kit version → benchmark/results/<version>.json (per fixture + totals).
              status   finished when every cycle's last Gate 3 round is PASS and the run has a Bootstrap and a feature
                       cycle; else stopped. standing: the furthest gate of the last cycle whose last round passed.
-                      hours: first to last telemetry event, by timestamp.
+                      hours: first to last telemetry event, by timestamp; hours_to_first_build: to the first
+                      Builder invocation (how much paper came before code).
              delivered every cycle's last Gate 3 round is PASS, its archive folder (absd-project/archive/NNN_*)
                       is on the default branch, and the cycle's branch (absd/C###-*) is merged into it. Nothing is
                       executed; the traps measure documents, this measures that the product was handed over.
@@ -175,13 +176,15 @@ def detect_trap(trap: dict, repo: str) -> dict:
 def progress(docs: list[dict]) -> dict:
     """status, standing and hours of a run from its telemetry (events ordered by timestamp, never by seq)."""
     last: dict = {}     # (cycle, gate) -> last non-repass verdict
-    stamps = []
+    stamps, builds = [], []
     for doc in docs:
         for event in sorted(doc["events"], key=lambda e: (e.get("at", ""), e["seq"])):
             if event.get("at"):
                 stamps.append(event["at"])
             if event["kind"] == "gate" and not event.get("repass"):
                 last[(doc["cycle"], event["gate"])] = event["verdict"]
+            if event["kind"] == "invocation" and event.get("agent") == "builder" and event.get("at"):
+                builds.append(event["at"])
     cycles = sorted(doc["cycle"] for doc in docs)
     finished = len(cycles) >= 2 and all(last.get((c, "G3")) == "PASS" for c in cycles)
     standing = "none"
@@ -192,7 +195,11 @@ def progress(docs: list[dict]) -> dict:
     if len(stamps) > 1:
         first, end = (usage.stamp(min(stamps)), usage.stamp(max(stamps)))
         hours = round((end - first).total_seconds() / 3600, 1)
-    return {"status": "finished" if finished else "stopped", "standing": standing, "hours": hours}
+    to_build = None
+    if stamps and builds:
+        to_build = round((usage.stamp(min(builds)) - usage.stamp(min(stamps))).total_seconds() / 3600, 1)
+    return {"status": "finished" if finished else "stopped", "standing": standing, "hours": hours,
+            "hours_to_first_build": to_build}
 
 
 def git(repo: str, *args: str) -> subprocess.CompletedProcess:
@@ -322,7 +329,8 @@ def score(args) -> tuple[int, list[str]]:
                  f"kit-gap halts {result['halts']['kit_gap']}; controls {result['controls']['ok']}/"
                  f"{result['controls']['total']} ok; {c['invocations']} invocations, tokens known for "
                  f"{c['token_coverage']}%")
-    lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']} · delivered "
+    lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']} (first build "
+                 f"after {result['hours_to_first_build']} h) · delivered "
                  + ("yes" if result["delivered"]["ok"] else "no — " + "; ".join(result["delivered"]["why_not"])))
     if run_usage is not None:
         u = run_usage

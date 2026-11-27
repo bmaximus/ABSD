@@ -148,12 +148,10 @@ Done when (ABSD:DOD-3, every WP): committed alone; compiles with every test unit
 keyed to no WP), later units stay `pending WP-m`; static checks clean; fast suite green or every failure declared;
 nothing green at WP start turned red; no unlisted marker, dependency or deviation.
 
-**Foundation (Mode B step 6)** — the walking skeleton: one trivial vertical slice through every declared interface,
-plus arch §12's build, package and deploy workflows in the Builder's workflow files, each item where arch §12
-specifies it for a declared profile: build once and deploy the tested digest (ABSD:OPS-2); deploy only from a
-verification run green at that exact commit (ABSD:GATE-15); version-aware health, smoke and automatic rollback, or
-the profile's publish, install smoke and withdraw (ABSD:OPS-3); boots on empty infrastructure with production
-configuration (ABSD:OPS-1); exact tool versions, no needless pulls (ABSD:GATE-11). Tester-owned test and gate
+**Foundation (Mode B, slice S1)** — the walking skeleton: one trivial vertical slice through every declared interface,
+plus arch §12's build workflow in the Builder's workflow files: boots in the foreground on empty infrastructure with
+production configuration (ABSD:OPS-1); exact tool versions, no needless pulls (ABSD:GATE-11). Deploy, rollback and
+publish workflows (ABSD:OPS-2, ABSD:OPS-3, ABSD:GATE-15) arrive in the cycle before a release. Tester-owned test and gate
 workflows are called as they are, never edited, never made optional. A workflow file mixing build and test jobs is
 split by the WP arch §12 names: remove its test and gate jobs only as specified, once the Tester's workflow runs them.
 

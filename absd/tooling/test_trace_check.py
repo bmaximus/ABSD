@@ -411,6 +411,29 @@ class TraceCheckTests(unittest.TestCase):
                          ["ACC-2"])   # a mention among the upstream issues is not design
         self.assertEqual(len(checks["no blocking upstream issue in architecture.md is open"]["missing"]), 1)
 
+    def test_gate1_in_a_foundation_refuses_reserved_capabilities_and_long_requirements(self):
+        self.write("working/cycle.md", "# Cycle C001\nCycle: C001 | Mode: B | Status: IN-PROGRESS | Date: 2026-11-27\n")
+        self.edit("working/analysis.md", "| ACC-4 | Export to CSV | Removed |",
+                  "| ACC-4 | Export to CSV | Removed |\n| QC-8 | Deploy and rollback | new |\n| QC-2 | No error signal | new |")
+        self.edit("working/analysis.md", "ACC-4.AC1 is gone with ACC-4.",
+                  "ACC-4.AC1 is gone with ACC-4.\n- QC-8.AC1 GIVEN a release WHEN smoke fails THEN it rolls back\n"
+                  + "\n".join(f"- QC-2.AC{n} GIVEN x WHEN y THEN z" for n in range(1, 8)))
+        self.edit("catalogue.md", "| ACC-4 | Accounts | Export to CSV. | retired |",
+                  "| ACC-4 | Accounts | Export to CSV. | retired |\n| QC-8 | Quality | Deploy. | active |\n"
+                  "| QC-2 | Quality | Error signal. | active |")
+        code, out, checks = self.gate_json("gate1")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(checks["no criterion of a reserved capability (QC-8 deploy, QC-15 backup) in the Foundation"]["missing"],
+                         ["QC-8.AC1"])
+        self.assertEqual(checks["every Foundation requirement has at most 6 criteria"]["missing"], ["QC-2 (7)"])
+        self.write("working/brd.md", "# BRD\n## 9. Decisions\n- Foundation scope: QC-8, QC-2 (D-4, the owner ships at once)\n")
+        code, out, checks = self.gate_json("gate1")
+        self.assertEqual(code, 0, out)
+        self.write("working/cycle.md", "Cycle: C002 | Mode: F | Status: IN-PROGRESS | Date: 2026-11-27\n")
+        self.remove("working/brd.md")
+        code, out, checks = self.gate_json("gate1")          # a feature cycle has no such limits
+        self.assertEqual(code, 0, out)
+
     def test_gate_t_slice_defers_ids_named_only_in_later_slices(self):
         self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"
                    "|---|---|---|---|---|\n| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1 | WP-1 | — |\n"

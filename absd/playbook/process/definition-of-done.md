@@ -106,7 +106,7 @@ ESC-1.
 | 4 | Every selected `QC-n` is a catalogue entry verified by its tests; a gate or drill QC by a planted-failure fixture RED and a clean fixture GREEN, linked `[QC-n]` (TRACE-1) |
 | 5 | Every gate shown RED once by a negative control, then GREEN: untested unit, unexpected error signal, unknown requirement id, missing planned TC, foreign-owner commit to a test path; when operations have principals: unruled operation; when an external system exists: missing live credential; when the product has secrets: secret canary in a log |
 | 6 | Every suite has run locally or in CI at the product SHA; Execution Environment says where each runs |
-| 7 | Walking skeleton: one trivial slice through every declared interface; deployables: deployed by the pipeline with version-aware health, smoke and a rehearsed rollback, booting on empty infrastructure; cli, library: built once, published and installed with install smoke and withdraw or yank (OPS-1, OPS-3); fresh clone → running from the docs (OPS-6) |
+| 7 | Walking skeleton: one trivial slice through every declared interface, booting in the foreground on empty infrastructure (OPS-1); fresh clone → running from the docs (OPS-6); deploy, rollback and restore wait for the cycle before a release (DOD-8) |
 | 8 | Kit installed by the user on the default branch (`ABSD-Sync: install <version>` commit) and `absd_sync.py check` green; ownership hook installed; ownership_check and trace_check in CI (no CI service: a local gate script at every hand-off, ADR + RISK); the settings allow list holds the `context.md` commands |
 
 **DOD-6** — Adopt an existing codebase with ratchets that only tighten: seed the untested-unit allowlist with every

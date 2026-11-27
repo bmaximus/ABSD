@@ -3,6 +3,24 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.6.0 — 2026-11-27
+
+A lighter Foundation (kit review 2026-11-27, problem 1; the owner's decision to implement every fix, 2026-11-27).
+Ledger: LL-77.
+
+- Foundation brief: QC-8 (deploy, rollback) and QC-15 (backup, restore) are reserved — their requirements are written
+  in the first cycle that precedes a release (Mode R, DOD-8), never in the Foundation; QC-7 boots in the foreground,
+  with no stop command, lock file or supervisor unless the product brief asks for one; every Foundation requirement
+  keeps at most 6 criteria.
+- `trace_check.py gate gate1` enforces it in a Mode B cycle (reserved criteria and longer requirements fail), unless a
+  brd `Foundation scope:` line names the id with the user's D-n.
+- RULES rule 8: the OPS defaults are due at release readiness; the Foundation needs only first start on empty
+  infrastructure, health/version and fresh clone → running. DOD-5 row 7, the Architect's walking skeleton, the
+  Builder's Foundation step and the Auditor's L7 row drop deploy, rollback and restore from the Foundation.
+- `score.py` reports `hours_to_first_build` (studio on 2.7.1: 12.6 h).
+- Why: deploy, rollback, backup and locking drove 63–70 % of owner decisions and 8–12.5 h before any code in the
+  unfinished runs.
+
 ## 3.5.0 — 2026-11-27
 
 The Manager's state kept small (kit review 2026-11-27, problem 6). Ledger: LL-77.

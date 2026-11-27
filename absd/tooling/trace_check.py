@@ -29,7 +29,9 @@ only the row's Requirement and Source cells count (an id in Inputs or Purpose is
 
 Gates (artifacts read from --working):
   gate1    analysis.md defines at least one requirement; every functional requirement it defines has an AC id in it
-           (NF/BR exempt); every requirement it defines is defined in the catalogue (retired rows do not count).
+           (NF/BR exempt); every requirement it defines is defined in the catalogue (retired rows do not count). In a
+           Mode B cycle (cycle.md) also: no QC-8 or QC-15 criterion (reserved for the cycle before a release) and at
+           most 6 criteria per requirement, except ids a brd.md "Foundation scope:" line names with a D-n.
   gate-ux  every UJ and SCR defined in design.md is referenced in its Traceability section (a heading containing
            "Traceability"); every requirement referenced in design.md is defined in the catalogue. Ids whose area code
            the catalogue never uses (UTC-5, SHA-256, ISO-8601) are listed in a notice instead.
@@ -439,12 +441,44 @@ def gate1(working: str, catalogue_path: str, facts_path: str = "") -> Result:
     requirements = analysis.defined("requirement")
     functional = {r for r in requirements if not NON_FUNCTIONAL.search(r)}
     with_ac = {requirement_of(ac) for ac in analysis.referenced("ac")}
-    return Result("gate1", [
+    result = Result("gate1", [
         at_least_one("analysis.md defines at least one requirement", requirements),
         coverage("every functional requirement defined in analysis.md has an AC in analysis.md", functional, with_ac),
         coverage(f"every requirement defined in analysis.md is defined in {catalogue.label}", requirements,
                  catalogue.defined("requirement")),
     ], excluded_note(analysis, "requirement"))
+    if route_mode(working) == "B":
+        foundation_scope(result, working, analysis, catalogue)
+    return result
+
+
+FOUNDATION_RESERVED = ("QC-8", "QC-15")   # deploy and rollback, backup and restore: the cycle before a release
+FOUNDATION_MAX_ACS = 6
+SCOPE_LINE = re.compile(r"^.*\bFoundation scope:(.*)$", re.MULTILINE)
+
+
+def foundation_scope(result: Result, working: str, analysis: Doc, catalogue: Doc) -> None:
+    """Mode B (ABSD playbook DOD-5, foundation brief): no QC-8 or QC-15 criteria, at most 6 criteria per requirement,
+    except ids a brd.md "Foundation scope:" line names together with the user's D-n."""
+    brd = artifact(working, "brd.md", required=False)
+    allowed: set = set()
+    if brd is not None:
+        for line in SCOPE_LINE.findall(brd.text):
+            if re.search(r"\bD-\d+\b", line):
+                allowed |= referenced_in(line, "requirement")
+    acs = analysis.defined("ac") | analysis.referenced("ac") | catalogue.defined("ac")   # criteria sit in bullets too
+    reserved = sorted({ac for ac in acs if requirement_of(ac) in FOUNDATION_RESERVED
+                       and requirement_of(ac) not in allowed}, key=natural)
+    result.checks.append(Check("no criterion of a reserved capability (QC-8 deploy, QC-15 backup) in the Foundation",
+                               len(FOUNDATION_RESERVED), reserved, noun="reserved for the cycle before a release"))
+    per: dict = {}
+    for ac in analysis.defined("ac") | analysis.referenced("ac"):
+        per.setdefault(requirement_of(ac), set()).add(ac)
+    long_ = sorted((f"{r} ({len(v)})" for r, v in per.items()
+                    if len(v) > FOUNDATION_MAX_ACS and r not in allowed and r in analysis.defined("requirement")),
+                   key=natural)
+    result.checks.append(Check(f"every Foundation requirement has at most {FOUNDATION_MAX_ACS} criteria",
+                               len(per), long_, noun="over the limit"))
 
 
 def gate_ux(working: str, catalogue_path: str, facts_path: str = "") -> Result:

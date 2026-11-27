@@ -77,11 +77,11 @@ finished by someone else. A Mode C re-entry at the analysis resets the gate roun
 5. Every pipeline artifact and living document is Markdown (test assets use what the test stack needs).
 6. Living documents are never archived.
 7. The §2 limits hold; then escalate.
-8. YAGNI: nothing beyond `analysis.md`. Tests, harness and gates are not features. Operability is not a feature:
-   deploy, same-version redeploy, rollback (also while busy and after a migration), backup→restore drill, first start
-   on empty infrastructure, fresh clone → running from the docs, health/version, correct log levels and alerting are
-   default non-functional requirements wherever the rule's *Applies when* covers the product's profiles (OPS, ELIC-14).
-   Within that scope only the user can waive one; an N/A by *Applies when* needs no waiver (the Auditor verifies it).
+8. YAGNI: nothing beyond `analysis.md`. Tests, harness and gates are not features. Operability is not a feature: the
+   OPS rules are default non-functional requirements wherever their *Applies when* covers the product's profiles
+   (ELIC-14), due at release readiness (Mode R); the Foundation needs only first start on empty infrastructure,
+   health/version and fresh clone → running (OPS-1, OPS-6). Only the user waives one; an N/A by *Applies when* needs
+   no waiver (the Auditor verifies it).
 9. No agent writes an artifact, test or code path it does not own — the Manager included, even to finish an
    interrupted run.
 10. Manager gates check coverage; technical quality is judged independently (Auditor at 2R and Audit, Designer at

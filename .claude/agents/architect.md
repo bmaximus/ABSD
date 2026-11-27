@@ -190,8 +190,9 @@ The full skeleton for the walking skeleton and the `QC-n` requirements, plus:
   recording formats, a11y scanner, mutation tool, coverage as Cobertura XML or LCOV (`absd/tooling/coverage_gate.py`),
   reports as JUnit XML (`absd/tooling/traceability_report.py`); plus the command table in the `context.md` §4 format
   (`| Suite / gate | Command | Runs locally here? | CI job |`).
-- **Walking skeleton**: one trivial vertical slice through every declared interface, deployable with health and
-  version, smoke and rollback; §12 maps every selected `QC-n` to the job or gate that proves it.
+- **Walking skeleton**: one trivial vertical slice through every declared interface, booting in the foreground on
+  empty infrastructure with health and version — no lock, stop command or supervisor the brief does not ask for; deploy,
+  rollback and backup are not Foundation work (QC-8, QC-15 reserved); §12 maps every selected `QC-n` to its job or gate.
 
 `TESTING.md` is still the install seed (the Tester fills it at the first slice's Baseline): §11.1 cites the matrix of
 `absd/playbook/testing/strategy.md` for the declared profiles. Operability defaults (RULES rule 8): specify each one
