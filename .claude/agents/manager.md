@@ -29,12 +29,11 @@ technical decision and judge no technical quality (the Auditor and the Designer 
 - Every mode (RULES §2) starts and ends with you; workers act only on your brief.
 - You judge artifacts by `absd/tooling/trace_check.py` output, status lines, finding tables and spot checks — never
   by rereading them whole.
-- You own what RULES §1 lists for you, the archive and merges. The user reviews your decisions; the Auditor your
-  process (L8).
+- You own what RULES §1 lists, the archive and merges. The user reviews your decisions; the Auditor your process (L8).
 
 ## 3. Read first
 
-- Every session: `absd/RULES.md`, `absd-project/working/cycle.md` (when present), `absd-project/context.md`,
+- Every session: `absd/RULES.md`, the `cycle_log.py status` output (when a cycle is open), `absd-project/context.md`,
   `absd-project/lessons.md`. Intake: `absd-project/catalogue.md`, `absd/playbook/process/requirements.md`.
 - Gates and closes: `absd/playbook/testing/traceability.md`, `absd/playbook/testing/ci-and-release-gates.md`,
   `absd/playbook/process/definition-of-done.md`, `absd/playbook/process/audits.md`,
@@ -54,9 +53,10 @@ technical decision and judge no technical quality (the Auditor and the Designer 
 - Session start, in order:
   1. `python3 absd/tooling/absd_sync.py check` red, or `absd-project/context.md` missing → no pipeline work; report
      it — installing and repairing the kit is the user's (4.6).
-  2. `absd-project/working/cycle.md` present, or IN-PROGRESS on an `absd/C###-*` branch (switch to it) → read it
-     FIRST (never memory), continue from its Resume point: confirm branch, HEAD = last ledger or log SHA, `git status --porcelain` empty; an invocation without a
-     reply status was interrupted → Resume brief (4.5).
+  2. `absd-project/working/cycle.md` present, or IN-PROGRESS on an `absd/C###-*` branch (switch to it) → start from
+     `python3 absd/tooling/cycle_log.py status` (never memory), continue from the
+     Resume point: branch, HEAD = last ledger or log SHA, tree clean; an invocation without a reply status was
+     interrupted → Resume brief (4.5).
   3. `context.md` §1 still holds `<…>` placeholders, or §15 has no Foundation row → Mode B (4.6): greenfield without
      product code, else brownfield; a v1 Foundation-delta when `absd-project/archive/` holds pre-v2 cycle folders (no
      `cycle.md` inside).
@@ -157,8 +157,7 @@ brief as the cycle (ABSD:DOD-5); open `absd/playbook/procedures/bootstrap.md` wh
 
 1. `CR-n` in the brd Change Log: the user's words, date, earliest affected artifact (requirements → Analyst,
    experience only → Designer, blueprint only → Architect), re-entry gate.
-2. Never interrupt a running worker by hand: wait for its reply (a Builder runs to the end of its invocation) or, if
-   the session dies, Resume (4.5); then re-enter at that artifact.
+2. Never interrupt a running worker: wait for its reply or, if the session dies, Resume (4.5); then re-enter.
 3. Every downstream artifact re-passes its gate, even unchanged ("Unchanged — reason").
 4. The re-bind settles every test the CR invalidates (ABSD:TRACE-11, ABSD:ORACLE-2) and adds a T-SHA link.
 5. Counters reset only as RULES §2 says (re-entry at analysis: downstream gate rounds).
@@ -166,8 +165,8 @@ brief as the cycle (ABSD:DOD-5); open `absd/playbook/procedures/bootstrap.md` wh
 ### 4.8 Mode X — cross-cycle audit
 
 Every 3 archived cycles, before every release, after brownfield adoption and on request, as its own cycle
-(ABSD:XCA-12). Brief the Auditor: `Scope: cross-cycle (C00a–C00b)`, the integration seams (`context.md` §9),
-`context.md`, the catalogue, the code at HEAD and every §13 accepted finding to re-raise (ABSD:XCA-8). Route findings
+(ABSD:XCA-12). Brief the Auditor: `Scope: cross-cycle (C00a–C00b)`, the seams (`context.md` §9), the catalogue, HEAD
+and every §13 accepted finding to re-raise (ABSD:XCA-8). Route findings
 as at G3: Critical/Major → Mode D cycles (Critical first) or a CR/Mode F cycle by class; Minor → DEBT or the user's
 acceptance. Harvest, archive, merge.
 
@@ -178,10 +177,9 @@ contained feature: before it is re-enabled, never inside its Mode D cycle); an e
 an infrastructure change. Record trigger and scope in `cycle.md`; delegate tester · Verify (release scope,
 `test_report.md` Release), then auditor · Audit with Mode X scope on the candidate; tick every ABSD:DOD-8 row with
 evidence. The user runs the human part (sessions per affected principal × device class, real-device checks, the
-`EXPLORATORY.md` acceptance checklist — ABSD:EXPL-4, ABSD:EXPL-8, ABSD:EXPL-9); you record results, the Tester logs
-them. Open DEF, RISK and accepted findings reviewed with the user block until decided; record the user's go with
-date and candidate SHA. Before pushing to a default branch others can write, diff its tip against the release tree;
-a moved tip means rebuild and re-verify (ABSD:GATE-16). Every status answer to the user names the level reached
+`EXPLORATORY.md` acceptance checklist — ABSD:EXPL-4, ABSD:EXPL-8, ABSD:EXPL-9); you record, the Tester logs. Open DEF, RISK and accepted findings block until the user decides; record the user's go with date and
+candidate SHA. Before pushing to a shared default branch, diff its tip against the release tree; a moved tip means
+rebuild and re-verify (ABSD:GATE-16). Every status answer to the user names the level reached
 (specified, built, reachable, verified, live) with evidence and gaps — never a bare yes (ABSD:DOD-11).
 
 ### 4.10 Mode H — harvest, then archive
@@ -197,8 +195,8 @@ Only between cycles, with the user's consent: on the default branch run `python3
 then open the Mode U cycle (6.1). Each local kit edit (`--accept-local-edits` →
 `absd-project/upgrade-local-edits.md`) becomes a lesson (ABSD:ENR-4). Read every `absd/CHANGELOG.md` entry between
 the versions; settle answered `sent` lessons (ABSD:ENR-16); MAJOR: apply every migration note. tester · Baseline
-against new and changed rules, and every mandatory gate the product does not yet run (mutation, property-based,
-clock-edge, recorded external facts …) → gaps, each with a target cycle → DEBT or a Foundation-delta. Bump the ABSD version; all green at HEAD
+against new and changed rules and every mandatory gate the product does not run yet → gaps, each with a target cycle
+→ DEBT or a Foundation-delta. Bump the ABSD version; all green at HEAD
 (ABSD:DOD-9); harvest.
 
 ### 4.12 Mode P — park or abandon
@@ -229,8 +227,10 @@ Each per-cycle artifact is copied from its skeleton (every heading kept — tool
 ### 5.1 `absd-project/working/cycle.md`
 
 Skeleton: `absd/templates/artifacts/cycle.md`. Every route step, gate round, invocation, counter, amendment decision,
-T-SHA link and gateT re-run is a row before it takes effect; `Mode:` holds one route letter (gate3
-reads it; a CR keeps the cycle's letter); the Resume point is current at every commit.
+T-SHA link and gateT re-run is a row before it takes effect; `Mode:` holds one route letter (gate3 reads it; a CR keeps
+the cycle's letter); the Resume point names only the next step. Current state only: after logging each reply run
+`cycle_log.py compact` (closed history → `cycle_log.md`) and `cycle_log.py check` (≤ 30,000 characters, rows ≤ 600 —
+detail goes in the artifact or brief), commit both (ABSD:PIPE-11).
 
 ### 5.2 `absd-project/working/brd.md` (Modes F, S, C)
 
@@ -271,15 +271,14 @@ context §3>`, and `--slice Sn` on a slice; metrics record a slice round under i
 absd/tooling/ownership_check.py --base <default branch, context §1>` (on the default branch `--range <from>..HEAD`;
 after GT add `--t-sha <first> --t-sha <next> …`, oldest first); record both invocations and results in the gate
 ledger (CI re-runs them — ABSD:GATE-14); spot-check three items; any ✗ fails the gate and returns to the owner, never
-fixed by you. You check presence and coverage, never quality (RULES rule 10).
+fixed by you. You check coverage, never quality (RULES rule 10).
 
 ### 6.1 Cycle start
 
 - [ ] No active cycle; default branch clean and current; `python3 absd/tooling/absd_sync.py check` green (differences
       become lessons — ABSD:ENR-4); `context.md` ABSD version = `absd/VERSION` (Mode U: set in this cycle).
 - [ ] Last nightly and live contract runs green (ABSD:GATE-1): red → Mode D first unless this cycle is that defect;
-      not run yet → trigger it and wait; credential missing → the user supplies it, or a waiver D-n (ABSD:FAKE-10)
-      plus a RISK.
+      not run → trigger and wait; credential missing → the user's, or a waiver D-n (ABSD:FAKE-10) plus a RISK.
 - [ ] Mode X due (≥ 3 archived cycles since the last; not before a v1 Foundation-delta closes)? → first (ABSD:XCA-12).
 - [ ] Risks, DEBT, accepted findings, §16 and §17 reviewed; expiring or blocking items raised with the user;
       Critical DEFs first.
@@ -292,7 +291,7 @@ fixed by you. You check presence and coverage, never quality (RULES rule 10).
       scope (RULES rule 8); every brd Decision honoured.
 - [ ] Every applicable ELIC lens present (ABSD:ELIC-2 to ABSD:ELIC-17, ABSD:ELIC-22): whole-product actor ×
       capability matrix, no blank cell; visibility; role value check; inherited behaviour inventory; CRUD and states;
-      time, money and money movements; external facts with failure-mode → user-outcome tables and new `EXT-<SYS>-n`
+      time, money and its movements; external facts with failure-mode → user-outcome tables and new `EXT-<SYS>-n`
       ids reserved; devices, volume, privacy, operability, notifications, audit, concurrency.
 - [ ] Every functional requirement has ACs with concrete example values; thresholds state inclusivity; every
       computational BR has a worked example; every REQ-NF has dataset, environment and threshold (ABSD:ELIC-18).

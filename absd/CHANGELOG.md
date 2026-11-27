@@ -3,6 +3,20 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.5.0 — 2026-11-27
+
+The Manager's state kept small (kit review 2026-11-27, problem 6). Ledger: LL-77.
+
+- New `absd/tooling/cycle_log.py`: `compact` moves closed history (done route rows, all but the last 3 gate rounds and
+  invocations, closed pending routes, all but the last 5 decisions) to `absd-project/working/cycle_log.md`; `status`
+  prints the Resume point, the counters, the open routes and the last route rows; `check` fails above 30,000
+  characters or on a table row above 600. On a copy of the 3.0.0 shelf run, `cycle.md` went from 152 KB to 31 KB with
+  the counters unchanged.
+- `cycle_limits.py` reads the moved ledger and invocation rows back from `cycle_log.md`, so compaction never resets
+  a limit.
+- PIPE-11 (new); Manager: each turn starts from `cycle_log.py status`, compact and check after every logged reply;
+  cycle skeleton note; the benchmark runner's Manager prompt starts from the status.
+
 ## 3.4.0 — 2026-11-27
 
 A smoke tier for every kit change (kit review 2026-11-27, problem 11). Ledger: LL-77.

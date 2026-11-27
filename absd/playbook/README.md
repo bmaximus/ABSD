@@ -106,7 +106,7 @@ row here in the same change that adds its first rule (ENR-6).
 | Procedures: on-demand step files, their format and how manuals cite them | ENR | `absd/playbook/process/enrichment.md` |
 | Harvest, lessons ledger, proposals, local kit edits (product side) | ENR | `absd/playbook/process/enrichment.md` |
 | Kit change procedure: inbox, dedupe, generalize, decide, LEDGER, rule text, CHANGELOG, semver, checks, kit acceptance, provenance | ENR | `absd/playbook/process/enrichment.md` |
-| Model level per role and step, floors, per-invocation model; cycle telemetry record, privacy and report; agent benchmark; quick route (Mode Q); dispatching harness; agents' temporary files; cycle limits enforced by a tool | PIPE | `absd/playbook/process/pipeline-operations.md` |
+| Model level per role and step, floors, per-invocation model; cycle telemetry record, privacy and report; agent benchmark; quick route (Mode Q); dispatching harness; agents' temporary files; cycle limits enforced by a tool; the Manager's state kept small | PIPE | `absd/playbook/process/pipeline-operations.md` |
 
 Severity scale and finding schema: `absd/RULES.md` §6 (calibration: XCA). Routes, gates and modes: `absd/RULES.md` §2.
 

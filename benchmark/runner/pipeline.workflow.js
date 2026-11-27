@@ -72,8 +72,9 @@ Run every command from that directory (cd ${fx.repo} first); every path below is
 
 A dispatching harness runs this pipeline (ABSD playbook PIPE-8; absd/RULES.md §8): you cannot start sub-agents and you
 cannot talk to the owner directly. Each of your invocations does the Manager's own work — intake, routing, briefs,
-gates, records, harvest, archive, merge — starting from absd-project/working/cycle.md and absd-project/context.md
-(nothing else carries state between your invocations), and ENDS with exactly one decision:
+gates, records, harvest, archive, merge — starting from the output of python3 absd/tooling/cycle_log.py status (the
+state in absd-project/working/cycle.md; it does not exist before Bootstrap opens the cycle) and
+absd-project/context.md (nothing else carries state between your invocations), and ENDS with exactly one decision:
 - delegate: one worker (or two in parallel only for Design QA ∥ Audit) with its step, its level (PIPE-1 and
   context.md §14) and the path of the invocation brief you wrote and committed. Commit the cycle.md Route row and the
   brief BEFORE you decide. The harness runs the worker on the model its level maps to and returns its reply to you.

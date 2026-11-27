@@ -1,5 +1,6 @@
 <!-- ABSD skeleton: copy to absd-project/working/cycle.md; keep every heading (tools read them).
-     Owner: manager. -->
+     Owner: manager. Current state only (PIPE-11): `absd/tooling/cycle_log.py compact` moves closed history to
+     cycle_log.md after every reply; `cycle_log.py check` keeps this file ≤ 30,000 characters and rows ≤ 600. -->
 # Cycle C### — <slug>
 Cycle: C### | Mode: <one letter: F/S/D/B/X/R/U/P — a CR keeps the cycle's letter> | Status: IN-PROGRESS/COMPLETE/PARKED | Date: YYYY-MM-DD
 - Scale: <F | S> · Profiles in scope: <…> · ABSD version: <x.y.z> · Trigger (D/R/X/U): <… — R: the ABSD:DOD-7 trigger, e.g. re-enabling a feature contained in C###>

@@ -28,6 +28,7 @@ Usage:
 Exit codes: 0 allowed (status: printed), 1 refused, 2 unreadable input.
 """
 import argparse
+import os
 import re
 import sys
 
@@ -174,6 +175,35 @@ def status(text: str) -> str:
     return " · ".join(parts) + f" · cycle FAIL rounds {total}/{CYCLE_BUDGET} · halts {halts}/{HALT_LIMIT}"
 
 
+def read_cycle(path: str) -> str:
+    """cycle.md, with the Gate ledger and Invocation log rows that cycle_log.py moved to cycle_log.md put back in front
+    (older first), so a compacted cycle counts the same (ABSD:PIPE-11)."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    log_path = os.path.join(os.path.dirname(path), "cycle_log.md")
+    if not os.path.isfile(log_path):
+        return text
+    with open(log_path, encoding="utf-8") as f:
+        log_text = f.read()
+    for heading in ("Gate ledger", "Invocation log"):
+        try:
+            _, old = section_rows(log_text, heading)
+            header, rows = section_rows(text, heading)
+        except InputError:
+            continue
+        if not old:
+            continue
+        table = "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+                          + ["| " + " | ".join(r) + " |" for r in old + rows])
+        text = re.sub(r"(?ms)^(## " + re.escape(heading) + r"[^\n]*\n)(.*?)(?=^## |\Z)",
+                      lambda m: m.group(1) + table + "\n\n", text, count=1)
+    return text
+
+
+def status_of(path: str) -> str:
+    return status(read_cycle(path))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -185,8 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--cycle", default="absd-project/working/cycle.md")
     args = parser.parse_args(argv)
     try:
-        with open(args.cycle, encoding="utf-8") as f:
-            text = f.read()
+        text = read_cycle(args.cycle)
         if args.command == "status":
             print(status(text))
             return 0

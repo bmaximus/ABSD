@@ -22,6 +22,7 @@ PIPE-7, PIPE-8 and PIPE-10 in products; the kit maintainer applies PIPE-6 (`absd
 - [ ] A dispatching harness runs exactly the worker, level and brief the Manager chose and returns the reply unedited (PIPE-8)
 - [ ] Agents' own scripts keep temporary files in one per-invocation directory, removed before replying (PIPE-9)
 - [ ] `cycle_limits.py check` exits 0 before every gate round and Builder resume; a limit is never extended by a standing answer (PIPE-10)
+- [ ] `cycle.md` holds current state; `cycle_log.py compact` and `check` run after every reply; turns start from `cycle_log.py status` (PIPE-11)
 
 ## Rules
 
@@ -192,3 +193,16 @@ standing answer can settle it in one exchange.
   follows a REFUSED one; every user question in the Decisions trail carries a recommendation.
 - *Applies when:* always.
 - *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25)
+
+**PIPE-11** — Keep the Manager's state small. `cycle.md` holds what is true now; closed history (done route rows, old
+gate rounds and invocations, closed routes, old decisions) moves to `cycle_log.md` through `absd/tooling/cycle_log.py
+compact` after every logged reply, and `cycle_log.py check` fails above 30,000 characters or on a table row above 600
+(the detail belongs in the artifact or the brief, cited). Every Manager turn starts from `cycle_log.py status` — the
+Resume point, the counters, the open routes — not from reading the whole file. The tools read both files, so moved
+rounds still count (`cycle_limits.py`).
+- *Why:* in the 2.7.1 and 3.0.0 benchmarks the Manager made 189 of 325 invocations, each re-reading a cycle.md of
+  150–263 KB with 600-character rows; its turns, not the workers', hit the decision cap (LL-77).
+- *Check:* `cycle_log.py check` exits 0 at every Manager commit; `cycle_log.md` exists once history moved; the gate
+  counters are equal before and after a compact.
+- *Applies when:* always.
+- *Provenance:* LL-77 (kit review, 2026-11-27)
