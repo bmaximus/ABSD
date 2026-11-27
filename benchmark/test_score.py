@@ -498,6 +498,23 @@ class Score(unittest.TestCase):
             subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, env=env)
         self.assertEqual(score.paper_to_code(repo), {"spec_chars": 400, "source_chars": 200, "ratio": 2.0})
 
+    def test_run_product_runs_the_context_commands_in_a_worktree(self):
+        repo = os.path.join(self.tmp.name, "rp")
+        write(os.path.join(repo, "absd-project/context.md"),
+              "## 4. Execution Environment\n| Suite / gate | Command | Runs locally here? | CI job |\n|---|---|---|---|\n"
+              "| build | `test -f README.md` | yes | b |\n| unit | `false` | yes | u |\n"
+              "| integration | `<…>` | | |\n| mutation | `rm -rf /` | | |\n\n## 5. Locale\n")
+        write(os.path.join(repo, "README.md"), "x\n")
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        for args in (("init", "-q"), ("add", "-A"), ("commit", "-q", "-m", "x")):
+            subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, env=env)
+        self.assertEqual(score.product_commands(repo), [("build", "test -f README.md"), ("unit", "false")])
+        got = score.run_product(repo)
+        self.assertEqual([(c["suite"], c["exit"]) for c in got], [("build", 0), ("unit", 1)])
+        listing = subprocess.run(["git", "-C", repo, "worktree", "list"], capture_output=True, text=True).stdout
+        self.assertEqual(len(listing.strip().splitlines()), 1)     # the throwaway worktree is gone
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)

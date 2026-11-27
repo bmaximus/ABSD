@@ -90,6 +90,8 @@ A trap is caught when its detectors' regexes match in the run's artifacts (`absd
 invalid one, scores RED (exit 1): telemetry is part of the benchmark. The score also says whether the product was
 **delivered**: every cycle's last Gate 3 round passed, its archive folder is on the default branch and its branch is
 merged. Traps measure documents; delivery measures the outcome, and a finished but undelivered fixture is a regression.
+`--run-product` also runs the product's build, unit, integration and access suites (`context.md` §4) in a throwaway
+worktree; one that runs and fails makes the fixture not delivered. Use it for a release candidate.
 
 ## Comparing
 

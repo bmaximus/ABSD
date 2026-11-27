@@ -3,6 +3,15 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.21.0 — 2026-11-27
+
+Delivery can be proven by running the product (kit review 2026-11-27, problem 15, the optional part left out of
+3.3.0). Ledger: LL-77.
+
+- `score.py score --run-product`: runs the first command of the build, unit, integration and access & visibility rows
+  of `context.md` §4 in a throwaway worktree at HEAD (900 s each, template placeholders skipped); a command that runs
+  and exits non-zero makes the fixture not delivered. Exit codes are kept in `product_commands`.
+
 ## 3.20.0 — 2026-11-27
 
 Usage and telemetry must agree (kit review 2026-11-27, problem 13, the part left out of 3.1.0). Ledger: LL-77.

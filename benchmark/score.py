@@ -32,6 +32,8 @@ Commands:
              delivered every cycle's last Gate 3 round is PASS, its archive folder (absd-project/archive/NNN_*)
                       is on the default branch, and the cycle's branch (absd/C###-*) is merged into it. Nothing is
                       executed; the traps measure documents, this measures that the product was handed over.
+                      --run-product also runs the build, unit, integration and access suites named in context.md
+                      §4 in a throwaway worktree (900 s each): one that runs and exits non-zero means not delivered.
   compare  Candidate against the last accepted baseline. INCOMPLETE (exit 3) when a candidate fixture did not finish
            or a baseline fixture has no result: where each run stood is printed, and differences are notices — an
            unfinished run is not a measurement, never a regression and never a baseline. Otherwise regression (exit 1): a fixture missing, a trap the baseline
@@ -304,6 +306,51 @@ def paper_to_code(repo: str) -> dict:
     return {"spec_chars": spec, "source_chars": source, "ratio": round(spec / source, 1) if source else None}
 
 
+PRODUCT_SUITES = ("build", "unit", "integration", "access & visibility")
+COMMAND_TIMEOUT = 900   # seconds per command
+
+
+def product_commands(repo: str) -> list[tuple[str, str]]:
+    """(suite, command) from context.md §4 Execution Environment: the first backticked command of the build, unit,
+    integration and access & visibility rows; a cell still holding a template placeholder is skipped."""
+    path = os.path.join(repo, "absd-project", "context.md")
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    section = re.search(r"(?ms)^## 4\. Execution Environment.*?(?=^## |\Z)", text)
+    out = []
+    for line in (section.group(0).splitlines() if section else []):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or cells[0].lower() not in PRODUCT_SUITES:
+            continue
+        command = re.search(r"`([^`]+)`", cells[1])
+        if command and "…" not in command.group(1) and "<" not in command.group(1):
+            out.append((cells[0].lower(), command.group(1)))
+    return out
+
+
+def run_product(repo: str) -> list[dict]:
+    """Run each product command in a throwaway worktree at HEAD (never in the run repository itself)."""
+    import tempfile
+    results = []
+    with tempfile.TemporaryDirectory(prefix="absd-product-") as tmp:
+        tree = os.path.join(tmp, "tree")
+        if git(repo, "worktree", "add", "--detach", tree, "HEAD").returncode != 0:
+            return [{"suite": "worktree", "command": "git worktree add", "exit": None, "note": "could not check out"}]
+        try:
+            for suite, command in product_commands(repo):
+                try:
+                    done = subprocess.run(command, shell=True, cwd=tree, capture_output=True, text=True,
+                                          timeout=COMMAND_TIMEOUT)
+                    results.append({"suite": suite, "command": command, "exit": done.returncode})
+                except subprocess.TimeoutExpired:
+                    results.append({"suite": suite, "command": command, "exit": None, "note": "timed out"})
+        finally:
+            git(repo, "worktree", "remove", "--force", tree)
+    return results
+
+
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
@@ -384,15 +431,22 @@ def score(args) -> tuple[int, list[str]]:
             rows += found
         run_usage = usage.summarize(rows, fixture)
     caught = [detect_trap(t, args.repo) for t in traps]
+    commands = run_product(args.repo) if args.run_product else None
     result = {"schema": SCHEMA, "fixture": fixture, "kit": args.kit_version, "tier": args.tier,
               "traps": {"total": len(caught), "caught": sum(t["caught"] for t in caught),
                         "depth": sum(t["depth"] for t in caught), "max_depth": sum(t["max_depth"] for t in caught),
                         "list": caught},
               **telemetry_summary(docs), "delivered": delivered(args.repo, docs),
               "foundation_criteria": foundation_criteria(args.repo), "paper_to_code": paper_to_code(args.repo),
+              "product_commands": commands,
               "criteria": criteria}
     if run_usage is not None:
         result["usage"] = run_usage
+    if commands:
+        broken = [c for c in commands if c["exit"] not in (0, None)]
+        if broken:
+            result["delivered"]["ok"] = False
+            result["delivered"]["why_not"] += [f"{c['suite']} `{c['command']}` exits {c['exit']}" for c in broken]
     mismatch = []
     if run_usage is not None:
         recorded = result["cost"]["invocations"]
@@ -608,6 +662,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True, help="the fixture run's final repository")
     p.add_argument("--kit-version", required=True)
     p.add_argument("--criteria", help="c1=pass,c2=pass,c3=pass (the runner's ENR-14 results)")
+    p.add_argument("--run-product", action="store_true",
+                   help="also run the product's build, unit, integration and access suites (context.md §4) in a "
+                        "throwaway worktree; a command that runs and fails makes the fixture not delivered")
     p.add_argument("--tier", choices=["full", "smoke"], default="full",
                    help="smoke: a one-fixture run stopped on purpose at a named gate (compared only with smoke results)")
     p.add_argument("--run-dir", action="append", default=[],
