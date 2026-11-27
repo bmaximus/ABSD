@@ -3,6 +3,17 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.3.0 — 2026-11-27
+
+The score measures delivery (kit review 2026-11-27, problem 15). Ledger: LL-77.
+
+- `score.py score` adds `delivered`: every cycle's last Gate 3 round is PASS, its archive folder is on the default
+  branch, its branch is merged, and the run has a feature cycle after the Bootstrap; `why_not` names each gap. Nothing
+  is executed.
+- `compare`: a finished but undelivered fixture is a regression; totals count `fixtures_delivered`.
+- ENR-14: a tag needs every fixture delivered. Re-scoring the existing runs gives 0 of 2 delivered for 2.7.1 and 0 of 1
+  for 3.0.0 (studio had scored 7 of 7 traps with nothing delivered).
+
 ## 3.2.0 — 2026-11-27
 
 Comparable benchmark verdicts (kit review 2026-11-27, problem 14). Ledger: LL-77.

@@ -6,6 +6,7 @@ import io
 import json
 import os
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -427,6 +428,32 @@ class Score(unittest.TestCase):
         self.assertEqual(score.progress([telemetry(gates=(("G1", "PASS"), ("G2", "PASS"), ("G2R", "FAIL")))])["standing"],
                          "C001 G2")
 
+    def test_delivered_needs_gate_3_an_archive_and_a_merge(self):
+        repo = os.path.join(self.tmp.name, "product")
+        os.makedirs(repo)
+        def g(*a):
+            subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True,
+                           env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                                "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"})
+        g("init", "-q", "-b", "main")
+        write(os.path.join(repo, "README.md"), "x\n")
+        g("add", "-A"); g("commit", "-q", "-m", "install")
+        docs = [telemetry(gates=(("G3", "PASS"),)), telemetry(cycle="C002", gates=(("G3", "PASS"),))]
+        for cycle in ("C001", "C002"):
+            g("checkout", "-q", "-b", f"absd/{cycle}-work")
+            write(os.path.join(repo, "absd-project/archive", f"{cycle[1:]}_2026-11-27_work/cycle.md"), "done\n")
+            g("add", "-A"); g("commit", "-q", "-m", f"{cycle} archive")
+            g("checkout", "-q", "main"); g("merge", "-q", "--no-ff", "-m", "merge", f"absd/{cycle}-work")
+        self.assertEqual(score.delivered(repo, docs)["ok"], True)
+        g("checkout", "-q", "-b", "absd/C003-more")
+        write(os.path.join(repo, "src.txt"), "y\n")
+        g("add", "-A"); g("commit", "-q", "-m", "unmerged work")
+        g("checkout", "-q", "main")
+        got = score.delivered(repo, docs + [telemetry(cycle="C003", gates=(("G3", "PASS"), ("G3", "FAIL")))])
+        self.assertFalse(got["ok"])
+        self.assertEqual(got["why_not"], ["C003: no Gate 3 PASS, no archive folder, not merged"])
+        self.assertEqual(score.delivered(repo, docs[:1])["why_not"], ["no feature cycle after the Bootstrap"])
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)
@@ -543,6 +570,8 @@ class CombineCompare(unittest.TestCase):
             "first-pass": ([result("tally", first_pass=(1, 3)), result("shelf", first_pass=(1, 3))],
                            "more than 10 points"),
             "tokens": ([result("tally", unknown=2), result("shelf")], "tokens known for 80.0% "),
+            "undelivered": ([dict(result("tally"), delivered={"ok": False, "cycles": {}, "why_not": ["C002: not merged"]}),
+                             result("shelf")], "tally: not delivered — C002: not merged"),
         }
         for name, (results, message) in cases.items():
             with self.subTest(name):

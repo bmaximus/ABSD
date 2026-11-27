@@ -70,7 +70,9 @@ python3 benchmark/score.py score --fixture benchmark/fixtures/tally --repo /path
 A trap is caught when its detectors' regexes match in the run's artifacts (`absd-project/**/analysis.md`,
 `test_plan*.md` and `test_plan/*.md`, `design.md`, `architecture.md`, their split parts, `catalogue.md`,
 `clarification_needed.md` — each trap names its own). A repository with no `absd-project/metrics/*.json`, or with an
-invalid one, scores RED (exit 1): telemetry is part of the benchmark.
+invalid one, scores RED (exit 1): telemetry is part of the benchmark. The score also says whether the product was
+**delivered**: every cycle's last Gate 3 round passed, its archive folder is on the default branch and its branch is
+merged. Traps measure documents; delivery measures the outcome, and a finished but undelivered fixture is a regression.
 
 ## Comparing
 

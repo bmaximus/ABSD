@@ -172,8 +172,8 @@ python3 -m unittest discover -s absd/tooling -p 'test_*.py'
 web app, a todo CLI, a small library, a two-endpoint HTTP API, a one-stage batch pipeline, a one-screen native app),
 kept outside `absd/` and never in the MANIFEST; run Bootstrap and one feature cycle on each with telemetry on — the
 anchor fixture first, the others once it finished. Pass: every Foundation negative control turns RED then GREEN,
-trace_check and ownership_check pass at every gate, no agent halted on a question the kit should have answered, and
-`compare` against the last accepted result exits 0 — an unfinished run is INCOMPLETE, never a pass (PIPE-6).
+trace_check and ownership_check pass at every gate, no agent halted on a question the kit should have answered, every
+fixture is delivered (Gate 3 passed, archived, merged), and `compare` against the last accepted result exits 0 — an unfinished run is INCOMPLETE, never a pass (PIPE-6).
 - *Why:* the golden standard needs a regression test of its own; a manual can contradict a rule with no lint noticing,
   and an unscored run cannot show that agents now miss what they used to catch (LL-67).
 - *Check:* the CHANGELOG entry lists each fixture run with profile, commit and result, and the benchmark score with

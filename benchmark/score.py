@@ -27,11 +27,14 @@ Commands:
              status   finished when every cycle's last Gate 3 round is PASS and the run has a Bootstrap and a feature
                       cycle; else stopped. standing: the furthest gate of the last cycle whose last round passed.
                       hours: first to last telemetry event, by timestamp.
+             delivered every cycle's last Gate 3 round is PASS, its archive folder (absd-project/archive/NNN_*)
+                      is on the default branch, and the cycle's branch (absd/C###-*) is merged into it. Nothing is
+                      executed; the traps measure documents, this measures that the product was handed over.
   compare  Candidate against the last accepted baseline. INCOMPLETE (exit 3) when a candidate fixture did not finish
            or a baseline fixture has no result: where each run stood is printed, and differences are notices — an
            unfinished run is not a measurement, never a regression and never a baseline. Otherwise regression (exit 1): a fixture missing, a trap the baseline
            caught now missed or fewer traps caught in total, more kit-gap halts, any ENR-14 criterion not passing,
-           first-pass gate rate down by more than 10 points. Fresh-token or time growth above 25 % is a warning
+           first-pass gate rate down by more than 10 points, a finished fixture not delivered. Fresh-token or time growth above 25 % is a warning
            (record it in the CHANGELOG); a side without a usage sidecar is "tokens not comparable" (older results
            mixed cache reads into tokens). A missing baseline is a notice: a finished candidate becomes the first
            baseline. A result without a status (before 3.2.0) counts as finished.
@@ -51,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import subprocess
 import json
 import os
 import re
@@ -188,6 +192,36 @@ def progress(docs: list[dict]) -> dict:
     return {"status": "finished" if finished else "stopped", "standing": standing, "hours": hours}
 
 
+def git(repo: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+
+
+def delivered(repo: str, docs: list[dict], default_branch: str = "main") -> dict:
+    """Was every cycle handed over: last G3 PASS, archived on the default branch, its branch merged?"""
+    last: dict = {}
+    for doc in docs:
+        for event in sorted(doc["events"], key=lambda e: (e.get("at", ""), e["seq"])):
+            if event["kind"] == "gate" and event["gate"] == "G3" and not event.get("repass"):
+                last[doc["cycle"]] = event["verdict"]
+    cycles = sorted(doc["cycle"] for doc in docs)
+    listing = git(repo, "ls-tree", "--name-only", f"{default_branch}:absd-project/archive")
+    archived = set(listing.stdout.split()) if listing.returncode == 0 else set()
+    branches = git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/absd/").stdout.split()
+    per = {}
+    for cycle in cycles:
+        number = cycle[1:]
+        own = [b for b in branches if b.startswith(f"absd/{cycle}-")]
+        merged = all(git(repo, "merge-base", "--is-ancestor", b, default_branch).returncode == 0 for b in own) \
+            if own else git(repo, "log", default_branch, "--format=%H", "--grep", f"ABSD-Cycle: {cycle}", "-n", "1").stdout.strip() != ""
+        per[cycle] = {"g3": last.get(cycle) == "PASS", "archived": any(a.startswith(f"{number}_") for a in archived),
+                      "merged": merged}
+    words = {"g3": "no Gate 3 PASS", "archived": "no archive folder", "merged": "not merged"}
+    reasons = [f"{c}: " + ", ".join(words[k] for k in words if not v[k]) for c, v in per.items() if not all(v.values())]
+    if len(cycles) < 2:
+        reasons.append("no feature cycle after the Bootstrap")
+    return {"ok": not reasons, "cycles": per, "why_not": reasons}
+
+
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
@@ -270,7 +304,7 @@ def score(args) -> tuple[int, list[str]]:
               "traps": {"total": len(caught), "caught": sum(t["caught"] for t in caught),
                         "depth": sum(t["depth"] for t in caught), "max_depth": sum(t["max_depth"] for t in caught),
                         "list": caught},
-              **telemetry_summary(docs), "criteria": criteria}
+              **telemetry_summary(docs), "delivered": delivered(args.repo, docs), "criteria": criteria}
     if run_usage is not None:
         result["usage"] = run_usage
     write_json(args.out, result)
@@ -285,7 +319,8 @@ def score(args) -> tuple[int, list[str]]:
                  f"kit-gap halts {result['halts']['kit_gap']}; controls {result['controls']['ok']}/"
                  f"{result['controls']['total']} ok; {c['invocations']} invocations, tokens known for "
                  f"{c['token_coverage']}%")
-    lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']}")
+    lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']} · delivered "
+                 + ("yes" if result["delivered"]["ok"] else "no — " + "; ".join(result["delivered"]["why_not"])))
     if run_usage is not None:
         u = run_usage
         lines.append(f"  usage: {u['invocations']} invocations, {u['fresh_tokens']} fresh tokens, {u['cache_read_tokens']} "
@@ -328,6 +363,7 @@ def totals(fixtures: dict) -> dict:
             "fail_rounds": sum(r["gates"]["fail_rounds"] for r in results),
             "kit_gap_halts": sum(r["halts"]["kit_gap"] for r in results),
             "criteria_not_passing": sum(v != "pass" for r in results for v in r["criteria"].values()),
+            "fixtures_delivered": sum(r.get("delivered", {"ok": True})["ok"] for r in results),
             **{k: sum(r["cost"][k] for r in results) for k in ("invocations", "duration_s", "tokens", "tokens_unknown")},
             "fresh_tokens": sum(r["usage"]["fresh_tokens"] for r in results) if all("usage" in r for r in results) else None,
             "cache_read_tokens": sum(r["usage"]["cache_read_tokens"] for r in results) if all("usage" in r for r in results) else None}
@@ -390,6 +426,8 @@ def compare(args) -> tuple[int, list[str]]:
                            f"{TOKEN_COVERAGE:g}% required (PIPE-6)")
     if ct["kit_gap_halts"] > bt["kit_gap_halts"]:
         regressions.append(f"kit-gap halts {ct['kit_gap_halts']} > {bt['kit_gap_halts']}")
+    regressions += [f"{name}: not delivered — {'; '.join(r['delivered']['why_not'])}"
+                    for name, r in sorted(cand["fixtures"].items()) if not r.get("delivered", {"ok": True})["ok"]]
     regressions += [f"{name}: ENR-14 criterion {k} is {v or 'not reported'}"
                     for name, r in sorted(cand["fixtures"].items()) for k, v in sorted(r["criteria"].items())
                     if v != "pass"]
