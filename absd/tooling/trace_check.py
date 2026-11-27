@@ -448,9 +448,42 @@ def gate1(working: str, catalogue_path: str, facts_path: str = "") -> Result:
         coverage(f"every requirement defined in analysis.md is defined in {catalogue.label}", requirements,
                  catalogue.defined("requirement")),
     ], excluded_note(analysis, "requirement"))
+    question_topics(result, analysis)
     if route_mode(working) == "B":
         foundation_scope(result, working, analysis, catalogue)
     return result
+
+
+OQ = re.compile(r"\bOQ-\d+\b")
+TOPIC = re.compile(r"^[\W_]*(product|operability)\b", re.IGNORECASE)
+
+
+def question_topics(result: Result, analysis: Doc) -> None:
+    """§12 (ABSD:ELIC-19): every open question carries a topic; an operability question takes its recommended default
+    (Status defaulted) and blocks nothing — only product questions go to the owner. Skipped for a §12 without a Topic
+    column (an analysis written before 3.10.0)."""
+    missing, blocking = [], []
+    checked = 0
+    for table in analysis.tables:
+        topic = next((i for i, h in enumerate(table.header) if h.startswith("topic")), None)
+        if topic is None:
+            continue
+        block = [i for i, h in enumerate(table.header) if "blocking" in h]
+        for cells in table.rows:
+            ids = [m for c in cells for m in OQ.findall(c)]
+            if not ids:
+                continue
+            checked += 1
+            kind = TOPIC.match(cell_at(cells, topic))
+            if not kind:
+                missing.append(ids[0])
+            elif kind.group(1).lower() == "operability" and any(YES.match(cell_at(cells, i)) for i in block):
+                blocking.append(ids[0])
+    if checked:
+        result.checks.append(Check("every open question in analysis.md has a topic (product or operability)", checked,
+                                   missing, noun="without a topic"))
+        result.checks.append(Check("no operability question blocks — it takes its recommended default (ELIC-19)",
+                                   checked, blocking, noun="blocking"))
 
 
 FOUNDATION_RESERVED = ("QC-8", "QC-15")   # deploy and rollback, backup and restore: the cycle before a release

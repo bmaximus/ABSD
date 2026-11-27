@@ -411,6 +411,19 @@ class TraceCheckTests(unittest.TestCase):
                          ["ACC-2"])   # a mention among the upstream issues is not design
         self.assertEqual(len(checks["no blocking upstream issue in architecture.md is open"]["missing"]), 1)
 
+    def test_gate1_questions_carry_a_topic_and_operability_ones_do_not_block(self):
+        self.edit("working/analysis.md", "## External facts referenced",
+                  "## 12. Assumptions and open questions\n| Kind | Id | Topic | Statement | Recommended default | Owner | "
+                  "Blocking? | Status |\n|---|---|---|---|---|---|---|---|\n"
+                  "| question | OQ-1 | product | refund rule? | full refund | user | yes | open |\n"
+                  "| question | OQ-2 | operability | keep 10 backups? | 10 | user | yes | open |\n"
+                  "| question | OQ-3 | | alert channel? | terminal | user | no | defaulted |\n\n## External facts referenced")
+        code, out, checks = self.gate_json("gate1")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(checks["every open question in analysis.md has a topic (product or operability)"]["missing"], ["OQ-3"])
+        self.assertEqual(checks["no operability question blocks — it takes its recommended default (ELIC-19)"]["missing"],
+                         ["OQ-2"])
+
     def test_gate1_in_a_foundation_refuses_reserved_capabilities_and_long_requirements(self):
         self.write("working/cycle.md", "# Cycle C001\nCycle: C001 | Mode: B | Status: IN-PROGRESS | Date: 2026-11-27\n"
                    "\n## Gate ledger\n| Gate | Round | Verdict |\n|---|---|---|\n")

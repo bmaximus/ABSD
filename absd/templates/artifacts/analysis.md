@@ -129,8 +129,8 @@ flag-off and fail-closed, with a §12 row "blocks flag:<name>". A new or changed
 |---|---|---|
 
 ## 12. Assumptions and open questions (ELIC-19) — each one unresolved at archive becomes a RISK
-| Kind (assumption · question) | Id (A-n · OQ-n) | Statement | Source | Owner | Blocking? — blocks Gate 1 · Gate 2 · flag:<name> · none | Status (open · answered D-n · verified EXT-…) |
-|---|---|---|---|---|---|---|
+| Kind (assumption · question) | Id (A-n · OQ-n) | Topic (product: scope, money, permission, time or zone, delete or retention, Unknown INH, external fact · operability: everything else) | Statement | Recommended default | Source | Owner | Blocking? — blocks Gate 1 · Gate 2 · flag:<name> · none | Status (open · defaulted — confirm at the next sign-off · answered D-n · verified EXT-…) |
+|---|---|---|---|---|---|---|---|---|
 
 ## 13. Challenges to the BRD
 | brd § | Challenge (error handling · authorization · validation · state · data · security · privacy · scope) | Example showing why | Question for the user | Blocking? |

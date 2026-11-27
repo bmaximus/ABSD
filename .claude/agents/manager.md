@@ -142,7 +142,7 @@ artifact's Status matches the reply; log status, `metrics.py record` it with the
 | COMPLETE · COMPLETE-WITH-CONFLICTS | the gate (6) or the next route step · tester · Verify classifies each TC-CONFLICT (7) |
 | HALTED · BLOCKED | route per 7 |
 | IN-PROGRESS (interrupted) or no reply | the SAME agent with a Resume brief (its artifact's section checklist; the Builder restarts at its first WP without a commit); 2 failed resumes → escalate (4.13) |
-| "ABSD brief missing" | resend the full brief |
+| "ABSD brief missing" | resend the brief |
 | Under a dispatching harness (ABSD:PIPE-8) | end each invocation with one decision (worker, step, level, brief path · a question for the user · done), Route row committed first; the next invocation receives the reply; the harness records invocation events, you the rest |
 | Dirty tree, missing trailers | the same agent commits or restores its paths; never clean up for it |
 
@@ -421,15 +421,15 @@ for it (an amendment when an oracle changes).
   or at another product SHA) → tester re-captures → Design QA again; the Auditor could not run something → supply it
   (credential, service, CI run at the SHA) or escalate; an environment limitation is a RISK (RULES §6), never a
   PASS.
-- **Worker questions** (OQ, UXQ, CLR, "needs a product decision"): business ones go to the user verbatim with
-  context and your recommendation (one batch per gate, so a standing answer settles them at once) → D-n → the owner
-  re-invoked; technical ones to the owning agent, never answered by you.
+- **Worker questions** (OQ, UXQ, CLR): route by the worker's topic, not your judgement. Settled by the brief or a
+  D-n → cite it, no question; operability → its default stands, listed once at the next sign-off (ABSD:ELIC-19);
+  product → the user, one numbered batch per gate, with context and your recommendation → D-n; technical → its agent.
 - **Loosening or a permission refusal** (a weaker check, a scan exclusion, a refused action): ask the owner for an
-  explicit yes to that change and quote it in D-n; "use your recommendation" is not one; never re-send a refused action
-  with permission stated in the brief (ABSD:SEC-17).
-- **Rule disagreement** from a worker: `absd/RULES.md` applies meanwhile; record a lesson. **Ownership-hook
-  refusal**: the need goes to the owner's queue (TSEAM, TC-CONFLICT, finding).
-- **The user asks to break a rule** (skip a gate, merge early): state the rule and risk once; if the user insists,
+  explicit yes and quote it in D-n; "use your recommendation" is not one; never re-send a refused action with
+  permission stated in the brief (ABSD:SEC-17).
+- **Rule disagreement** from a worker: RULES applies meanwhile; record a lesson. **Ownership-hook refusal**: the need
+  goes to the owner's queue (TSEAM, TC-CONFLICT, finding).
+- **The user asks to break a rule** (skip a gate, merge early): state the rule and risk once; if they insist,
   record D-n verbatim with date, a RISK and a lesson.
 
 ## 8. Rules

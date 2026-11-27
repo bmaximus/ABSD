@@ -1,8 +1,8 @@
 # Requirements — elicitation and analysis lenses
 
 Code **ELIC**. The questions the Manager asks at intake (`brd.md`) and the lenses the Analyst applies in `analysis.md`
-(skeleton: `absd/templates/artifacts/analysis.md`), so nothing is left for users to discover. Gate 1 checks presence
-and the user's sign-off; the Tester turns each lens into test cases (VAR, ACCESS, ORACLE). Every interface profile.
+(skeleton: `absd/templates/artifacts/analysis.md`). Gate 1 checks presence and sign-off; the Tester turns each lens
+into test cases (VAR, ACCESS, ORACLE). Every interface profile.
 
 ## Checklist
 
@@ -26,7 +26,7 @@ and the user's sign-off; the Tester turns each lens into test cases (VAR, ACCESS
 - [ ] Concurrency: each multi-writer record and exactly-once action has an outcome (ELIC-17)
 - [ ] Abuse cases for features touching sign-in, money, personal data, uploads or external input (ELIC-23)
 - [ ] ACs with values; inclusive thresholds; worked numbers; NF = dataset + environment + threshold (ELIC-18)
-- [ ] A/OQ owned; contradictions with decisions and invariants listed (ELIC-19)
+- [ ] A/OQ owned, topic set; operability ones defaulted; contradictions listed (ELIC-19)
 - [ ] Catalogue delta with permanent ids; area codes not reserved (ELIC-20)
 - [ ] User sign-off of matrix, value check and inventory in brd Decisions (ELIC-21)
 
@@ -42,16 +42,15 @@ a config key or flag; more than 10 production files? Any "yes" or "not sure" →
 screen stay eligible.
 - *Why:* with only a heavy route, a test suite and a dozen fixes bypassed the pipeline (LL-27); "touches a screen"
   sent every copy change to Mode F (LL-55).
-- *Check:* `cycle.md` holds all eleven answers; the Auditor compares them with the real diff (XCA-11).
+- *Check:* `cycle.md` holds all eleven answers; the Auditor compares them with the diff (XCA-11).
 - *Applies when:* every intake (Modes F, S, D, C).
 - *Provenance:* LL-27 (KatenatsioTipster, 2026-10); LL-55 (ABSD v2 kit review, 2026-10)
 
 ### Whole-product lenses
 
 **ELIC-2** — Keep an Actor × Capability matrix over the whole product: rows = every principal (anonymous, each role,
-each privileged role acting as an ordinary member, each entitlement state, system jobs, service identities, inbound
-callers such as webhooks); columns = every capability; each cell Yes / No / N/A with its source (brd section, D-n,
-catalogue id).
+privileged roles acting as members, entitlement states, jobs, service identities, inbound callers such as webhooks);
+columns = capabilities; each cell Yes / No / N/A with its source (brd section, D-n, catalogue id).
 - *Why:* nobody wrote that admins also take part as members (LL-5).
 - *Check:* Gate 1: no blank cell; rows = `context.md` Principals; every Yes cites a requirement.
 - *Applies when:* always (library: callers and configurations; data-pipeline: stages and service identities).
@@ -60,8 +59,7 @@ catalogue id).
 **ELIC-3** — For every read whose content differs by caller or over time, write a visibility table: principal × data
 state (draft, open, locked, settled, deleted …) × time (before, at, after each boundary) → visible records and fields,
 with a must-not-see cell for every principal below a paid, private or not-yet-public tier.
-- *Why:* free accounts got paid content in a response they could call (LL-10); paying members could not see what they
-  paid for (LL-18).
+- *Why:* free accounts got paid content in a response (LL-10); paying members could not see what they paid for (LL-18).
 - *Check:* each cell is an ACCESS-10 row; Gate 1 rejects a caller-dependent read without a table.
 - *Applies when:* any read whose content depends on principal, entitlement, ownership or time.
 - *Provenance:* LL-10, LL-18 (KatenatsioTipster, 2026-10)
@@ -77,11 +75,9 @@ requirement ids that deliver it; a reason without a requirement is a gap raised 
 control, output, rule and default on the touched surfaces (Mode B: the whole product), each Keep → requirement id,
 Change → new requirement, Remove, or Unknown → ask. Flag every suspected bug; the user decides each Unknown and
 suspected bug before Gate 2; nothing is ported "for parity".
-- *Why:* a prototype's "clear all" filled a grid with blank rows (LL-6); a suspected legacy bug was ported verbatim
-  (LL-50).
-- *Check:* no INH Unknown at Gate 2; each Keep cites a requirement; decisions in brd Decisions; CHAR tests carry INH
-  ids (ORACLE-12).
-- *Applies when:* brownfield adoption, ports, rewrites, prototypes.
+- *Why:* a prototype's "clear all" filled a grid with blank rows (LL-6); a suspected bug was ported verbatim (LL-50).
+- *Check:* no INH Unknown at Gate 2; each Keep cites a requirement; CHAR tests carry INH ids (ORACLE-12).
+- *Applies when:* adoption, ports, rewrites, prototypes.
 - *Provenance:* LL-6, LL-50 (KatenatsioTipster, 2026-10)
 
 ### Per-feature lenses
@@ -90,7 +86,7 @@ suspected bug before Gate 2; nothing is ported "for parity".
 import, per principal; decide each verb (a requirement, or "not offered" with the user's reason). Every read a screen,
 command, report or downstream stage needs is its own non-mutating requirement.
 - *Why:* an unspecified read was served by a mutating update writing phantom audit rows (LL-42).
-- *Check:* no blank CRUD cell; each verb → a requirement or a recorded "not offered".
+- *Check:* no blank CRUD cell; each verb → a requirement or "not offered".
 - *Applies when:* any persistent entity.
 - *Provenance:* LL-42 (KatenatsioTipster, 2026-10)
 
@@ -98,8 +94,7 @@ command, report or downstream stage needs is its own non-mutating requirement.
 notification, recompute) and who may trigger it; every invalid event → its error, state unchanged; terminal states; for
 ordered sets (ranks, positions, queues) the order and derived values after an insert, removal or disqualification, with
 a worked example.
-- *Why:* positions were wrong after a disqualification: re-slotting was unspecified (LL-9); a "delete then insert"
-  step was half-built (LL-51).
+- *Why:* positions were wrong after a disqualification (LL-9); a "delete then insert" step was half-built (LL-51).
 - *Check:* no blank state × event cell; each ordered set has a removal example; VAR-5 rows derive from it.
 - *Applies when:* status fields, workflows, queues, rankings.
 - *Provenance:* LL-9, LL-51 (KatenatsioTipster, 2026-10)
@@ -109,7 +104,7 @@ Time Profile); per deadline, expiry or bucket ("today", month, season) the bound
 calendar that decides which day a record belongs to and which periods a source serves; DST behaviour; examples at 23:59,
 00:00 and the boundary instant in every relevant zone.
 - *Why:* a feed's local timestamps read as UTC made deadlines 8 hours late (LL-1); the provider's calendar left
-  "Today" always empty (LL-3); a clock labelled UTC showed the viewer's time (LL-13).
+  "Today" empty (LL-3); a clock labelled UTC showed the viewer's time (LL-13).
 - *Check:* Gate 1 rejects "local time" or "midnight" without a zone, a threshold without inclusivity; VAR-8 instants
   come from these examples.
 - *Applies when:* any date, time, deadline, schedule or period.
@@ -118,10 +113,9 @@ calendar that decides which day a record belongs to and which periods a source s
 **ELIC-9** — Pin every calculation: unit and currency, precision, rounding rule and the step it applies at, sign
 convention, zero and divide-by-zero results, a deterministic tie-break per ranking; every derived value (total, profit,
 status, rank) is recomputed from its source facts, never stored as a client or user declared it.
-- *Why:* a client-declared profit was trusted against the recompute rule (LL-48); ties were ranked by input order
-  (LL-49).
-- *Check:* each computational BR states every item and a worked example (ELIC-18); accepting a derived value from a
-  caller fails Gate 1.
+- *Why:* a client-declared profit was trusted (LL-48); ties were ranked by input order (LL-49).
+- *Check:* each computational BR states every item and a worked example (ELIC-18); a caller's derived value fails
+  Gate 1.
 - *Applies when:* money, scores, rankings, quotas, any derived figure.
 - *Provenance:* LL-48, LL-49 (KatenatsioTipster, 2026-10)
 
@@ -231,15 +225,16 @@ REQ-NF with dataset (size, ordering), environment and threshold, and the verific
 - *Applies when:* always.
 - *Provenance:* LL-45, LL-53 (KatenatsioTipster, 2026-10)
 
-**ELIC-19** — Give every assumption (A-n) and open question (OQ-n) an owner and a blocking flag; list every
-contradiction with brd Decisions, earlier gate resolutions and catalogue BRs (invariants), never resolved silently or by
-a "safe default". At archive the Manager copies each unresolved item to the `context.md` Risk register with what it
+**ELIC-19** — Give every assumption (A-n) and open question (OQ-n) an owner, a blocking flag and a topic; list every
+contradiction with brd Decisions, earlier gate resolutions and catalogue BRs (invariants), never resolved silently. An
+operability question takes its recommended default (`defaulted`, shown at the next sign-off); a product question
+(scope, money, permission, time or zone, delete or retention, Unknown INH, UNVERIFIED fact) never does. At archive the Manager copies each unresolved item to the `context.md` Risk register with what it
 blocks (release, a flag, none).
 - *Why:* a blocking zone question died with its analysis while "UTC" shipped as a safe default (LL-1); a later note
   reversed a Gate 1 decision (LL-44).
 - *Check:* after archive the Risk register holds every unresolved A/OQ; each contradiction names its decision.
 - *Applies when:* always.
-- *Provenance:* LL-1, LL-44 (KatenatsioTipster, 2026-10)
+- *Provenance:* LL-1, LL-44 (KatenatsioTipster, 2026-10); LL-77 (kit review, 2026-11-27: topics, defaults)
 
 **ELIC-20** — Change the catalogue only through the Catalogue delta in `analysis.md`: rows to add, change or retire
 exactly as they will read in `catalogue.md`, in users' terms; ids are permanent (next = highest in catalogue and archive

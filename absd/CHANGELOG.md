@@ -3,6 +3,20 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.10.0 — 2026-11-27
+
+Owner questions only for product decisions (kit review 2026-11-27, problem 5). Ledger: LL-77.
+
+- `analysis.md` §12 gains a Topic column (product: scope, money, permission, time or zone, delete or retention, an
+  Unknown INH, an external fact · operability: everything else) and a Recommended default.
+- ELIC-19: an operability question takes its recommended default (`defaulted`, shown once at the next sign-off); a
+  product question never does.
+- `trace_check.py gate gate1`: every open question has a topic, and no operability question is blocking.
+- Manager §7 routes worker questions by the worker's topic: settled by the brief or a D-n → cited; operability → the
+  default stands; product → one numbered batch per gate with the Manager's recommendation.
+- Why: 34–77 owner decisions per run, 58–74 % answered "use your recommendation"; each still triggered a delta and a
+  Gate 1 re-pass.
+
 ## 3.9.0 — 2026-11-27
 
 Less ceremony per small change (kit review 2026-11-27, problem 4). Ledger: LL-77.

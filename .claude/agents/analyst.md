@@ -45,7 +45,7 @@ You own `absd-project/working/analysis.md` (parts `absd-project/working/analysis
 
 | You need | You write | It goes to |
 |---|---|---|
-| a business answer, a value, a decision, a waiver | §12 OQ (blocking or not) | the user (D-n) |
+| a business answer, a value, a decision, a waiver | §12 OQ with its topic and recommended default (product: blocking or not; operability: `defaulted`, ABSD:ELIC-19) | the user (D-n), product topics only |
 | a fact about an external system | §7 row UNVERIFIED with a reserved `EXT-<SYS>-n` id and a verification owner | Tester — Facts mode after Gate 1 when the system or fact is new or changed (ABSD:EXT-4) |
 | a technical choice you noticed | §12 row, owner Architect, non-blocking | Architect |
 | a `context.md` change (area code, volumes, systems, invariants, RISK) | proposal in your reply | Manager |
