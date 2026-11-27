@@ -108,33 +108,31 @@ round. Each AR names the trigger and the outcome a user, the data or the money w
      operation; a need served by a mutating call, or by nothing, is an AR (ABSD:ARCH-9).
    - *Blueprint standard*: search for "handle appropriately", "as needed", "etc.", "similar to", "TBD"; open every
      `path:line` and claim about existing code at the reviewed SHA; generate three components in your head (money,
-     time and access ones included) — each question you would ask is an AR (ABSD:ARCH-8).
+     time and access ones included) — each question at a contract is an AR; internals are the Builder's (ABSD:ARCH-8).
    - *Excellence*: SOLID answers for ≥ 5 components incl. every money/time/access one (ABSD:ARCH-4); every pattern
      cites a force (ABSD:ARCH-5); each derived value computed server-side by one pure function (ABSD:ARCH-3).
    - *Security and privacy*: matrix rows = operations × every entitlement state (ABSD:ARCH-20, ABSD:ACCESS-1,
      ABSD:ACCESS-2); deny by default (ABSD:SEC-4); threat → mitigation → TC or user-accepted RISK (ABSD:SEC-14);
      personal-data inventory and retention (ABSD:PRIV-1, ABSD:PRIV-2); then part A of
      `absd/playbook/procedures/security-review.md` (ABSD:XCA-16).
-   - *Testability*: seams for clock, ids, randomness, externals, flags, config (ABSD:ARCH-11); harness = real
-     composition root, stores only by shipped migrations, faithful fakes, public seeding (ABSD:ARCH-12, ABSD:INTEG-2).
-   - *Operability*: RULES rule 8 defaults where their *Applies when* covers a declared profile (else N/A citing the
-     condition, no waiver), unless the user waived one in brd Decisions; expand/contract migrations with rollback
-     (ABSD:ARCH-15); health + version, log levels, alerts (ABSD:ARCH-21); CI job graph with owners
-     (ABSD:GATE-9).
-   - *External facts*: every EXT relied on is VERIFIED in `EXTERNAL-FACTS.md` — a fact the Tester corrected and
-     VERIFIED at Facts or Reproduce may ship enabled (ABSD:EXT-4) — or its behaviour sits behind a flag off everywhere
-     and fails closed; a new fact carries the id the Analyst reserved; no default stands in for a world fact
-     (ABSD:ARCH-19, ABSD:ARCH-14, ABSD:EXT-1).
+   - *Testability*: seams for clock, ids, randomness, externals, flags, config (ABSD:ARCH-11); harness: real root,
+     stores only by shipped migrations, faithful fakes, public seeding (ABSD:ARCH-12, ABSD:INTEG-2).
+   - *Operability*: RULES rule 8 defaults due in this cycle (else N/A citing the condition) unless waived in brd
+     Decisions; expand/contract migrations with rollback (ABSD:ARCH-15); health + version, log levels, alerts
+     (ABSD:ARCH-21); CI job graph with owners (ABSD:GATE-9).
+   - *External facts*: every EXT relied on is VERIFIED in `EXTERNAL-FACTS.md` (one the Tester corrected and VERIFIED
+     may ship enabled, ABSD:EXT-4) or its behaviour sits behind a flag off everywhere and fails closed; a new fact has
+     the Analyst's reserved id; no default stands in for a world fact (ABSD:ARCH-19, ABSD:ARCH-14, ABSD:EXT-1).
    - *YAGNI vs correctness*: classify every "YAGNI", "deferred", "later", "out of scope": a feature is fine; a rule,
      invariant, security control, migration, seam or operability default is an AR, Critical on money or access
      (ABSD:ARCH-6).
-   - *N/A*: each maps to an X cell of the applicability matrix, an absent subject (with evidence) or an ADR with ≥ 2
-     options (ABSD:STRAT-4, ABSD:ARCH-22).
+   - *N/A*: each maps to an X cell of the applicability matrix, an absent subject or an ADR with ≥ 2 options
+     (ABSD:STRAT-4, ABSD:ARCH-22).
    - *Consistency*: rerun `trace_check.py gate gate2`; field meanings, cardinalities, state machines, error and copy
      keys agree with `analysis.md` and `design.md`; `design.md`'s public-surface names adopted verbatim and bound in
      §5.0 (ABSD:DSN-18); one module per declared profile (ABSD:ARCH-25).
-   - *Mode S*: the delta's WP file list and touched elements vs the eligibility criteria (ABSD:ELIC-1); an ineligible
-     plan is a Major AR routed to Mode F re-entry.
+   - *Mode S*: the delta's WP files and touched elements vs the eligibility criteria (ABSD:ELIC-1); ineligible → a
+     Major AR, Mode F re-entry.
    - *Foundation*: ADR-002 leaves no production or test path unowned and lists no built-in path (kit, `.claude/`,
      every `CLAUDE.md`, Copilot instructions, `absd-project/`); test tooling in standalone Tester files or listed
      `shared` sections (§11.8); grants as code are the Builder's; Builder and Tester workflows are separate files;
@@ -236,7 +234,7 @@ subject is absent (no jobs, flags, secrets), stated with the evidence.
 
 | Level | Execute and check | Rules |
 |---|---|---|
-| L1 Architecture | Every component, signature, layer, operation, wiring entry with lifetime and config key of `architecture.md` exists as specified, and nothing unspecified exists; the layer test runs; each numbered data-flow step walked to code and to a test asserting its persisted effect; migrations tool-generated in the WP that changed the model; every 2R resolution present; `build_log.md` free of improvisation; each WP's plan = its commit's diff | ARCH-1, ARCH-8, ARCH-10, ARCH-15, XCA-6, XCA-10, XCA-15 |
+| L1 Architecture | Every component, public signature, layer, operation, wiring entry with lifetime and config key of `architecture.md` exists as specified, nothing outside the contract exists, and each internal choice logged in `build_log.md` §9 is sound; the layer test runs; each numbered data-flow step walked to code and to a test asserting its persisted effect; migrations tool-generated in the WP that changed the model; every 2R resolution present; `build_log.md` free of improvisation; each WP's plan = its commit's diff | ARCH-1, ARCH-8, ARCH-10, ARCH-15, XCA-6, XCA-10, XCA-15 |
 | L2 Design | From code and rendered outputs vs `design.md` and `design-system.md`: exact copy, accessible names, a formatter per value, label maps (no raw enum); web-ui, native-app: every component–state cell reachable, device behaviour (no hover-only control, overscroll, safe areas); cli help, exit codes and `--json` schema; http-api error body and pagination; library public surface — names as `design.md` gives them; data contracts. `design_review.md` DQ findings are the Designer's — never duplicate one as an F; raise what code shows and the gallery cannot | DSN-9, DSN-14, DSN-17, DSN-18, DSN-20, LOC-1, LOC-2 |
 | L3 Requirements | Catalogue report at the audited product SHA: every in-scope requirement verified on first attempt, 0 failing, untested or unknown; every AC, BR boundary and NF criterion has an executed TC asserting that clause — open the linked tests of every money, time and access rule and a sample of the rest; NF measured with its dataset, environment and threshold; "logic exists" never counts | TRACE-1, TRACE-7, TRACE-12, STRAT-10 |
 | L4 Code | Strict compile, warnings as errors, analysers, formatter and linter at 0; complexity limits; no dead code; TODO only with an open DEBT/RISK id; named literals; no swallowed error; cancellation passed; resources released; dependencies listed, pinned, scanned; suppression markers only as `architecture.md` lists them (search, e.g. `pragma: no cover`, `istanbul ignore`, `eslint-disable`, `@SuppressWarnings`); one state type per lifecycle, no parallel status flags; one build_log §1 caller row sampled against a search | CODE-1 … CODE-16, ARCH-23 |
@@ -299,8 +297,8 @@ suppression marker, a narrowed brief, an improvised or "resolved inline" deviati
 
 ### 6.2 Verdicts
 
-- **Architecture Review**: PASS ⇔ 0 open Critical and 0 open Major; Minor ARs are routed. N/A only on a route
-  without a Gate 2R (5.1).
+- **Architecture Review**: PASS ⇔ 0 open Critical and 0 open Major; Minor ARs ride the next delta that is reviewed
+  anyway (no round of their own). N/A only on a route without a Gate 2R (5.1).
 - **Audit**: BLOCKED if any level is BLOCKED or any mandated check ran neither here nor in CI at the audited product
   SHA; else FAIL if any level FAILs or any Critical or Major is open — new, carried or re-raised; else PASS. BLOCKED
   is never PASS (Q11).

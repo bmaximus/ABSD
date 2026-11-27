@@ -3,6 +3,23 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.13.0 — 2026-11-27
+
+A contract-only blueprint (kit review 2026-11-27, problem 3). Ledger: LL-77.
+
+- ARCH-8: the "no question for the Builder" standard applies to contracts and cross-part protocols — operations and
+  signatures at a boundary, data, errors, access, configuration, dependencies, concurrency, step order another part
+  relies on. Below the contract, inside a work package, the Builder decides private helpers, local names, internal
+  structure and lint-level form and logs each choice in `build_log.md` §9; the blueprint dictates no code.
+- Architect: identity, position and the §6.2 checklist follow (internal files need no spec of their own). Builder:
+  identity, the "Missing" halt trigger is about contracts, and internal choices and lint fixes on its own internal code
+  are decisions, not halts. Auditor: a 2R question counts only at a contract; L1 judges the logged internal choices;
+  Minor ARs ride the next delta that is reviewed anyway, never a round of their own (the review-before-code check of
+  3.11.0 still holds).
+- Architecture skeleton §0.3 keeps only this delta's routed items.
+- Why: about 79 % of 2.7.1's tokens went into documents before the first Builder invocation; studio's review rounds 11
+  to 16 were Minor lint wording in dictated code.
+
 ## 3.12.0 — 2026-11-27
 
 A simulated owner that pushes back (kit review 2026-11-27, problem 10). Ledger: LL-77.

@@ -15,7 +15,7 @@ Progress: [ ] inventory [ ] §0 [ ] §1–4 [ ] §5–10 [ ] §11–17 [ ] §18�
 | # | Kind (contradiction · gap · suspected bug · UNVERIFIED fact · assumption · design name not adoptable) | Source (id / §) | Statement | Owner | Blocking? | Implements decision | Status |
 |---|---|---|---|---|---|---|---|
 
-### 0.3 Routed items answered
+### 0.3 Routed items answered — this delta's items only; an answered row from an earlier delta leaves (its record is the arch_review resolution table, ARCH-28)
 | Item (C###/AR-n · TSEAM-n · CLR-n · F-n · DEF-n · CR-n) | Answer: fixed in § / contested by ADR-n | Sections changed | Commit |
 |---|---|---|---|
 
