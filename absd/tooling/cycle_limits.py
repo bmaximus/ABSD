@@ -34,6 +34,8 @@ Usage:
   cycle_limits.py status --cycle <cycle.md>
 Exit codes: 0 allowed (status: printed), 1 refused, 2 unreadable input.
 """
+from __future__ import annotations
+
 import argparse
 import os
 import re

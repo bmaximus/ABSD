@@ -3,6 +3,14 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.16.1 — 2026-11-27
+
+Python 3.9 compatibility. Ledger: LL-77.
+
+- `absd/tooling/cycle_limits.py` used `tuple[str, str] | None` annotations without `from __future__ import
+  annotations`, so the tool and every test that imports it failed on Python 3.9, the oldest version kit CI runs
+  (red since 3.0.0). Fixed; the whole tooling and benchmark suite now passes on 3.9 and 3.11.
+
 ## 3.16.0 — 2026-11-27
 
 The kit stops growing (kit review 2026-11-27, problem 16). Ledger: LL-77.
