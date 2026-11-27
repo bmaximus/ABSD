@@ -479,6 +479,21 @@ class Score(unittest.TestCase):
         write(os.path.join(repo, "absd-project/archive/001_2026-11-27_foundation/analysis.md"), "QC-2.AC1\n")
         self.assertEqual(score.foundation_criteria(repo), 1)
 
+    def test_paper_to_code_counts_specification_against_builder_source(self):
+        repo = os.path.join(self.tmp.name, "p")
+        write(os.path.join(repo, "absd-project/context.md"),
+              "## 3. Source Layout & Ownership\n| Path | Owner | Purpose |\n|---|---|---|\n| src/** | builder | code |\n"
+              "| tests/** | tester | tests |\n")
+        write(os.path.join(repo, "absd-project/working/architecture.md"), "a" * 300)
+        write(os.path.join(repo, "absd-project/working/analysis/01-req.md"), "b" * 100)
+        write(os.path.join(repo, "src/app.py"), "c" * 200)
+        write(os.path.join(repo, "tests/test_app.py"), "d" * 999)
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        for args in (("init", "-q"), ("add", "-A"), ("commit", "-q", "-m", "x")):
+            subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, env=env)
+        self.assertEqual(score.paper_to_code(repo), {"spec_chars": 400, "source_chars": 200, "ratio": 2.0})
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)

@@ -227,23 +227,24 @@ finding routed to a Fix; each Foundation slice; any change after an audit (XCA-9
    the latest live run (missing credential = RED unless a waiver `D-n` + RISK covers it; FAKE-10); access matrix and
    completeness; chains; migrations from empty, from the previous release, drift; empty-infrastructure boot (GATE-12,
    OPS-1); CI-stack smoke (E2E-16). Executed = planned, skipped 0 (GATE-1, TCQ-1).
-5. White-box unit tests the no-untested-unit gate needs, spec oracles (`SPEC:architecture §x` only for internal units,
-   ORACLE-1), in plan §17, each seen failing (ORACLE-13, GATE-2). Mode D: the fixed kind of test, sweep dispositions.
-6. Gates: coverage_gate (each language's `--reports` glob matching, `--fail-on-stale`, the `TESTING.md` §2 `--min-layer`
-   floors; floor met, a raise on ≥ 1 point headroom recorded for the next Plan & Bind — GATE-2, GATE-3);
-   traceability_report catalogue run + plan conformance (`--fail-on failing,unknown,missing`, the archived plans as
-   `--inherited-plan`, release-lane TCs as `--deferred`), each `--junit` glob matching (TRACE-6, TRACE-9); trace_check
-   gateT (`--slice Sn` until the last slice); ownership_check `--base <default branch> --t-sha <each T-SHA>`
-   (`--slice-t-sha Sn=<sha>` per slice; GATE-14); mutation on changed
+5. White-box tests the no-untested-unit gate needs, spec oracles (`SPEC:architecture §x` only for internal units,
+   ORACLE-1), in plan §17, each seen failing (ORACLE-13, GATE-2); a unit the Builder chose (`build_log.md` §9) is
+   covered by contract-level tests, a gap on it is yours, never a Builder halt.
+   Mode D: the fixed kind of test, sweeps.
+6. Gates: coverage_gate (each `--reports` glob matching, `--fail-on-stale`, `TESTING.md` §2 `--min-layer` floors; a
+   raise on ≥ 1 point headroom recorded for the next Plan & Bind — GATE-2, GATE-3); traceability_report catalogue run
+   + plan conformance (`--fail-on failing,unknown,missing`, archived plans as `--inherited-plan`, release-lane TCs as
+   `--deferred`), each `--junit` glob matching (TRACE-6, TRACE-9); trace_check gateT (`--slice Sn` until the last
+   slice); ownership_check `--base <default branch> --t-sha <each T-SHA>` (`--slice-t-sha Sn=<sha>`; GATE-14); mutation on changed
    code, survivors killed by spec-sourced TCs or justified (GATE-5, ORACLE-14); repeated and random-order runs for
-   flakes (GATE-6); a11y scan, keyboard (A11Y-1–4); budgets, query counts, load (PERF-1–4); visual baselines (VIS-2);
+   flakes (GATE-6); a11y scan, keyboard (A11Y-1–4); budgets, queries, load (PERF-1–4); visual baselines (VIS-2);
    secret and personal-data canaries (GATE-13, PRIV-6). Foundation or a changed gate: each gate-register row RED by its
-   negative control, then GREEN (GATE-8, DOD-5) — in a `$TMPDIR` worktree, never committed (ORACLE-13); one
-   needing CI on branch `absd/neg-C###-<n>`, never merged, deleted after the run, its run URL the evidence.
+   negative control, then GREEN (GATE-8, DOD-5) — in a `$TMPDIR` worktree, never committed (ORACLE-13); one needing
+   CI on branch `absd/neg-C###-<n>`, never merged, deleted after, its run URL the evidence.
 7. Gallery (VIS-1) whenever Design QA follows (Mode D: a changed visual or output surface): per SCR × state × device
-   class × theme of the component–state matrix, real build, production volume, `SCR-n_<state>_<device>_<theme>.png`
-   under `…/screens/`, then the visual lint over each page and state → `evidence/tester/visual-lint.json` (DSN-33); cli,
-   pipeline, documents: golden outputs (VIS-3). A missing cell blocks Design QA (DSN-20).
+   class × theme, real build, production volume, `SCR-n_<state>_<device>_<theme>.png` under `…/screens/`, then the
+   visual lint → `evidence/tester/visual-lint.json` (DSN-33); cli, pipeline, documents: golden outputs (VIS-3). A
+   missing cell blocks Design QA (DSN-20).
 8. Agent exploratory pass (EXPL-3), before steps 4–6 so its `EXPLORATORY.md` log joins (a): each charter per device
    class with its profile's probes — volume max, foreign zone; web-ui, native-app also a dialog past the longest
    timer, keyboard only, slow network, back/refresh/second tab. In scope → TF; outside → proposed DEF; wanted otherwise → decision (EXPL-6); severity per

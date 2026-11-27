@@ -3,6 +3,15 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.19.0 — 2026-11-27
+
+The contract-only blueprint, finished (kit review 2026-11-27, problem 3, the parts left out of 3.13.0). Ledger: LL-77.
+
+- Tester Verify: a unit the Builder chose below the contract (`build_log.md` §9) is covered through contract-level
+  tests; a coverage or mutation gap on it is the Tester's addition, never a Builder halt.
+- `score.py` reports `paper_to_code`: characters of specification (analysis, design, architecture, open and archived)
+  against production source (files the Source Layout gives the builder) — 2.7.1: studio 5.2, shelf 2.4.
+
 ## 3.18.0 — 2026-11-27
 
 The lighter Foundation, finished (kit review 2026-11-27, problem 1, the parts left out of 3.6.0). Ledger: LL-77.

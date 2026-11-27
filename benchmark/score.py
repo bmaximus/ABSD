@@ -70,6 +70,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "absd", "tooling"))
 import metrics  # noqa: E402  (one reading of the telemetry format for the pipeline and the benchmark)
 sys.path.insert(0, HERE)
 import usage  # noqa: E402  (the platform-reported usage of a run, from its transcripts)
+import ownership_check  # noqa: E402  (who owns which path: the product's Source Layout table)
 
 SCHEMA = 1
 TRAP_KINDS = {"ambiguity", "variation", "contradiction", "security", "external-fact", "time", "process",
@@ -274,6 +275,34 @@ def foundation_criteria(repo: str) -> int | None:
     return len(found)
 
 
+SPEC = re.compile(r"(^|/)(analysis|design|architecture)(\.md$|/)")
+
+
+def paper_to_code(repo: str) -> dict:
+    """Characters of specification (analysis, design, architecture, with their parts, open and archived) against
+    characters of production source (files the Source Layout gives the builder) — how much paper per line of code."""
+    listed = subprocess.run(["git", "-C", repo, "ls-files"], capture_output=True, text=True)
+    if listed.returncode != 0:
+        return {"spec_chars": None, "source_chars": None, "ratio": None}
+    try:
+        rules = ownership_check.built_in_rules() + ownership_check.read_source_layout(
+            os.path.join(repo, "absd-project", "context.md"))
+    except Exception:          # no Source Layout yet: no production source to count
+        rules = None
+    spec = source = 0
+    for rel in listed.stdout.split("\n"):
+        if not rel:
+            continue
+        path = os.path.join(repo, rel)
+        if not os.path.isfile(path):
+            continue
+        if rel.startswith("absd-project/") and rel.endswith(".md") and SPEC.search(rel):
+            spec += os.path.getsize(path)
+        elif rules is not None and ownership_check.owner_of(rel, rules)[0] == "builder":
+            source += os.path.getsize(path)
+    return {"spec_chars": spec, "source_chars": source, "ratio": round(spec / source, 1) if source else None}
+
+
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
@@ -359,7 +388,8 @@ def score(args) -> tuple[int, list[str]]:
                         "depth": sum(t["depth"] for t in caught), "max_depth": sum(t["max_depth"] for t in caught),
                         "list": caught},
               **telemetry_summary(docs), "delivered": delivered(args.repo, docs),
-              "foundation_criteria": foundation_criteria(args.repo), "criteria": criteria}
+              "foundation_criteria": foundation_criteria(args.repo), "paper_to_code": paper_to_code(args.repo),
+              "criteria": criteria}
     if run_usage is not None:
         result["usage"] = run_usage
     write_json(args.out, result)
@@ -378,6 +408,9 @@ def score(args) -> tuple[int, list[str]]:
     lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']} (first build "
                  f"after {result['hours_to_first_build']} h; Foundation criteria {result['foundation_criteria']}) · delivered "
                  + ("yes" if result["delivered"]["ok"] else "no — " + "; ".join(result["delivered"]["why_not"])))
+    p = result["paper_to_code"]
+    lines.append(f"  paper to code: {p['spec_chars']} characters of specification, {p['source_chars']} of production "
+                 f"source (ratio {p['ratio']})")
     b = result["build_stage"]
     if b:
         lines.append(f"  build stage: {b['builder_invocations']} Builder invocations, {b['halts']} halts, "
