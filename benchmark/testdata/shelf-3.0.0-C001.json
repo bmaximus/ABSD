@@ -1,0 +1,464 @@
+{
+ "schema": 1,
+ "cycle": "C001",
+ "events": [
+  {
+   "seq": 1,
+   "at": "2026-11-26T15:48:35Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 2,
+   "at": "2026-11-26T15:48:35Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 3,
+   "at": "2026-11-26T15:48:35Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 4,
+   "at": "2026-11-26T16:01:43Z",
+   "kind": "rework",
+   "from": "GUX",
+   "to": "designer",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 5,
+   "at": "2026-11-26T16:15:34Z",
+   "kind": "rework",
+   "from": "GUX",
+   "to": "analyst",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 6,
+   "at": "2026-11-26T16:23:35Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 7,
+   "at": "2026-11-26T16:27:07Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 8,
+   "at": "2026-11-26T16:37:13Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 9,
+   "at": "2026-11-26T17:01:30Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 1,
+   "verdict": "PASS",
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 10,
+   "at": "2026-11-26T17:14:51Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 1,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 9,
+    "minor": 5
+   }
+  },
+  {
+   "seq": 11,
+   "at": "2026-11-26T17:15:00Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "architect",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 12,
+   "at": "2026-11-26T17:26:59Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 2,
+   "verdict": "PASS"
+  },
+  {
+   "seq": 13,
+   "at": "2026-11-26T17:36:30Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 2,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 5,
+    "minor": 4
+   }
+  },
+  {
+   "seq": 14,
+   "at": "2026-11-26T17:39:19Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 15,
+   "at": "2026-11-26T17:48:55Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 16,
+   "at": "2026-11-26T17:55:09Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS"
+  },
+  {
+   "seq": 17,
+   "at": "2026-11-26T18:04:47Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 18,
+   "at": "2026-11-26T18:19:23Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 3,
+   "verdict": "PASS",
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 19,
+   "at": "2026-11-26T18:31:39Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 3,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 3,
+    "minor": 2
+   }
+  },
+  {
+   "seq": 20,
+   "at": "2026-11-26T18:34:52Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "architect",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 21,
+   "at": "2026-11-26T18:40:19Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 3,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 22,
+   "at": "2026-11-26T18:54:42Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 23,
+   "at": "2026-11-26T18:59:35Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 1
+   }
+  },
+  {
+   "seq": 24,
+   "at": "2026-11-26T19:17:04Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 25,
+   "at": "2026-11-26T19:17:04Z",
+   "kind": "rework",
+   "from": "GUX",
+   "to": "analyst",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 26,
+   "at": "2026-11-26T19:23:13Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "analyst",
+   "cause": "user-answer"
+  },
+  {
+   "seq": 27,
+   "at": "2026-11-26T19:29:07Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 28,
+   "at": "2026-11-26T19:29:07Z",
+   "kind": "rework",
+   "from": "G1",
+   "to": "designer",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 29,
+   "at": "2026-11-26T19:38:54Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 30,
+   "at": "2026-11-26T19:49:06Z",
+   "kind": "rework",
+   "from": "tester",
+   "to": "architect",
+   "cause": "change-request"
+  },
+  {
+   "seq": 31,
+   "at": "2026-11-26T20:04:18Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 3,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 32,
+   "at": "2026-11-26T20:04:25Z",
+   "kind": "rework",
+   "from": "architect",
+   "to": "analyst",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 33,
+   "at": "2026-11-26T20:58:38Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 34,
+   "at": "2026-11-26T21:17:08Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 35,
+   "at": "2026-11-26T21:28:16Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 36,
+   "at": "2026-11-26T21:40:11Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 37,
+   "at": "2026-11-26T22:14:20Z",
+   "kind": "rework",
+   "from": "architect",
+   "to": "architect",
+   "cause": "change-request"
+  },
+  {
+   "seq": 38,
+   "at": "2026-11-26T22:19:46Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 39,
+   "at": "2026-11-26T22:27:33Z",
+   "kind": "gate",
+   "gate": "G2",
+   "slice": "S1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": false,
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   }
+  },
+  {
+   "seq": 40,
+   "at": "2026-11-26T22:37:29Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "slice": "S1",
+   "round": 1,
+   "verdict": "FAIL",
+   "repass": false,
+   "findings": {
+    "critical": 1,
+    "major": 0,
+    "minor": 1
+   }
+  },
+  {
+   "seq": 41,
+   "at": "2026-11-26T22:40:02Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "architect",
+   "cause": "review-fail"
+  }
+ ],
+ "kit": "3.0.0",
+ "mode": "B"
+}

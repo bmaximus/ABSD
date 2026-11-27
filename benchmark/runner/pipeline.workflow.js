@@ -130,6 +130,7 @@ async function runFixture(fx) {
     : 'START — the kit is installed and committed on main (absd_sync.py install, ABSD-Sync trailer). Begin Bootstrap.'
   let cycle = 'C001'
   let failed = 0
+  let standing = 'none'   // the last gate the Manager reported passed: where a stopped run stood
   const first = args.firstDecision || 1
   for (let n = first; n < first + MAX; n++) {
     const decision = await agent(managerPrompt(fx, history), {
@@ -139,15 +140,16 @@ async function runFixture(fx) {
     if (!decision) {
       log_.push({ n, error: 'manager invocation failed' })
       // a usage limit or an outage fails every call: stop instead of spending the remaining decisions on failures
-      if (++failed >= 3) return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: 'stopped: 3 Manager invocations in a row failed' }
+      if (++failed >= 3) return { fixture: fx.name, tier: TIER, standing, decisions: n, dispatches, log: log_, end: 'stopped: 3 Manager invocations in a row failed' }
       history = `[${n}] Your previous invocation failed without a decision (no reply). Resume from cycle.md.`; continue }
     failed = 0
     cycle = decision.cycle || cycle
+    if (decision.gate_passed) standing = `${cycle} ${decision.gate_passed}`
     log_.push({ n, decision })
     log(`${fx.name} #${n} ${decision.action}: ${decision.summary}`)
-    if (decision.action === 'done') return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: decision.summary }
+    if (decision.action === 'done') return { fixture: fx.name, tier: TIER, standing, decisions: n, dispatches, log: log_, end: decision.summary }
     if (STOP_AT && decision.gate_passed && decision.gate_passed.split(/[·\s-]/)[0] === STOP_AT) {
-      return { fixture: fx.name, tier: TIER, decisions: n, dispatches, log: log_, end: `${TIER}: reached ${decision.gate_passed} PASS` }
+      return { fixture: fx.name, tier: TIER, standing, decisions: n, dispatches, log: log_, end: `${TIER}: reached ${decision.gate_passed} PASS` }
     }
     if (decision.action === 'ask_owner') {
       const a = ESCALATION.test(decision.question || '')
@@ -170,7 +172,7 @@ async function runFixture(fx) {
       return `[${n}] Reply from ${d.agent} · ${d.step} (level ${d.level} → ${modelFor(d.step, d.level)}), brief ${d.brief}:\n${replies[i] || 'NO REPLY — the invocation ended without a reply (treat as interrupted).'}`
     }).join('\n\n')
   }
-  return { fixture: fx.name, tier: TIER, decisions: first + MAX - 1, dispatches, log: log_, end: `stopped at ${MAX} Manager decisions` }
+  return { fixture: fx.name, tier: TIER, standing, decisions: first + MAX - 1, dispatches, log: log_, end: `stopped at ${MAX} Manager decisions` }
 }
 
 const results = await pipeline(fixtures, fx => runFixture(fx))

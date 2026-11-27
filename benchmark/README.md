@@ -19,6 +19,7 @@ product.
 | `runner/pipeline.workflow.js` | The dispatching harness (PIPE-8): one sub-agent per Manager decision and per role step, on the mapped model |
 | `usage.py` | At every scoring (score.py `--run-dir` runs it): each agent's platform-reported tokens — input, cache write, cache read, output apart — into `<run dir>/usage.json`; with `--repo` it also records invocation events (fresh tokens) into the fixture's telemetry |
 | `test_score.py`, `test_usage.py` | The tools' tests, including both directions of every shipped detector |
+| `testdata/` | Telemetry of real stopped runs (numbers and ids only, PIPE-4) the scorer's tests read |
 | `results/<version>.json` | One committed result per accepted kit version (from `combine`) |
 
 | Fixture | Interface profile | Feature | Traps |

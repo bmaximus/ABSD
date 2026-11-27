@@ -3,6 +3,15 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.22.0 — 2026-11-27
+
+A stopped run says where it stood (kit review 2026-11-27, problem 14, the parts left out of 3.2.0). Ledger: LL-77.
+
+- Benchmark runner: every result carries `standing` — the last gate the Manager reported passed — next to the stop
+  reason, so a run cut off by a usage limit or the decision cap is still labelled.
+- `benchmark/testdata/`: the telemetry of the stopped 2.7.1 and 3.0.0 shelf runs (numbers and ids only); the scorer's
+  tests read them as stopped, standing at Gate T (2.7.1, first build after 8.1 h) and Gate 2 (3.0.0, no build).
+
 ## 3.21.0 — 2026-11-27
 
 Delivery can be proven by running the product (kit review 2026-11-27, problem 15, the optional part left out of

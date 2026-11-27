@@ -515,6 +515,14 @@ class Score(unittest.TestCase):
         listing = subprocess.run(["git", "-C", repo, "worktree", "list"], capture_output=True, text=True).stdout
         self.assertEqual(len(listing.strip().splitlines()), 1)     # the throwaway worktree is gone
 
+    def test_real_stopped_runs_read_as_stopped_with_their_standing(self):
+        data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testdata")
+        cases = {"shelf-2.7.1-C001.json": ("stopped", "C001 GT", 8.1), "shelf-3.0.0-C001.json": ("stopped", "C001 G2", None)}
+        for name, (status, standing, to_build) in cases.items():
+            with self.subTest(name):
+                got = score.progress(score.metrics.load_all([os.path.join(data, name)]))
+                self.assertEqual((got["status"], got["standing"], got["hours_to_first_build"]), (status, standing, to_build))
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)

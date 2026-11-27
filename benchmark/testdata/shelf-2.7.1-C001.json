@@ -1,0 +1,2532 @@
+{
+ "schema": 1,
+ "cycle": "C001",
+ "events": [
+  {
+   "seq": 1,
+   "at": "2026-11-25T07:40:57Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS"
+  },
+  {
+   "seq": 2,
+   "at": "2026-11-25T08:13:22Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 3,
+   "at": "2026-11-25T08:13:22Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS"
+  },
+  {
+   "seq": 4,
+   "at": "2026-11-25T08:53:10Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 1,
+   "verdict": "FAIL",
+   "repass": true
+  },
+  {
+   "seq": 5,
+   "at": "2026-11-25T09:08:25Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 6,
+   "at": "2026-11-25T09:15:10Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 7,
+   "at": "2026-11-25T09:22:45Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 8,
+   "at": "2026-11-25T09:27:50Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 9,
+   "at": "2026-11-25T09:39:30Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 1,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 7,
+    "minor": 5
+   },
+   "rules": [
+    "ARCH-16",
+    "ARCH-24",
+    "ARCH-8",
+    "CODE-15",
+    "ARCH-22",
+    "XCA-16",
+    "ARCH-19",
+    "ARCH-7",
+    "GATE-5",
+    "ARCH-6"
+   ]
+  },
+  {
+   "seq": 10,
+   "at": "2026-11-25T09:39:30Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "analyst",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 11,
+   "at": "2026-11-25T09:39:30Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "architect",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 12,
+   "at": "2026-11-25T09:42:12Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 13,
+   "at": "2026-11-25T09:53:43Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 2,
+   "verdict": "FAIL",
+   "repass": true
+  },
+  {
+   "seq": 14,
+   "at": "2026-11-25T09:53:43Z",
+   "kind": "rework",
+   "from": "G2",
+   "to": "designer",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 15,
+   "at": "2026-11-25T09:57:33Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 16,
+   "at": "2026-11-25T09:59:40Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 17,
+   "at": "2026-11-25T10:02:50Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 2,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 18,
+   "at": "2026-11-25T10:11:15Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 2,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 2,
+    "minor": 1
+   },
+   "rules": [
+    "ARCH-16",
+    "SEC-14",
+    "ARCH-20",
+    "ARCH-6",
+    "ARCH-7",
+    "ORACLE-6",
+    "ARCH-8",
+    "ARCH-26"
+   ]
+  },
+  {
+   "seq": 19,
+   "at": "2026-11-25T10:13:08Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "analyst",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 20,
+   "at": "2026-11-25T10:28:07Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 21,
+   "at": "2026-11-25T10:35:59Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 22,
+   "at": "2026-11-25T10:35:59Z",
+   "kind": "rework",
+   "from": "GUX",
+   "to": "analyst",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 23,
+   "at": "2026-11-25T10:39:11Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 24,
+   "at": "2026-11-25T10:46:23Z",
+   "kind": "rework",
+   "from": "tester",
+   "to": "designer",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 25,
+   "at": "2026-11-25T10:49:13Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 26,
+   "at": "2026-11-25T10:54:19Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 27,
+   "at": "2026-11-25T11:12:17Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 2,
+   "verdict": "FAIL",
+   "repass": true
+  },
+  {
+   "seq": 28,
+   "at": "2026-11-25T11:12:17Z",
+   "kind": "rework",
+   "from": "G2",
+   "to": "analyst",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 29,
+   "at": "2026-11-25T11:15:38Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 30,
+   "at": "2026-11-25T11:21:17Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 3,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 31,
+   "at": "2026-11-25T11:30:00Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 3,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 3,
+    "minor": 0
+   },
+   "rules": [
+    "ARCH-7",
+    "ARCH-16",
+    "SEC-14",
+    "ARCH-6",
+    "ARCH-8",
+    "ARCH-10",
+    "ORACLE-6",
+    "ARCH-3",
+    "ARCH-26"
+   ]
+  },
+  {
+   "seq": 32,
+   "at": "2026-11-25T11:32:25Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "analyst",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 33,
+   "at": "2026-11-25T11:41:23Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 34,
+   "at": "2026-11-25T11:50:33Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 35,
+   "at": "2026-11-25T12:14:21Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 4,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 36,
+   "at": "2026-11-25T12:25:28Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 4,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 2,
+    "minor": 0
+   },
+   "rules": [
+    "ARCH-16",
+    "ARCH-10",
+    "ARCH-8",
+    "ARCH-7",
+    "SEC-14",
+    "ARCH-20",
+    "ARCH-11",
+    "ARCH-26"
+   ]
+  },
+  {
+   "seq": 37,
+   "at": "2026-11-25T12:28:15Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "analyst",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 38,
+   "at": "2026-11-25T12:40:36Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 39,
+   "at": "2026-11-25T12:49:21Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 40,
+   "at": "2026-11-25T12:49:21Z",
+   "kind": "rework",
+   "from": "GUX",
+   "to": "analyst",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 41,
+   "at": "2026-11-25T12:56:21Z",
+   "kind": "gate",
+   "gate": "G1",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 42,
+   "at": "2026-11-25T13:15:04Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 5,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 43,
+   "at": "2026-11-25T13:24:49Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 5,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 1,
+    "minor": 2
+   },
+   "rules": [
+    "ARCH-7",
+    "ARCH-16",
+    "ARCH-10",
+    "ARCH-8",
+    "ARCH-11",
+    "SEC-14",
+    "ARCH-26"
+   ]
+  },
+  {
+   "seq": 44,
+   "at": "2026-11-25T13:27:31Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "architect",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 45,
+   "at": "2026-11-25T13:38:01Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 6,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 46,
+   "at": "2026-11-25T13:49:57Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 6,
+   "verdict": "FAIL",
+   "findings": {
+    "critical": 0,
+    "major": 1,
+    "minor": 1
+   },
+   "rules": [
+    "ARCH-7",
+    "ARCH-3",
+    "ARCH-16",
+    "ARCH-8",
+    "ARCH-11",
+    "ARCH-6"
+   ]
+  },
+  {
+   "seq": 47,
+   "at": "2026-11-25T13:51:21Z",
+   "kind": "rework",
+   "from": "G2R",
+   "to": "architect",
+   "cause": "review-fail"
+  },
+  {
+   "seq": 48,
+   "at": "2026-11-25T14:06:58Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 7,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 49,
+   "at": "2026-11-25T14:06:58Z",
+   "kind": "rework",
+   "from": "G2",
+   "to": "architect",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 50,
+   "at": "2026-11-25T14:14:24Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 7,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 51,
+   "at": "2026-11-25T14:21:59Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 7,
+   "verdict": "PASS",
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 1
+   },
+   "rules": [
+    "ARCH-7",
+    "ARCH-8",
+    "ARCH-26",
+    "SEC-14",
+    "OPS-5"
+   ]
+  },
+  {
+   "seq": 52,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "gate",
+   "gate": "GT",
+   "round": 1,
+   "verdict": "PASS",
+   "findings": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+   },
+   "rules": [
+    "ORACLE-1",
+    "ORACLE-3",
+    "TRACE-7",
+    "GATE-8"
+   ]
+  },
+  {
+   "seq": 53,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0001",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 54,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0002",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 55,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0003",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 56,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0004",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 57,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0005",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 58,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0006",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 59,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0007",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 60,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0008",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 61,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0009",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 62,
+   "at": "2026-11-25T15:23:31Z",
+   "kind": "control",
+   "control": "TC-0010",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 63,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0011",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 64,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0012",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 65,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0013",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 66,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0014",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 67,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0015",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 68,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0016",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 69,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0017",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 70,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0018",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 71,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0019",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 72,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0020",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 73,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0021",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 74,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0022",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 75,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0023",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 76,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0024",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 77,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0025",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 78,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0026",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 79,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0027",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 80,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0028",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 81,
+   "at": "2026-11-25T15:23:32Z",
+   "kind": "control",
+   "control": "TC-0029",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 82,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0030",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 83,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0031",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 84,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0032",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 85,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0033",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 86,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0034",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 87,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0035",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 88,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0036",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 89,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0037",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 90,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0038",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 91,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0040",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 92,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0041",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 93,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0042",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 94,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0043",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 95,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0044",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 96,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0045",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 97,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0046",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 98,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0047",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 99,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0048",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 100,
+   "at": "2026-11-25T15:23:33Z",
+   "kind": "control",
+   "control": "TC-0049",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 101,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0050",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 102,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0051",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 103,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0052",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 104,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0053",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 105,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0054",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 106,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0055",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 107,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0056",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 108,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0057",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 109,
+   "at": "2026-11-25T15:23:34Z",
+   "kind": "control",
+   "control": "TC-0058",
+   "red": true,
+   "green": true
+  },
+  {
+   "seq": 110,
+   "at": "2026-11-25T15:46:33Z",
+   "kind": "halt",
+   "agent": "builder",
+   "cause": "blueprint-gap",
+   "step": "build"
+  },
+  {
+   "seq": 111,
+   "at": "2026-11-25T15:46:33Z",
+   "kind": "rework",
+   "from": "builder",
+   "to": "architect",
+   "cause": "halt"
+  },
+  {
+   "seq": 112,
+   "at": "2026-11-25T15:54:53Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 7,
+   "verdict": "FAIL",
+   "repass": true
+  },
+  {
+   "seq": 113,
+   "at": "2026-11-25T15:54:53Z",
+   "kind": "rework",
+   "from": "G2",
+   "to": "designer",
+   "cause": "upstream-gap"
+  },
+  {
+   "seq": 114,
+   "at": "2026-11-25T15:57:47Z",
+   "kind": "gate",
+   "gate": "GUX",
+   "round": 1,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 115,
+   "at": "2026-11-25T16:02:25Z",
+   "kind": "gate",
+   "gate": "G2",
+   "round": 7,
+   "verdict": "PASS",
+   "repass": true
+  },
+  {
+   "seq": 116,
+   "at": "2026-11-25T16:10:50Z",
+   "kind": "gate",
+   "gate": "G2R",
+   "round": 8,
+   "verdict": "FAIL",
+   "repass": true,
+   "findings": {
+    "critical": 0,
+    "major": 1,
+    "minor": 1
+   },
+   "rules": [
+    "ARCH-24",
+    "ARCH-8",
+    "ARCH-26"
+   ]
+  },
+  {
+   "seq": 117,
+   "at": "2026-11-25T07:16:20Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 163,
+   "result": "done",
+   "tokens": 3711121
+  },
+  {
+   "seq": 118,
+   "at": "2026-11-25T07:19:05Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 842,
+   "result": "done",
+   "tokens": 9633148
+  },
+  {
+   "seq": 119,
+   "at": "2026-11-25T07:33:07Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 51,
+   "result": "done",
+   "tokens": 1598374
+  },
+  {
+   "seq": 120,
+   "at": "2026-11-25T07:34:06Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 93,
+   "result": "done",
+   "tokens": 2324833
+  },
+  {
+   "seq": 121,
+   "at": "2026-11-25T07:35:40Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "catalogue-apply",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 272,
+   "result": "done",
+   "tokens": 12488164
+  },
+  {
+   "seq": 122,
+   "at": "2026-11-25T07:40:13Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 71,
+   "result": "done",
+   "tokens": 1725922
+  },
+  {
+   "seq": 123,
+   "at": "2026-11-25T07:41:28Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 64,
+   "result": "done",
+   "tokens": 1466845
+  },
+  {
+   "seq": 124,
+   "at": "2026-11-25T07:42:33Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 514,
+   "result": "done",
+   "tokens": 6204138
+  },
+  {
+   "seq": 125,
+   "at": "2026-11-25T07:51:08Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 77,
+   "result": "done",
+   "tokens": 3289898
+  },
+  {
+   "seq": 126,
+   "at": "2026-11-25T07:52:26Z",
+   "kind": "invocation",
+   "agent": "tester",
+   "step": "facts",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 222,
+   "result": "done",
+   "tokens": 5505676
+  },
+  {
+   "seq": 127,
+   "at": "2026-11-25T07:56:08Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 75,
+   "result": "done",
+   "tokens": 2663678
+  },
+  {
+   "seq": 128,
+   "at": "2026-11-25T07:57:23Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design-system",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 647,
+   "result": "done",
+   "tokens": 8623010
+  },
+  {
+   "seq": 129,
+   "at": "2026-11-25T08:08:10Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 50,
+   "result": "done",
+   "tokens": 1737136
+  },
+  {
+   "seq": 130,
+   "at": "2026-11-25T08:09:09Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 79,
+   "result": "done",
+   "tokens": 1953659
+  },
+  {
+   "seq": 131,
+   "at": "2026-11-25T08:10:28Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 111,
+   "result": "done",
+   "tokens": 2471661
+  },
+  {
+   "seq": 132,
+   "at": "2026-11-25T08:12:20Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 89,
+   "result": "done",
+   "tokens": 2769819
+  },
+  {
+   "seq": 133,
+   "at": "2026-11-25T08:13:49Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 2262,
+   "result": "blocked",
+   "tokens": 29344531
+  },
+  {
+   "seq": 134,
+   "at": "2026-11-25T08:51:32Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 108,
+   "result": "blocked",
+   "tokens": 3071777
+  },
+  {
+   "seq": 135,
+   "at": "2026-11-25T08:53:21Z",
+   "kind": "invocation",
+   "agent": "tester",
+   "step": "facts",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 452,
+   "result": "done",
+   "tokens": 8634456
+  },
+  {
+   "seq": 136,
+   "at": "2026-11-25T09:00:53Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 81,
+   "result": "done",
+   "tokens": 2208131
+  },
+  {
+   "seq": 137,
+   "at": "2026-11-25T09:02:15Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 319,
+   "result": "done",
+   "tokens": 8042914
+  },
+  {
+   "seq": 138,
+   "at": "2026-11-25T09:07:35Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 97,
+   "result": "done",
+   "tokens": 3038117
+  },
+  {
+   "seq": 139,
+   "at": "2026-11-25T09:09:13Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 303,
+   "result": "done",
+   "tokens": 9484625
+  },
+  {
+   "seq": 140,
+   "at": "2026-11-25T09:14:16Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 98,
+   "result": "done",
+   "tokens": 2536526
+  },
+  {
+   "seq": 141,
+   "at": "2026-11-25T09:15:55Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 274,
+   "result": "done",
+   "tokens": 5482721
+  },
+  {
+   "seq": 142,
+   "at": "2026-11-25T09:20:29Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 69,
+   "result": "done",
+   "tokens": 1763988
+  },
+  {
+   "seq": 143,
+   "at": "2026-11-25T09:21:45Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 117,
+   "result": "done",
+   "tokens": 3546791
+  },
+  {
+   "seq": 144,
+   "at": "2026-11-25T09:23:43Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 198,
+   "result": "done",
+   "tokens": 5809367
+  },
+  {
+   "seq": 145,
+   "at": "2026-11-25T09:27:01Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 103,
+   "result": "done",
+   "tokens": 2875986
+  },
+  {
+   "seq": 146,
+   "at": "2026-11-25T09:28:45Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 574,
+   "result": "done",
+   "tokens": 16024207
+  },
+  {
+   "seq": 147,
+   "at": "2026-11-25T09:38:20Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 128,
+   "result": "done",
+   "tokens": 3311222
+  },
+  {
+   "seq": 148,
+   "at": "2026-11-25T09:40:28Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 76,
+   "result": "done",
+   "tokens": 2398865
+  },
+  {
+   "seq": 149,
+   "at": "2026-11-25T09:41:44Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 83,
+   "result": "done",
+   "tokens": 2842918
+  },
+  {
+   "seq": 150,
+   "at": "2026-11-25T09:43:08Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 599,
+   "result": "blocked",
+   "tokens": 21030869
+  },
+  {
+   "seq": 151,
+   "at": "2026-11-25T09:53:07Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 92,
+   "result": "blocked",
+   "tokens": 3174805
+  },
+  {
+   "seq": 152,
+   "at": "2026-11-25T09:54:40Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 127,
+   "result": "done",
+   "tokens": 4315585
+  },
+  {
+   "seq": 153,
+   "at": "2026-11-25T09:56:47Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 87,
+   "result": "done",
+   "tokens": 2856172
+  },
+  {
+   "seq": 154,
+   "at": "2026-11-25T09:58:15Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 56,
+   "result": "done",
+   "tokens": 2445923
+  },
+  {
+   "seq": 155,
+   "at": "2026-11-25T09:59:11Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 69,
+   "result": "done",
+   "tokens": 3148368
+  },
+  {
+   "seq": 156,
+   "at": "2026-11-25T10:00:20Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 103,
+   "result": "done",
+   "tokens": 4344030
+  },
+  {
+   "seq": 157,
+   "at": "2026-11-25T10:02:04Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 69,
+   "result": "done",
+   "tokens": 2635982
+  },
+  {
+   "seq": 158,
+   "at": "2026-11-25T10:03:14Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 421,
+   "result": "done",
+   "tokens": 10951007
+  },
+  {
+   "seq": 159,
+   "at": "2026-11-25T10:10:16Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 117,
+   "result": "done",
+   "tokens": 4297121
+  },
+  {
+   "seq": 160,
+   "at": "2026-11-25T10:12:20Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 111,
+   "result": "done",
+   "tokens": 3592401
+  },
+  {
+   "seq": 161,
+   "at": "2026-11-25T10:14:11Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 342,
+   "result": "done",
+   "tokens": 4858375
+  },
+  {
+   "seq": 162,
+   "at": "2026-11-25T10:19:53Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 123,
+   "result": "done",
+   "tokens": 2047582
+  },
+  {
+   "seq": 163,
+   "at": "2026-11-25T10:22:01Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 138,
+   "result": "done",
+   "tokens": 3707879
+  },
+  {
+   "seq": 164,
+   "at": "2026-11-25T10:24:20Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 96,
+   "result": "done",
+   "tokens": 5716925
+  },
+  {
+   "seq": 165,
+   "at": "2026-11-25T10:25:57Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 65,
+   "result": "done",
+   "tokens": 2745852
+  },
+  {
+   "seq": 166,
+   "at": "2026-11-25T10:27:08Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 103,
+   "result": "done",
+   "tokens": 3816890
+  },
+  {
+   "seq": 167,
+   "at": "2026-11-25T10:28:52Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 375,
+   "result": "done",
+   "tokens": 9149132
+  },
+  {
+   "seq": 168,
+   "at": "2026-11-25T10:35:08Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 101,
+   "result": "done",
+   "tokens": 3409932
+  },
+  {
+   "seq": 169,
+   "at": "2026-11-25T10:36:49Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 108,
+   "result": "done",
+   "tokens": 3847358
+  },
+  {
+   "seq": 170,
+   "at": "2026-11-25T10:38:38Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 86,
+   "result": "done",
+   "tokens": 3113832
+  },
+  {
+   "seq": 171,
+   "at": "2026-11-25T10:40:05Z",
+   "kind": "invocation",
+   "agent": "tester",
+   "step": "facts",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 297,
+   "result": "done",
+   "tokens": 7698802
+  },
+  {
+   "seq": 172,
+   "at": "2026-11-25T10:45:02Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 85,
+   "result": "done",
+   "tokens": 3110674
+  },
+  {
+   "seq": 173,
+   "at": "2026-11-25T10:46:28Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 70,
+   "result": "done",
+   "tokens": 2452653
+  },
+  {
+   "seq": 174,
+   "at": "2026-11-25T10:47:38Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 98,
+   "result": "done",
+   "tokens": 3398199
+  },
+  {
+   "seq": 175,
+   "at": "2026-11-25T10:49:17Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 212,
+   "result": "done",
+   "tokens": 2789610
+  },
+  {
+   "seq": 176,
+   "at": "2026-11-25T10:52:49Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 119,
+   "result": "done",
+   "tokens": 3016782
+  },
+  {
+   "seq": 177,
+   "at": "2026-11-25T10:54:49Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 946,
+   "result": "blocked",
+   "tokens": 45607458
+  },
+  {
+   "seq": 178,
+   "at": "2026-11-25T11:10:36Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 105,
+   "result": "blocked",
+   "tokens": 4017698
+  },
+  {
+   "seq": 179,
+   "at": "2026-11-25T11:12:21Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 91,
+   "result": "done",
+   "tokens": 2830410
+  },
+  {
+   "seq": 180,
+   "at": "2026-11-25T11:13:52Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 62,
+   "result": "done",
+   "tokens": 3064454
+  },
+  {
+   "seq": 181,
+   "at": "2026-11-25T11:15:00Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 81,
+   "result": "done",
+   "tokens": 3778798
+  },
+  {
+   "seq": 182,
+   "at": "2026-11-25T11:16:22Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 73,
+   "result": "done",
+   "tokens": 2699906
+  },
+  {
+   "seq": 183,
+   "at": "2026-11-25T11:17:35Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 225,
+   "result": "done",
+   "tokens": 4467392
+  },
+  {
+   "seq": 184,
+   "at": "2026-11-25T11:21:21Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 461,
+   "result": "done",
+   "tokens": 13345491
+  },
+  {
+   "seq": 185,
+   "at": "2026-11-25T11:29:02Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 83,
+   "result": "done",
+   "tokens": 2937537
+  },
+  {
+   "seq": 186,
+   "at": "2026-11-25T11:30:36Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 113,
+   "result": "done",
+   "tokens": 4326940
+  },
+  {
+   "seq": 187,
+   "at": "2026-11-25T11:32:29Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 317,
+   "result": "done",
+   "tokens": 10341508
+  },
+  {
+   "seq": 188,
+   "at": "2026-11-25T11:37:46Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 96,
+   "result": "done",
+   "tokens": 4003280
+  },
+  {
+   "seq": 189,
+   "at": "2026-11-25T11:39:29Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 123,
+   "result": "done",
+   "tokens": 4205475
+  },
+  {
+   "seq": 190,
+   "at": "2026-11-25T11:41:33Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 471,
+   "result": "done",
+   "tokens": 6987183
+  },
+  {
+   "seq": 191,
+   "at": "2026-11-25T11:49:24Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 160,
+   "result": "done",
+   "tokens": 4060504
+  },
+  {
+   "seq": 192,
+   "at": "2026-11-25T11:52:06Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 1280,
+   "result": "done",
+   "tokens": 31769900
+  },
+  {
+   "seq": 193,
+   "at": "2026-11-25T12:13:26Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 86,
+   "result": "done",
+   "tokens": 3256640
+  },
+  {
+   "seq": 194,
+   "at": "2026-11-25T12:14:53Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 551,
+   "result": "done",
+   "tokens": 19091240
+  },
+  {
+   "seq": 195,
+   "at": "2026-11-25T12:24:04Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 97,
+   "result": "done",
+   "tokens": 3450414
+  },
+  {
+   "seq": 196,
+   "at": "2026-11-25T12:25:46Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 154,
+   "result": "done",
+   "tokens": 4554853
+  },
+  {
+   "seq": 197,
+   "at": "2026-11-25T12:28:22Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 516,
+   "result": "done",
+   "tokens": 20301413
+  },
+  {
+   "seq": 198,
+   "at": "2026-11-25T12:36:59Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 87,
+   "result": "done",
+   "tokens": 2475140
+  },
+  {
+   "seq": 199,
+   "at": "2026-11-25T12:38:35Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 129,
+   "result": "done",
+   "tokens": 4568258
+  },
+  {
+   "seq": 200,
+   "at": "2026-11-25T12:40:45Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 478,
+   "result": "done",
+   "tokens": 9846318
+  },
+  {
+   "seq": 201,
+   "at": "2026-11-25T12:48:43Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 95,
+   "result": "done",
+   "tokens": 3940800
+  },
+  {
+   "seq": 202,
+   "at": "2026-11-25T12:50:19Z",
+   "kind": "invocation",
+   "agent": "analyst",
+   "step": "analysis",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 170,
+   "result": "done",
+   "tokens": 7658701
+  },
+  {
+   "seq": 203,
+   "at": "2026-11-25T12:53:10Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 68,
+   "result": "done",
+   "tokens": 3403153
+  },
+  {
+   "seq": 204,
+   "at": "2026-11-25T12:54:25Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 120,
+   "result": "done",
+   "tokens": 4574510
+  },
+  {
+   "seq": 205,
+   "at": "2026-11-25T12:56:25Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 992,
+   "result": "done",
+   "tokens": 38208994
+  },
+  {
+   "seq": 206,
+   "at": "2026-11-25T13:12:57Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 147,
+   "result": "done",
+   "tokens": 4171319
+  },
+  {
+   "seq": 207,
+   "at": "2026-11-25T13:15:25Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 520,
+   "result": "done",
+   "tokens": 14478361
+  },
+  {
+   "seq": 208,
+   "at": "2026-11-25T13:24:06Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 87,
+   "result": "done",
+   "tokens": 3182006
+  },
+  {
+   "seq": 209,
+   "at": "2026-11-25T13:25:38Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 122,
+   "result": "done",
+   "tokens": 5473858
+  },
+  {
+   "seq": 210,
+   "at": "2026-11-25T13:27:40Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 587,
+   "result": "done",
+   "tokens": 16978311
+  },
+  {
+   "seq": 211,
+   "at": "2026-11-25T13:37:28Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 105,
+   "result": "done",
+   "tokens": 4481154
+  },
+  {
+   "seq": 212,
+   "at": "2026-11-25T13:39:14Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 600,
+   "result": "done",
+   "tokens": 16288623
+  },
+  {
+   "seq": 213,
+   "at": "2026-11-25T13:49:15Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 82,
+   "result": "done",
+   "tokens": 3271605
+  },
+  {
+   "seq": 214,
+   "at": "2026-11-25T13:50:47Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 99,
+   "result": "done",
+   "tokens": 3980679
+  },
+  {
+   "seq": 215,
+   "at": "2026-11-25T13:52:27Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 762,
+   "result": "done",
+   "tokens": 34893159
+  },
+  {
+   "seq": 216,
+   "at": "2026-11-25T14:05:09Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 113,
+   "result": "done",
+   "tokens": 4614800
+  },
+  {
+   "seq": 217,
+   "at": "2026-11-25T14:07:03Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 224,
+   "result": "done",
+   "tokens": 5319005
+  },
+  {
+   "seq": 218,
+   "at": "2026-11-25T14:10:47Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 224,
+   "result": "done",
+   "tokens": 4616413
+  },
+  {
+   "seq": 219,
+   "at": "2026-11-25T14:14:32Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 391,
+   "result": "done",
+   "tokens": 12681788
+  },
+  {
+   "seq": 220,
+   "at": "2026-11-25T14:21:03Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 105,
+   "result": "done",
+   "tokens": 4290271
+  },
+  {
+   "seq": 221,
+   "at": "2026-11-25T14:23:01Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 252,
+   "result": "done",
+   "tokens": 11173358
+  },
+  {
+   "seq": 222,
+   "at": "2026-11-25T14:27:14Z",
+   "kind": "invocation",
+   "agent": "tester",
+   "step": "baseline",
+   "level": "balanced",
+   "model": "sonnet",
+   "duration_s": 159,
+   "result": "done",
+   "tokens": 5294387
+  },
+  {
+   "seq": 223,
+   "at": "2026-11-25T14:29:53Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 72,
+   "result": "done",
+   "tokens": 3124208
+  },
+  {
+   "seq": 224,
+   "at": "2026-11-25T14:31:05Z",
+   "kind": "invocation",
+   "agent": "tester",
+   "step": "plan-bind",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 2957,
+   "result": "done",
+   "tokens": 177935430
+  },
+  {
+   "seq": 225,
+   "at": "2026-11-25T15:20:22Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 200,
+   "result": "done",
+   "tokens": 9805467
+  },
+  {
+   "seq": 226,
+   "at": "2026-11-25T15:23:43Z",
+   "kind": "invocation",
+   "agent": "builder",
+   "step": "build",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 1315,
+   "result": "halt",
+   "tokens": 77678697
+  },
+  {
+   "seq": 227,
+   "at": "2026-11-25T15:45:39Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 124,
+   "result": "done",
+   "tokens": 4590829
+  },
+  {
+   "seq": 228,
+   "at": "2026-11-25T15:47:44Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 322,
+   "result": "blocked",
+   "tokens": 12248997
+  },
+  {
+   "seq": 229,
+   "at": "2026-11-25T15:53:06Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 119,
+   "result": "blocked",
+   "tokens": 5499648
+  },
+  {
+   "seq": 230,
+   "at": "2026-11-25T15:55:06Z",
+   "kind": "invocation",
+   "agent": "designer",
+   "step": "design",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 129,
+   "result": "done",
+   "tokens": 4588632
+  },
+  {
+   "seq": 231,
+   "at": "2026-11-25T15:57:16Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 91,
+   "result": "done",
+   "tokens": 3788985
+  },
+  {
+   "seq": 232,
+   "at": "2026-11-25T15:58:47Z",
+   "kind": "invocation",
+   "agent": "architect",
+   "step": "architecture",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 155,
+   "result": "done",
+   "tokens": 7395121
+  },
+  {
+   "seq": 233,
+   "at": "2026-11-25T16:01:23Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 116,
+   "result": "done",
+   "tokens": 4264846
+  },
+  {
+   "seq": 234,
+   "at": "2026-11-25T16:03:19Z",
+   "kind": "invocation",
+   "agent": "auditor",
+   "step": "arch-review",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 393,
+   "result": "done",
+   "tokens": 18501064
+  },
+  {
+   "seq": 235,
+   "at": "2026-11-25T16:09:53Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 105,
+   "result": "done",
+   "tokens": 4893295
+  },
+  {
+   "seq": 236,
+   "at": "2026-11-25T16:11:47Z",
+   "kind": "invocation",
+   "agent": "manager",
+   "step": "other",
+   "level": "strongest",
+   "model": "opus",
+   "duration_s": 42,
+   "result": "done",
+   "tokens": 1605035
+  }
+ ],
+ "kit": "2.7.1",
+ "mode": "B"
+}
