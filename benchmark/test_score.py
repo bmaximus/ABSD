@@ -454,6 +454,22 @@ class Score(unittest.TestCase):
         self.assertEqual(got["why_not"], ["C003: no Gate 3 PASS, no archive folder, not merged"])
         self.assertEqual(score.delivered(repo, docs[:1])["why_not"], ["no feature cycle after the Bootstrap"])
 
+    def test_build_stage_counts_from_the_first_builder_invocation(self):
+        doc = telemetry(gates=(("G2R", "FAIL"),), tokens=(300,))
+        events = doc["events"]
+        events += [{"kind": "invocation", "agent": "builder", "step": "build", "level": "balanced", "model": "m",
+                    "duration_s": 60, "result": "halt", "tokens": 100},
+                   {"kind": "halt", "agent": "builder", "cause": "blueprint-gap"},
+                   {"kind": "gate", "gate": "G2R", "round": 2, "verdict": "PASS", "repass": True,
+                    "findings": {"critical": 0, "major": 0, "minor": 0}, "rules": []}]
+        for seq, event in enumerate(events, 1):
+            event.update(seq=seq, at=f"2026-11-11T10:{seq:02d}:00Z")
+        got = score.build_stage([doc])
+        self.assertEqual((got["builder_invocations"], got["halts"], got["gate_repasses"], got["gate_fail_rounds"]),
+                         (1, 1, 1, 0))
+        self.assertEqual(got["token_share"], 25.0)
+        self.assertIsNone(score.build_stage([telemetry()]))
+
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
         self.assertEqual(code, 1)

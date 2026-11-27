@@ -185,8 +185,9 @@ Build or Fix pass and every resume of a halted Builder, the Manager runs `python
 the limit is reached: the Manager escalates with only these options — split the slice, defer it to a later cycle, the
 user's written risk acceptance, or park — never another round of the same scope. A re-pass that fails counts as a
 round, and each re-entry of the analysis or the design after a later stage started counts against 6 per artifact
-(`--next analyst-delta | designer-delta`); the trace_check gate presets run the same check, so a refused round also
-fails its gate. A standing answer ("use your recommendation") never extends a limit, and every question to the user carries the Manager's recommendation so a
+(`--next analyst-delta | designer-delta`), and a Builder halt gets at most 2 Architect repairs (`--next halt-delta`)
+before the gap is split or deferred; the trace_check gate presets run the same check, so a refused round also fails
+its gate. A standing answer ("use your recommendation") never extends a limit, and every question to the user carries the Manager's recommendation so a
 standing answer can settle it in one exchange.
 - *Why:* in the 2.7.1 benchmark the Manager read "3 rounds" and still recommended a 4th, 5th … 18th round each time
   the simulated owner answered "use your recommendation"; one question without a recommendation cost a round trip

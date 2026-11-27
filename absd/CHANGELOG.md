@@ -3,6 +3,18 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.8.0 — 2026-11-27
+
+The halt loop has a limit (kit review 2026-11-27, problem 7). Ledger: LL-77.
+
+- `cycle_limits.py --next halt-delta`: a Builder halt gets at most 2 Architect repairs; a gap two repairs did not
+  close is split, deferred, accepted in writing or parked. Manager §7 runs it before each blueprint repair; PIPE-10.
+- `score.py`: a `build_stage` block — Builder invocations, halts, gate re-passes and FAIL rounds after the first
+  Builder invocation, and its share of tokens and agent time (2.7.1 studio: 3 halts, 24.9 % of tokens), information
+  only until an accepted run reaches Gate 3. README: build-only runs from a run's Gate T commit.
+- Why: 10 halts were observed, all blueprint gaps; the halt-to-review loop took 25 % of studio's tokens and ended both
+  2.7.1 runs.
+
 ## 3.7.0 — 2026-11-27
 
 Re-passes and re-entries count (kit review 2026-11-27, problem 2). Ledger: LL-77.

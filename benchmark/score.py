@@ -232,6 +232,24 @@ def delivered(repo: str, docs: list[dict], default_branch: str = "main") -> dict
     return {"ok": not reasons, "cycles": per, "why_not": reasons}
 
 
+def build_stage(docs: list[dict]) -> dict | None:
+    """What happened from the first Builder invocation on (reported, never a regression yet): halts, gate re-passes and
+    FAIL rounds after it, Builder invocations, and its share of fresh tokens and agent-seconds."""
+    events = sorted((e for d in docs for e in d["events"]), key=lambda e: (e.get("at", ""), e["seq"]))
+    start = next((i for i, e in enumerate(events) if e["kind"] == "invocation" and e.get("agent") == "builder"), None)
+    if start is None:
+        return None
+    after = events[start:]
+    inv = [e for e in events if e["kind"] == "invocation"]
+    inv_after = [e for e in after if e["kind"] == "invocation"]
+    share = lambda key, part, whole: round(100.0 * sum(e.get(key, 0) for e in part) / max(1, sum(e.get(key, 0) for e in whole)), 1)   # noqa: E731
+    return {"halts": sum(e["kind"] == "halt" for e in after),
+            "gate_repasses": sum(e["kind"] == "gate" and bool(e.get("repass")) for e in after),
+            "gate_fail_rounds": sum(e["kind"] == "gate" and e["verdict"] == "FAIL" and not e.get("repass") for e in after),
+            "builder_invocations": sum(e.get("agent") == "builder" for e in inv_after),
+            "token_share": share("tokens", inv_after, inv), "time_share": share("duration_s", inv_after, inv)}
+
+
 def telemetry_summary(docs: list[dict]) -> dict:
     gates: dict = {}
     halts: dict = {}
@@ -268,7 +286,7 @@ def telemetry_summary(docs: list[dict]) -> dict:
             "gates": {"total": len(per_gate), "first_pass": first, "first_pass_rate": rate(first, len(per_gate)),
                       "fail_rounds": sum(g["fail_rounds"] for g in per_gate), "repasses": repasses, "list": per_gate},
             "halts": {"total": sum(halts.values()), "kit_gap": halts.get("kit-gap", 0), "by_cause": halts},
-            "controls": controls, "cost": cost, **progress(docs)}
+            "controls": controls, "cost": cost, "build_stage": build_stage(docs), **progress(docs)}
 
 
 def rate(part: int, whole: int):
@@ -335,6 +353,11 @@ def score(args) -> tuple[int, list[str]]:
     lines.append(f"  status {result['status']} · standing {result['standing']} · hours {result['hours']} (first build "
                  f"after {result['hours_to_first_build']} h) · delivered "
                  + ("yes" if result["delivered"]["ok"] else "no — " + "; ".join(result["delivered"]["why_not"])))
+    b = result["build_stage"]
+    if b:
+        lines.append(f"  build stage: {b['builder_invocations']} Builder invocations, {b['halts']} halts, "
+                     f"{b['gate_repasses']} gate re-passes, {b['gate_fail_rounds']} FAIL rounds; {b['token_share']} % of "
+                     f"tokens, {b['time_share']} % of agent time")
     if run_usage is not None:
         u = run_usage
         lines.append(f"  usage: {u['invocations']} invocations, {u['fresh_tokens']} fresh tokens, {u['cache_read_tokens']} "

@@ -132,6 +132,18 @@ class CycleLimitsTests(unittest.TestCase):
         self.assertEqual(self.run_main(text, "check", "--next", "designer-delta")[0], 0)
         self.assertIn("analyst re-entries 7/6", self.run_main(text, "status")[1])
 
+    def test_two_architect_repairs_per_builder_halt(self):
+        runs = [("builder", "HALTED CLR-2", "Build S1", "WP-2"), ("architect", "COMPLETE", "Delta", "CLR-2")]
+        text = ledger(invocations=runs)
+        self.assertEqual(self.run_main(text, "check", "--next", "halt-delta")[0], 0)
+        text = ledger(invocations=runs + [("auditor", "COMPLETE", "Architecture Review", "delta"),
+                                          ("architect", "COMPLETE", "Delta", "AR-35")])
+        code, out = self.run_main(text, "check", "--next", "halt-delta")
+        self.assertEqual(code, 1, out)
+        self.assertIn("2/2 Architect repairs since the last Builder halt", out)
+        resumed = runs + [("builder", "COMPLETE", "Build S1 (Resume 1)", "WP-2"), ("architect", "COMPLETE", "Slice", "S2")]
+        self.assertEqual(self.run_main(ledger(invocations=resumed), "check", "--next", "halt-delta")[0], 0)   # no halt open
+
     def test_a_ledger_row_naming_no_gate_is_an_error(self):
         code, out = self.run_main(ledger(("review of slice two", "FAIL")), "check", "--next", "G2R")
         self.assertEqual(code, 2)

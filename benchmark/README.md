@@ -52,6 +52,11 @@ the overview and slice 1 reviewed, slice 1's tests red — the stage where every
 every kit change; score it with `--tier smoke` and compare it only with smoke results (standing, hours, fresh tokens).
 The **full** run (default, 120 decisions, Bootstrap and the feature cycle to Gate 3) is for release candidates.
 
+**Build-only runs.** To see the build, verify and audit stages without paying for the stages before them, clone a run
+repository at its Gate T PASS commit and start the runner on it with `resume`, `firstDecision` and `maxDecisions` 40,
+on the same kit version; the score's `build_stage` block (halts, re-passes, FAIL rounds and the share of tokens after
+the first Builder invocation) is information only until an accepted run has reached Gate 3.
+
 **Anchor fixture: `shelf`.** It runs for every release candidate, first; the other fixtures run only after the anchor
 finished, so every result has one like-for-like line. A second anchor run is optional and only states the spread.
 

@@ -15,11 +15,13 @@ It reads absd-project/working/cycle.md:
   Invocation log  a Builder row whose Reply status holds HALTED counts one halt; a Builder Build or Fix row (not a
                 Resume) counts one pass of the slice it names in its Mode or Brief cell (S2) — none: the cycle. An
                 Analyst or Designer row whose Mode says delta or apply, logged after the first row of a later stage
-                (Designer, Architect, Tester, Builder, Auditor), counts one re-entry of that artifact.
+                (Designer, Architect, Tester, Builder, Auditor), counts one re-entry of that artifact. Architect rows
+                between a Builder HALTED row and the next Builder row are that halt's blueprint repairs.
 
 Limits: 3 FAIL rounds per gate counter and slice (a split slice gets new ids, S2a and S2b, with fresh counters
 — the split itself is the convergence step, ABSD:ARCH-27) · 3 Builder passes per slice · 3 halts per cycle · 8 FAIL
-rounds per cycle in total · 6 re-entries per artifact (analysis, design) per cycle — G1 and GUX are refused past it.
+rounds per cycle in total · 6 re-entries per artifact (analysis, design) per cycle — G1 and GUX are refused past it ·
+2 Architect repairs per Builder halt (`--next halt-delta`): a gap two repairs did not close is split or deferred.
 A limit reached is never extended by another round of the same scope: the options are split (a slice), defer (to a
 later cycle), the user's written risk acceptance, or park (Mode P).
 
@@ -27,7 +29,8 @@ Usage:
   cycle_limits.py check --cycle <cycle.md> --next <G1|GUX|G2|G2R|GT|DQA|build|build-pass|analyst-delta|designer-delta>
                   [--slice S2]
     build: resume a halted Builder (the halt limit) · build-pass: start a new Build or Fix pass (the pass limit) ·
-    analyst-delta, designer-delta: re-enter the analysis or the design after a later stage started (re-entry limit)
+    analyst-delta, designer-delta: re-enter the analysis or the design after a later stage started (re-entry limit) ·
+    halt-delta: another Architect repair of the blueprint gap the last Builder halt named (2 per halt)
   cycle_limits.py status --cycle <cycle.md>
 Exit codes: 0 allowed (status: printed), 1 refused, 2 unreadable input.
 """
@@ -41,6 +44,7 @@ HALT_LIMIT = 3
 PASS_LIMIT = 3
 CYCLE_BUDGET = 8
 REENTRY_LIMIT = 6
+HALT_REPAIR_LIMIT = 2
 STAGES = ("analyst", "designer", "architect", "tester", "builder", "auditor")
 DELTA = re.compile(r"\b(delta|apply)\b", re.IGNORECASE)
 COUNTER = {"G1": "G1", "GUX": "GUX", "G2": "G2·2R", "G2R": "G2·2R", "GT": "GT", "DQA": "DQA", "G3": "G3"}
@@ -128,6 +132,7 @@ def counts(text: str) -> tuple[dict, int, int, dict, dict]:
     passes: dict = {}
     reentries = {"analyst": 0, "designer": 0}
     seen: set = set()
+    repairs = None          # Architect rows since the last Builder halt; None when no halt is open
     try:
         header, rows = section_rows(text, "Invocation log")
     except InputError:
@@ -142,8 +147,11 @@ def counts(text: str) -> tuple[dict, int, int, dict, dict]:
             reentries[agent] += 1
         if agent:
             seen.add(agent)
+        if agent == "architect" and repairs is not None:
+            repairs += 1
         if agent != "builder":
             continue
+        repairs = 0 if HALTED.search(cell(status_col)) else None
         if HALTED.search(cell(status_col)):
             halts += 1
         mode = cell(mode_col)
@@ -151,6 +159,7 @@ def counts(text: str) -> tuple[dict, int, int, dict, dict]:
             sliced = SLICE.search(mode) or SLICE.search(cell(brief_col))
             name = sliced.group(0) if sliced else ""
             passes[name] = passes.get(name, 0) + 1
+    reentries["halt_repairs"] = repairs if repairs is not None else 0
     return rounds, total, halts, passes, reentries
 
 
@@ -167,6 +176,13 @@ def check(text: str, step: str, slice_id: str) -> tuple[bool, str]:
         return False, (f"REFUSED {step}: the {what} was re-entered {reentries[artifact]} times after a later stage "
                        f"started (limit {REENTRY_LIMIT}) — batch the open points into one delta with one sign-off, "
                        "defer the requirement to a later cycle, the user's written risk acceptance, or park")
+    if step == "halt-delta":
+        used = reentries["halt_repairs"]
+        if used >= HALT_REPAIR_LIMIT:
+            return False, (f"REFUSED halt-delta: {used}/{HALT_REPAIR_LIMIT} Architect repairs since the last Builder halt "
+                           "did not let the Builder resume — split the slice, defer the work package, the user's "
+                           "written risk acceptance, or park")
+        return True, f"ALLOWED halt-delta: repair {used + 1} of {HALT_REPAIR_LIMIT} for the open halt"
     if step in ("analyst-delta", "designer-delta"):
         return True, f"ALLOWED {step}: {reentries[artifact]}/{REENTRY_LIMIT} re-entries"
     if step == "build-pass":
@@ -193,7 +209,9 @@ def check(text: str, step: str, slice_id: str) -> tuple[bool, str]:
 def status(text: str) -> str:
     rounds, total, halts, passes, reentries = counts(text)
     parts = [f"{label(key)} {n}/{ROUND_LIMIT}" for key, n in sorted(rounds.items())] or ["no FAIL round"]
-    parts += [f"{a} re-entries {n}/{REENTRY_LIMIT}" for a, n in sorted(reentries.items()) if n]
+    parts += [f"{a} re-entries {n}/{REENTRY_LIMIT}" for a, n in sorted(reentries.items()) if n and a != "halt_repairs"]
+    if reentries["halt_repairs"]:
+        parts.append(f"repairs of the open halt {reentries['halt_repairs']}/{HALT_REPAIR_LIMIT}")
     parts += [f"Builder passes{' ' + name if name else ''} {n}/{PASS_LIMIT}" for name, n in sorted(passes.items())]
     return " · ".join(parts) + f" · cycle FAIL rounds {total}/{CYCLE_BUDGET} · halts {halts}/{HALT_LIMIT}"
 
@@ -233,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     run = commands.add_parser("check", help="may this gate round or Builder resume start?")
     run.add_argument("--cycle", default="absd-project/working/cycle.md")
     run.add_argument("--next", required=True, choices=["G1", "GUX", "G2", "G2R", "GT", "DQA", "build", "build-pass",
-                                                   "analyst-delta", "designer-delta"])
+                                                   "analyst-delta", "designer-delta", "halt-delta"])
     run.add_argument("--slice", default="", help="the slice the round reviews (S2, S2a); omit for a whole-cycle gate")
     show = commands.add_parser("status", help="print every counter")
     show.add_argument("--cycle", default="absd-project/working/cycle.md")

@@ -406,10 +406,10 @@ for it (an amendment when an oracle changes).
 
 ## 7. Halts, conflicts, resume
 
-- **HALTED** (`clarification_needed.md`): halts +1; `cycle_limits.py check --next build` before resuming. Route each
-  CLR by its class, and only there: business → the user (D-n) → Analyst delta → G1; experience → Designer → GUX;
-  blueprint → architect · Delta of the halted slice → G2 → G2R on that delta (G1 and GUX are not re-passed unless
-  their artifact changed); re-bind → GT if TCs change (a new T-SHA link).
+- **HALTED** (`clarification_needed.md`): halts +1; `--next build` before resuming. Route each CLR by its class,
+  only there: business → the user (D-n) → Analyst delta → G1; experience → Designer → GUX;
+  blueprint → architect · Delta of the halted slice (`--next halt-delta` first, 2 per halt) → G2 → G2R on that delta
+  (G1, GUX re-pass only if their artifact changed); re-bind → GT if TCs change (a new T-SHA link).
   Confirm the Builder's paths are restored (tree clean; HEAD = the halt commit, production = last WP commit), then
   builder · Build resumes at the halted WP.
 - **TC-CONFLICT** → tester · Verify classifies (ABSD:ORACLE-8): product defect → TF → builder · Fix; obsolete oracle,
