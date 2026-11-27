@@ -3,6 +3,20 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.9.0 — 2026-11-27
+
+Less ceremony per small change (kit review 2026-11-27, problem 4). Ledger: LL-77.
+
+- ELIC-21: the owner's sign-off is needed at the first Gate 1 of a cycle and for a later Delta with a change no recorded
+  D-n stands behind; a Delta whose every change cites a recorded D-n passes Gate 1 on `gate1` alone.
+- Analyst: such a Delta runs the Catalogue apply in the same invocation, as its second commit; the wording of a message
+  with no behaviour change is Designer copy (a `design.md` copy key), never an owner question or AC text; an apply-only
+  Delta defaults operability gaps only — product decisions (scope, money, permission, time, retention, external facts)
+  stay blocking.
+- Manager Gate 1 checklist follows.
+- Why: Analyst and Designer delta chains took 41 % of the 3.0.0 shelf run; each wording revision cost 5–9 minutes and
+  three Manager turns.
+
 ## 3.8.0 — 2026-11-27
 
 The halt loop has a limit (kit review 2026-11-27, problem 7). Ledger: LL-77.

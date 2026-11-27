@@ -255,5 +255,6 @@ behaviour inventory (every Unknown and suspected bug) and records the dated sign
 Decisions; Gate 1 never passes on the Manager's own reading.
 - *Why:* missing requirements (LL-5, LL-18) and inherited behaviour (LL-6) passed a gate judged by the brief's author.
 - *Check:* brd Decisions holds the sign-off line; `cycle.md` links the gate1 trace output.
-- *Applies when:* every Gate 1 (Mode S: when catalogue entries change).
-- *Provenance:* LL-5, LL-6, LL-18 (KatenatsioTipster, 2026-10)
+- *Applies when:* the first Gate 1 of a cycle, and any later Delta with a change no recorded D-n stands behind (Mode S:
+  when catalogue entries change); a Delta whose every change cites a recorded D-n passes on `gate1` all ✓.
+- *Provenance:* LL-5, LL-6, LL-18 (KatenatsioTipster, 2026-10); LL-77 (kit review, 2026-11-27)

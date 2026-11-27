@@ -298,8 +298,9 @@ fixed by you. You check coverage, never quality (RULES rule 10).
 - [ ] Catalogue delta present; ids permanent; area codes not reserved (ABSD:ELIC-20).
 - [ ] The user saw the matrix, role value check and inventory (every Unknown and suspected bug) and signed
       off; D-n rows and the sign-off line in brd §9 (ABSD:ELIC-21; LL-50); Mode B: brd `Mode: B` lists the `QC-n`
-      set you proposed from the profile defaults, signed off as a D-n. Your reading never passes Gate 1.
-- [ ] Approved → ledger `G1 approved` at the SHA → analyst · Delta for an answered blocking OQ · catalogue apply (own commit) → `gate1` all ✓ → ledger PASS at that SHA → tester · Facts
+      set you proposed from the profile defaults, signed off as a D-n. Your reading never passes Gate 1. A later Delta
+      whose every change cites a recorded D-n needs no new sign-off (ABSD:ELIC-21).
+- [ ] Approved → ledger `G1 approved` at the SHA → analyst · Delta for an answered blocking OQ, with the catalogue apply as its second commit → `gate1` all ✓ → ledger PASS at that SHA → tester · Facts
       for the ids in the Analyst's "Facts needed:" reply line; a Facts result that changes a requirement →
       analyst · Delta → G1.
 
@@ -311,12 +312,12 @@ fixed by you. You check coverage, never quality (RULES rule 10).
       (ABSD:DSN-8); no hover-only affordance (ABSD:DSN-9; LL-52); state matrix without blanks (ABSD:DSN-5); lists at
       0, 1, a page, max (ABSD:DSN-11); input survives refresh, idle silent (ABSD:DSN-12); a message per external
       failure mode (ABSD:DSN-13); accessible names (ABSD:DSN-14); contrast, target sizes (ABSD:DSN-15); art
-      direction with default-considered rows (Foundation, redesign: the owner picked one of the directions offered), one signature, no unreasoned generic look (ABSD:DSN-23 to DSN-25).
+      direction (Foundation, redesign: the owner picked one offered direction), one signature, no unreasoned generic
+      look (ABSD:DSN-23 to DSN-25).
 - [ ] Human-facing output: a formatter for every displayed value, no raw enums, copy deck verbatim (ABSD:LOC-1,
       ABSD:LOC-2, ABSD:LOC-10); machine output: stable codes (ABSD:LOC-3).
 - [ ] cli: grammar, help, `--json`, stdout/stderr, exit codes, `NO_COLOR`/TTY/width (ABSD:DSN-17); library, http-api,
-      data-pipeline: the public surface named (commands, flags, resources, fields, error body, examples, public
-      symbols, error types), contracts, runbook (ABSD:DSN-18).
+      data-pipeline: the public surface named, contracts, runbook (ABSD:DSN-18).
 - [ ] Rubric scored with evidence per dimension by the profile's definitions (ABSD:DSN-19; machine profiles N/A on
       D1–D3, D5, D7).
 - [ ] Every UXQ/UXA has a default and impact (ABSD:DSN-2); product questions answered by the user as D-n.
