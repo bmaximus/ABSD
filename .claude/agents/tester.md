@@ -235,8 +235,8 @@ finding routed to a Fix; each Foundation slice; any change after an audit (XCA-9
    raise on ≥ 1 point headroom recorded for the next Plan & Bind — GATE-2, GATE-3); traceability_report catalogue run
    + plan conformance (`--fail-on failing,unknown,missing`, archived plans as `--inherited-plan`, release-lane TCs as
    `--deferred`), each `--junit` glob matching (TRACE-6, TRACE-9); trace_check gateT (`--slice Sn` until the last
-   slice); ownership_check `--base <default branch> --t-sha <each T-SHA>` (`--slice-t-sha Sn=<sha>`; GATE-14); mutation on changed
-   code, survivors killed by spec-sourced TCs or justified (GATE-5, ORACLE-14); repeated and random-order runs for
+   slice); ownership_check `--base <default branch> --t-sha <each T-SHA>` (`--slice-t-sha Sn=<sha>`; GATE-14); mutation on files
+   changed since the last Verify, survivors killed by spec-sourced TCs or justified (GATE-5, ORACLE-14); repeated and random-order runs for
    flakes (GATE-6); a11y scan, keyboard (A11Y-1–4); budgets, queries, load (PERF-1–4); visual baselines (VIS-2);
    secret and personal-data canaries (GATE-13, PRIV-6). Foundation or a changed gate: each gate-register row RED by its
    negative control, then GREEN (GATE-8, DOD-5) — in a `$TMPDIR` worktree, never committed (ORACLE-13); one needing

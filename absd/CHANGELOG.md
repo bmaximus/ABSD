@@ -3,6 +3,18 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.23.0 — 2026-11-30
+
+Faster verification by default (benchmark 3.22.0 speed findings; proposal benchmark-3.22.0-speed-2026-11-30). Ledger:
+LL-78.
+
+- GATE-5: mutation testing is incremental. Each slice's Verify (or each push) mutates only the production files
+  changed since the previous Verify; the Audit's Verify runs once on every line changed in the cycle; the whole
+  codebase still runs nightly. The survivor gate and the 100% money/time/access clause are unchanged.
+- TCQ-9: coverage and mutation tools' raw output is cleared before each run and after its report is written; the
+  existing temporary-directory check covers it.
+- Tester manual (Verify step 6) and the `TESTING.md` template follow GATE-5.
+
 ## 3.22.0 — 2026-11-27
 
 A stopped run says where it stood (kit review 2026-11-27, problem 14, the parts left out of 3.2.0). Ledger: LL-77.

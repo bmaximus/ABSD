@@ -16,7 +16,7 @@ tools: `absd/tooling/`. Thresholds and invocations are indexed in the Tester's `
 - [ ] Merged coverage of every production language ≥ floor, one `--reports` glob per language (GATE-3)
 - [ ] `--min-layer` floors on the money, time and access layers; floors rise on headroom (GATE-3)
 - [ ] Strict compile/type check, warnings as errors, lint, format, workflow/script lint, layer test: 0 findings (GATE-4)
-- [ ] Mutation: changed code ≥ threshold; 100% of money/time/access rules killed or negative-controlled (GATE-5)
+- [ ] Mutation: per Verify on its changes, cycle at Audit, ≥ threshold; 100% of money/time/access rules killed or negative-controlled (GATE-5)
 - [ ] Retries 0 (unit, component, integration, contract, setup), ≤ 1 (e2e); a pass-on-retry is a finding of the cycle owning the test (GATE-6, ESC-11)
 - [ ] No gate loosened without the user's approval recorded as a Gate T amendment (GATE-6)
 - [ ] Gate configuration lives in Tester-owned paths indexed in `TESTING.md` §2 (GATE-7)
@@ -92,11 +92,11 @@ projects inherit them; production code carries a suppression marker only where `
 - *Provenance:* industry baseline
 - Illustration: e.g. warnings-as-errors with nullable analysis (C#), `strict` (TypeScript), `mypy --strict` (Python); actionlint for workflows, shellcheck for scripts.
 
-**GATE-5** — Run mutation testing on the production lines changed in the cycle — per push or at the latest at Verify on
-the cycle HEAD, the whole codebase nightly — with a score threshold in `TESTING.md` (default ≥ 80% on changed code), and
+**GATE-5** — Mutate the production files changed since the last Verify at each Verify, the cycle's changes at the
+Audit's, the whole codebase nightly; a score threshold in `TESTING.md` (default ≥ 80% on changed code), and
 require 100% of mutants on lines implementing money, time and access rules killed or, where no mutant can express the
 fault, an explicit negative control per rule (ORACLE-13); equivalent mutants are recorded with a reason (ORACLE-14).
-The gate asserts on the tool's survivor list, never on its exit status alone (some tools exit 0 with survivors): it
+The gate asserts on the tool's survivor list, never on its exit status alone: it
 fails on a survivor missing from the Tester-owned equivalents record (one row per mutant: id, location, reason,
 reviewer) and on a stale row whose mutant no longer exists or no longer survives.
 - *Why:* coverage proves lines ran, not that an assertion notices them being wrong; a test that runs a calculation
@@ -109,7 +109,7 @@ reviewer) and on a stale row whose mutant no longer exists or no longer survives
   the Auditor injects ≥ 1 fault per such rule in a throwaway worktree outside the project (ORACLE-13) and sees a test
   fail (XCA-2).
 - *Applies when:* always; the 100% clause wherever money, time or access rules exist.
-- *Provenance:* industry baseline; LL-66 (ENR-14 acceptance of 2.2.0: tally, shelf, ledger fixtures, 2026-11-10); LL-68
+- *Provenance:* industry baseline; LL-78; LL-66 (ENR-14 acceptance of 2.2.0: tally, shelf, ledger fixtures, 2026-11-10); LL-68
 - Illustration: e.g. Stryker (C#, JavaScript), PIT (JVM), mutmut (Python), cargo-mutants (Rust).
 
 **GATE-6** — Set retries explicitly in every runner configuration: 0 for unit, component, integration and contract tests

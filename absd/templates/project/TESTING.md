@@ -38,7 +38,7 @@ evidence (`ABSD:STRAT-4`); turning an M into N/A needs an ADR that passed Gate 2
 | Backup → restore drill | | | | | | | release |
 | Post-deploy smoke + rollback | | | | | | | push (CI stack) + every deploy |
 | Regression (one test per escaped defect, at the level that should have caught it) | M | | | | | | push + nightly |
-| Mutation (changed code; money/time/access rules) | | | | | | | push or Verify + nightly |
+| Mutation (files changed since last Verify; money/time/access rules) | | | | | | | each Verify; whole cycle at Audit; nightly |
 | Characterization (`CHAR`, inherited behaviour) | | | | | | | Baseline, then push |
 | Exploratory (agent + human) | | | | | | | per cycle / release |
 
@@ -58,7 +58,7 @@ Plan gates (test-plan conformance, artifact coverage) run only with an active cy
 | Ownership + order | cycle branch: `absd/tooling/ownership_check.py --base <default branch> [--t-sha <first> --t-sha <next> …]`; default branch: `--range <before>..<after>` of the push (a range with no commits, as right after a merge, passes with a notice) | 0 errors; repaired commits (`ABSD-Repair`, GATE-18) are notices | `<workflow file:line>` | push | Tester |
 | Access & visibility completeness | <the matrix test> | 0 unruled operations | `<file:line>` | push | Tester |
 | Error signals in end-to-end | <the shared fixture> | 0 unexpected | `<file:line>` | push | Tester |
-| Mutation score | <tool> | <n>% on changed code; 100% of money/time/access rules | `<file:line>` | push or Verify | Tester |
+| Mutation score | <tool> | <n>% on changed code; 100% of money/time/access rules | `<file:line>` | each Verify (incremental) | Tester |
 | Flake policy | runner config | retries 0 (unit/component/integration/contract, setup), ≤ 1 (e2e); pass-on-retry = finding of the cycle owning the test (`ABSD:ESC-11`) | `<file:line>` | push | Tester |
 | Accessibility | <scanner> | 0 serious/critical | `<file:line>` | push | Tester |
 | Visual | <comparator> | tolerance per §5 | `<file:line>` | push | Tester |

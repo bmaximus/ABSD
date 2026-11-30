@@ -1,9 +1,9 @@
 # Test code — tests that prove what they claim
 
-Code **TCQ**. The quality of test code at every level and profile: integrity, names with ids, shape, builders, unique
-data, determinism, waiting, isolation, fixtures, diagnostics, outcome assertions, tested helpers, independence from
-production code, test-only seams, review checklist. Cases: VAR; expected values: ORACLE; harness: INTEG, E2E; retries
-and static checks: GATE; flakes as defects: ESC.
+Code **TCQ**. Test code quality at every level: integrity, names with ids, shape, builders, unique data, determinism,
+waiting, isolation, fixtures, diagnostics, outcome assertions, tested helpers, independence from production code,
+test-only seams, review. Cases: VAR; expected values: ORACLE; harness: INTEG, E2E; retries, static checks: GATE;
+flakes: ESC.
 
 ## Checklist
 
@@ -129,15 +129,16 @@ printed seed and every test repeated proves it (GATE-9); a test failing only the
 
 **TCQ-9** — Write every test to pass under parallel workers, even while its lane runs serially: ephemeral ports, a
 temporary directory per test, a store or tenant per worker (INTEG-3), no mutation of process-global state
-(environment variables, working directory, culture, static singletons, the system clock). A test that must own
-process-global state sits in a declared serial group with its reason in `TESTING.md`.
-Every temporary directory, file or process a test creates is removed in its teardown, also after a failure.
-- *Why:* a suite written for one worker hides coupling until someone speeds it up; leaked temporary directories
-  filled a disk (LL-72).
+(environment variables, working directory, culture, static singletons, the system clock). A test owning
+process-global state sits in a declared serial group, its reason in `TESTING.md`.
+Every temporary directory, file or process a test creates is removed in its teardown, also after a failure; raw
+coverage output after its report.
+- *Why:* a suite written for one worker hides coupling until someone speeds it up; leaked temp directories and
+  coverage dumps filled a disk.
 - *Check:* the nightly runs ≥ 2 workers (GATE-9); serial groups are listed with reasons; lint bans fixed ports; the
   test command fails when the suite leaves entries in the temporary directory.
 - *Applies when:* always.
-- *Provenance:* industry baseline; LL-72
+- *Provenance:* industry baseline; LL-72; LL-78
 
 **TCQ-10** — Give each shared fixture an explicit lifetime and owner: scope (test · class · worker · run), what it
 creates, what tests may change, and its teardown, which also runs after a failure. Expensive fixtures (host, store,
