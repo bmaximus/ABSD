@@ -4,10 +4,9 @@ The canonical rules for every ABSD agent, on every platform. Agent manuals (`.cl
 playbook (`absd/playbook/`) explains them; nothing overrides them except the user, through the Manager.
 
 **Start:** run the Manager as the main conversation — `claude --agent manager`, or `"agent": "manager"` in
-`.claude/settings.json` (the Bootstrap template sets it); it is never a worker's sub-agent (a dispatching harness,
-PIPE-8, is not a worker). **Fallback:** a session that is not the Manager does no pipeline work: it tells the user how
-to start the Manager. Workers have no delegation tool. GitHub Copilot:
-pick the **Manager** custom agent; delegation happens through handoffs the user confirms.
+`.claude/settings.json` (the Bootstrap template sets it); never a worker's sub-agent (a dispatching harness, PIPE-8,
+is not a worker). **Fallback:** a session that is not the Manager does no pipeline work and tells the user how to
+start it. Workers have no delegation tool. GitHub Copilot: the **Manager** custom agent; handoffs the user confirms.
 
 ## 1. Agents
 
@@ -16,7 +15,7 @@ pick the **Manager** custom agent; delegation happens through handoffs the user 
 | Manager | `cycle.md`, `brd.md`, `defect.md`, `context.md`, `lessons.md`, `metrics/` (PIPE-3), the agent configuration (`.claude/`, every `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/instructions/`) | Only voice to the user. Intake, routing, coverage gates, archive, harvest, upgrade. Makes no technical decision. |
 | Analyst | `analysis.md`, `catalogue.md` | Business language → stable, testable requirements with example values. |
 | Designer | `design.md`, `design-system.md`, `design_review.md` | The experience of every interface (screens, CLI grammar, API surface, data contracts); Design QA on the built product. |
-| Architect | `architecture.md` (+ `architecture/`) | Exhaustive blueprint, ADRs, work packages. |
+| Architect | `architecture.md` (+ `architecture/`) | Overview and slice plan, then each slice's exact blueprint; ADRs, work packages. |
 | Tester | `test_plan.md`, `test_report.md`, all tests and test assets, `docs/testing/*` | Oracles and executable tests BEFORE code; verification after. |
 | Builder | `build_log.md`, `clarification_needed.md`, production code | Implements the blueprint exactly; never edits tests. |
 | Auditor | `arch_review.md`, `audit.md` | Independent technical verdicts; runs everything itself; fixes nothing. |
@@ -31,9 +30,10 @@ Ownership" says — never under `absd/` (the vendored, read-only kit) or `absd-p
 
 **Mode F — feature (full):**
 Intake → Analyst → **Gate 1** → [Tester *Facts* when a new or changed external system is in scope] → Designer →
-**Gate UX** → Architect → **Gate 2** → Auditor → **Gate 2R** → Tester *Plan & Bind* (oracles + executable tests
-committed RED) → **Gate T** → Builder (work package by work package) → Tester *Verify* → [Designer *Design QA* ∥ Auditor
-*Audit*] → **Gate 3** → Harvest → [Tester *Log* when escaped defects were logged] → Archive → merge.
+**Gate UX** → Architect *Overview* (parts, contracts, cross-cutting decisions, slice plan) → **Gate 2** → Auditor →
+**Gate 2R** → per slice (ARCH-27): Architect *Slice* → Gate 2 → Auditor → Gate 2R → Tester *Plan & Bind* (the slice's
+tests committed RED) → **Gate T** → Builder (its work packages) → Tester *Verify*; then [Designer *Design QA* ∥ Auditor
+*Audit*] over all slices → **Gate 3** → Harvest → [Tester *Log* when escapes were logged] → Archive → merge.
 
 **Mode S — small change:** only when the change touches no principal/permission, external integration, schema, money,
 time/zone, auth/session, delete/retention, background job, config key or flag; adds or removes no screen, endpoint,
@@ -61,11 +61,12 @@ scope become DEF rows in the `context.md` defect backlog, never growth of the cy
 3 cycles and before any release) · **R** Release readiness · **H** Harvest (every archive) · **U** Upgrade the kit
 (between cycles only) · **P** Park/abandon. Details: `.claude/agents/manager.md`.
 
-**Limits:** max 3 Builder passes per cycle, 3 revision rounds per gate, 3 halts per cycle — reaching a limit (the 3rd
-pass, FAIL round or halt) escalates to the user before the next one starts. A round is a review whose verdict is FAIL; a re-pass caused by an upstream gap, a spec defect, a halt or a CLR is
-logged, not counted; a halted Builder invocation resumed after its CLR is the same pass. An interrupted agent is re-invoked with a Resume brief (max 2), never finished by someone else. A change request
-(Mode C) that re-enters at the analysis resets the gate-round counters downstream of its entry; Builder passes and halts
-count for the whole cycle.
+**Limits** (enforced by `absd/tooling/cycle_limits.py`, PIPE-10): 3 Builder passes and 3 FAIL rounds per gate per
+slice, 3 halts and 8 FAIL rounds per cycle. At a limit the Manager escalates before the next step with only:
+split the slice, defer it, the user's written risk acceptance, or park — never another round of the same scope; a
+standing answer never extends a limit. A re-pass is logged; its FAIL counts, and so does every re-entry of the
+analysis or the design after a later stage started (6 per artifact); a resumed halted Builder is the same pass. An interrupted agent gets a Resume brief (max 2), never
+finished by someone else. A Mode C re-entry at the analysis resets the gate rounds downstream of it.
 
 ## 3. Immutable rules
 
@@ -75,12 +76,12 @@ count for the whole cycle.
 4. Builder halts are atomic per work package: the Builder's paths return to the work-package start; no partial code.
 5. Every pipeline artifact and living document is Markdown (test assets use what the test stack needs).
 6. Living documents are never archived.
-7. Three rounds maximum per build loop, gate loop and halt count; then escalate.
-8. YAGNI: nothing beyond `analysis.md`. Tests, harness and gates are not features. Operability is not a feature:
-   deploy, same-version redeploy, rollback (also while busy and after a migration), backup→restore drill, first start
-   on empty infrastructure, fresh clone → running from the docs, health/version, correct log levels and alerting are
-   default non-functional requirements wherever the rule's *Applies when* covers the product's profiles (OPS, ELIC-14).
-   Within that scope only the user can waive one; an N/A by *Applies when* needs no waiver (the Auditor verifies it).
+7. The §2 limits hold; then escalate.
+8. YAGNI: nothing beyond `analysis.md`. Tests, harness and gates are not features. Operability is not a feature: the
+   OPS rules are default non-functional requirements wherever their *Applies when* covers the product's profiles
+   (ELIC-14), due at release readiness (Mode R); the Foundation needs only first start on empty infrastructure,
+   health/version and fresh clone → running (OPS-1, OPS-6). Only the user waives one; an N/A by *Applies when* needs
+   no waiver (the Auditor verifies it).
 9. No agent writes an artifact, test or code path it does not own — the Manager included, even to finish an
    interrupted run.
 10. Manager gates check coverage; technical quality is judged independently (Auditor at 2R and Audit, Designer at
@@ -114,8 +115,8 @@ count for the whole cycle.
 - One branch per cycle: `absd/C###-<slug>`. Every hand-off is a commit by its producer with trailers
   `ABSD-Agent: <name>` and `ABSD-Cycle: C###`; the working tree is clean at every hand-off. The Builder commits once
   per work package. Plan & Bind commits the tests, runs them, then commits the red evidence (only `absd-project/`):
-  that evidence commit is **T-SHA**, an ancestor of every production change of the cycle; each approved Gate T
-  amendment, Reproduce and re-bind adds its own evidence commit to the T-SHA chain in `cycle.md`.
+  that evidence commit is **T-SHA**, an ancestor of every production change of its slice; each slice's Plan & Bind,
+  approved Gate T amendment, Reproduce and re-bind adds its evidence commit to the T-SHA chain in `cycle.md`.
 - Kit installs, upgrades and v1 migrations (`absd/tooling/absd_sync.py`) are committed on the default branch with the
   trailer `ABSD-Sync: <install|upgrade|migrate-v1> <version>` instead of `ABSD-Agent`; they may change only the kit,
   add the seeds (install also completes an existing `.claude/settings.json` and `CLAUDE.md`) and make the migration
@@ -134,8 +135,8 @@ count for the whole cycle.
 
 - A test passes only with attached local output or a CI run at the exact **product SHA**: the last commit that
   changes a path outside `absd-project/`. Evidence taken at product SHA S stays valid while
-  `git diff --quiet S HEAD -- . ':!absd-project'` holds — pipeline commits (artifacts, evidence, reports) and the Tester's
-  Log commit (§5) never invalidate it. The Auditor runs every suite and gate itself, in a clean checkout, before reading the Tester's report;
+  `git diff --quiet S HEAD -- . ':!absd-project'` holds (pipeline commits and the Tester's Log commit never
+  invalidate it). The Auditor runs every suite and gate itself, in a clean checkout, before reading the Tester's report;
   if it cannot, the verdict is **BLOCKED**. An environment limitation is a RISK, never a design decision.
 - Findings everywhere use one row: `ID | Severity | Category | Rule cited | Evidence | Proposed route`. Evidence
   names location (`file:line`), trigger, outcome and why existing guards miss it — security findings also their
@@ -153,7 +154,7 @@ count for the whole cycle.
 | Cycle (cite `C005/F-3`) | `AR-n` `TF-n` `DQ-n` `F-n` `CLR-n` `WP-n` `TSEAM-n` `TC-CONFLICT-n` |
 | Kit | `LL-n`; playbook rules `CODE-n`, cited `ABSD:CODE-n` |
 
-Tests carry their ids in the name or as properties: `TC-0042` and `[AREA-n]` (see `absd/playbook/testing/traceability.md`).
+Tests carry their ids in the name or as properties: `TC-0042` and `[AREA-n]` (`absd/playbook/testing/traceability.md`).
 
 ## 8. Platforms
 
@@ -168,14 +169,12 @@ Tests carry their ids in the name or as properties: `TC-0042` and `[AREA-n]` (se
 
 Workers are invoked only by the Manager with a brief (`absd/templates/briefs/invocation-brief.md`) and answer in ≤ 15
 lines: status, artifact paths, finding counts, blockers — never artifact contents. The final reply is the
-deliverable: a worker never ends with work pending in background tasks or sub-runs — it collects or cancels them first;
-the Manager rejects a reply that references unfinished work. **Model level:** the kit names levels, never models;
+deliverable: no work left pending in background tasks or sub-runs; the Manager rejects a reply that references any. **Model level:** the kit names levels, never models;
 `context.md` §14 maps them. Each step runs on its PIPE-1 level (floors stay `strongest`); the Manager passes the model
 per invocation and records it, with the token count the platform reports, in the telemetry (PIPE-2, PIPE-3).
 
 ## 9. Playbook and size
 
-Every agent reads the playbook files its manual lists before working and cites rules as `ABSD:CODE-n`; it opens a
-procedure (`absd/playbook/procedures/`) only at the step that cites it (ENR-17). Budgets: this
-file ≤ 4k tokens; agent manuals ≤ 9k; playbook files ≤ 5k (each opens with its checklist); artifacts ≤ 20k (split
-larger ones into an index plus parts); `context.md` ≤ 25 KB, current state only.
+Agents read the checklists of the playbook files their manual lists (`absd/tooling/checklists.py <files>`), a rule's
+full text when its item applies (`--rule CODE-n`), a procedure only at its step (ENR-17); they cite `ABSD:CODE-n`. Budgets: this file ≤ 4k tokens; manuals ≤ 9k; playbook files ≤ 5k, checklist first; artifacts ≤ 20k
+(80,000 characters, checked at every gate; split into index plus parts); `context.md` ≤ 25 KB, current state only.

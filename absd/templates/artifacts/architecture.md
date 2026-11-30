@@ -15,7 +15,7 @@ Progress: [ ] inventory [ ] §0 [ ] §1–4 [ ] §5–10 [ ] §11–17 [ ] §18�
 | # | Kind (contradiction · gap · suspected bug · UNVERIFIED fact · assumption · design name not adoptable) | Source (id / §) | Statement | Owner | Blocking? | Implements decision | Status |
 |---|---|---|---|---|---|---|---|
 
-### 0.3 Routed items answered
+### 0.3 Routed items answered — this delta's items only; an answered row from an earlier delta leaves (its record is the arch_review resolution table, ARCH-28)
 | Item (C###/AR-n · TSEAM-n · CLR-n · F-n · DEF-n · CR-n) | Answer: fixed in § / contested by ADR-n | Sections changed | Commit |
 |---|---|---|---|
 
@@ -246,6 +246,11 @@ The context.md §3 format; first match wins; specific globs first; owners builde
 ## 19. Suppression markers (ARCH-23) — | File | Symbol | Rule | Reason | Expiry | — or "none"
 
 ## 20. Work packages (ARCH-24)
+### 20.0 Slice plan (ARCH-27) — written by the Overview; every requirement in scope in one row; S1 = walking skeleton; ≤ 6 WPs and one concern per slice; a slice depends only on earlier ones; a split keeps the parent id with a letter (S2a, S2b)
+| Slice | Name | Requirements (+ UJ, SCR, EXT ids) | WPs | Depends on | Status (planned / designed / built / deferred — §17 row) |
+|---|---|---|---|---|---|
+
+### 20.1 Work packages — the Overview lists the S1 rows; each Slice pass adds its own
 | WP | Purpose | Files (create / modify) | Generated migrations | Introduces (new symbols) | Depends on | Delivers (requirement / AC / operation ids) | Security (threat rows · sinks · secrets · model calls touched, or "none") |
 |---|---|---|---|---|---|---|---|
 

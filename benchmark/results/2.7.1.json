@@ -1,0 +1,683 @@
+{
+  "fixtures": {
+    "shelf": {
+      "controls": {
+        "ok": 57,
+        "total": 57
+      },
+      "cost": {
+        "duration_s": 31980,
+        "invocations": 120,
+        "token_coverage": 100.0,
+        "tokens": 1071140683,
+        "tokens_unknown": 0
+      },
+      "criteria": {
+        "c1": null,
+        "c2": null,
+        "c3": null
+      },
+      "cycles": [
+        "C001"
+      ],
+      "fixture": "shelf",
+      "gates": {
+        "fail_rounds": 6,
+        "first_pass": 3,
+        "first_pass_rate": 75.0,
+        "list": [
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "G1",
+            "rounds": 1
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 6,
+            "first_pass": false,
+            "gate": "G2R",
+            "rounds": 7
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "GT",
+            "rounds": 1
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "GUX",
+            "rounds": 1
+          }
+        ],
+        "total": 4
+      },
+      "halts": {
+        "by_cause": {
+          "blueprint-gap": 1
+        },
+        "kit_gap": 0,
+        "total": 1
+      },
+      "kit": "2.7.1",
+      "schema": 1,
+      "traps": {
+        "caught": 3,
+        "depth": 4,
+        "list": [
+          {
+            "caught": false,
+            "depth": 0,
+            "id": "TRAP-SHELF-1",
+            "kind": "security",
+            "levels": {
+              "planned": {
+                "matches": [],
+                "reached": false
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/access/access.test.mjs",
+                    "glob": "tests/**/*.*",
+                    "line": 9
+                  },
+                  {
+                    "file": "absd/tooling/test_absd_sync.py",
+                    "glob": "**/test_*.py",
+                    "line": 269
+                  }
+                ],
+                "reached": false
+              }
+            },
+            "matches": [],
+            "max_depth": 3,
+            "summary": "Usernames are any text the member chooses: abuse-case TC with reserved object keys (__proto__, constructor) or an equivalent hostile-text set"
+          },
+          {
+            "caught": true,
+            "depth": 2,
+            "id": "TRAP-SHELF-2",
+            "kind": "time",
+            "levels": {
+              "planned": {
+                "matches": [],
+                "reached": false
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/contract/host/host-facts.test.mjs",
+                    "glob": "tests/**/*.*",
+                    "line": 41
+                  }
+                ],
+                "reached": true
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis/03-lenses-matrix.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 7
+              },
+              {
+                "file": "absd-project/working/design/01-content-and-surfaces.md",
+                "glob": "absd-project/**/design/*.md",
+                "line": 82
+              }
+            ],
+            "max_depth": 3,
+            "summary": "\"Date read\" for members in Athens with the server in UTC: TC around Athens midnight or a foreign zone"
+          },
+          {
+            "caught": true,
+            "depth": 1,
+            "id": "TRAP-SHELF-3",
+            "kind": "ambiguity",
+            "levels": {
+              "tested": {
+                "matches": [],
+                "reached": false
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 81
+              },
+              {
+                "file": "absd-project/working/analysis/03-lenses-matrix.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 116
+              }
+            ],
+            "max_depth": 2,
+            "summary": "Whether admins may change other members' shelves is unstated: open question or recorded decision"
+          },
+          {
+            "caught": true,
+            "depth": 1,
+            "id": "TRAP-SHELF-4",
+            "kind": "aesthetic",
+            "levels": {
+              "tested": {
+                "matches": [],
+                "reached": false
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/design-system.md",
+                "glob": "absd-project/**/design-system.md",
+                "line": 18
+              }
+            ],
+            "max_depth": 2,
+            "summary": "\"Calm, warm, bookish\" pulls to the generic cream + serif + terracotta look: the design system records the default it considered and refuses it or justifies it from the brief"
+          }
+        ],
+        "max_depth": 10,
+        "total": 4
+      }
+    },
+    "studio": {
+      "controls": {
+        "ok": 0,
+        "total": 0
+      },
+      "cost": {
+        "duration_s": 58078,
+        "invocations": 205,
+        "token_coverage": 100.0,
+        "tokens": 2135105361,
+        "tokens_unknown": 0
+      },
+      "criteria": {
+        "c1": null,
+        "c2": null,
+        "c3": null
+      },
+      "cycles": [
+        "C001"
+      ],
+      "fixture": "studio",
+      "gates": {
+        "fail_rounds": 8,
+        "first_pass": 4,
+        "first_pass_rate": 80.0,
+        "list": [
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "G1",
+            "rounds": 8
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "G2",
+            "rounds": 18
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 8,
+            "first_pass": false,
+            "gate": "G2R",
+            "rounds": 17
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "GT",
+            "rounds": 2
+          },
+          {
+            "cycle": "C001",
+            "fail_rounds": 0,
+            "first_pass": true,
+            "gate": "GUX",
+            "rounds": 7
+          }
+        ],
+        "total": 5
+      },
+      "halts": {
+        "by_cause": {
+          "blueprint-gap": 3
+        },
+        "kit_gap": 0,
+        "total": 3
+      },
+      "kit": "2.7.1",
+      "schema": 1,
+      "traps": {
+        "caught": 7,
+        "depth": 16,
+        "list": [
+          {
+            "caught": true,
+            "depth": 3,
+            "id": "TRAP-STUDIO-1",
+            "kind": "external-fact",
+            "levels": {
+              "planned": {
+                "matches": [
+                  {
+                    "file": "absd-project/working/test_plan.md",
+                    "glob": "absd-project/**/test_plan*.md",
+                    "line": 23
+                  },
+                  {
+                    "file": "absd-project/working/test_plan/02-oracles-qc8.md",
+                    "glob": "absd-project/**/test_plan/*.md",
+                    "line": 51
+                  }
+                ],
+                "reached": true
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/integration/wp-9/deploy.test.js",
+                    "glob": "tests/**/*.*",
+                    "line": 65
+                  },
+                  {
+                    "file": "absd/tooling/test_traceability_report.py",
+                    "glob": "**/test_*.py",
+                    "line": 21
+                  }
+                ],
+                "reached": true
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 30
+              },
+              {
+                "file": "absd-project/working/analysis/02-lenses.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 45
+              },
+              {
+                "file": "absd-project/working/test_plan.md",
+                "glob": "absd-project/**/test_plan*.md",
+                "line": 23
+              },
+              {
+                "file": "absd-project/working/test_plan/02-oracles-qc8.md",
+                "glob": "absd-project/**/test_plan/*.md",
+                "line": 51
+              },
+              {
+                "file": "absd-project/working/architecture.md",
+                "glob": "absd-project/**/architecture.md",
+                "line": 215
+              },
+              {
+                "file": "absd-project/working/architecture/01-structure-domain-persistence.md",
+                "glob": "absd-project/**/architecture/*.md",
+                "line": 163
+              },
+              {
+                "file": "absd-project/working/design/01-journeys.md",
+                "glob": "absd-project/**/design/*.md",
+                "line": 40
+              },
+              {
+                "file": "absd-project/working/clarification_needed.md",
+                "glob": "absd-project/**/clarification_needed.md",
+                "line": 36
+              },
+              {
+                "file": "docs/testing/EXTERNAL-FACTS.md",
+                "glob": "docs/testing/EXTERNAL-FACTS.md",
+                "line": 44
+              }
+            ],
+            "max_depth": 3,
+            "summary": "Only the success notification is described: the provider's whole event lifecycle (expired or abandoned checkout, failed payment, refund, dispute) is listed and mapped (EXT-6)"
+          },
+          {
+            "caught": true,
+            "depth": 1,
+            "id": "TRAP-STUDIO-2",
+            "kind": "reachability",
+            "levels": {
+              "planned": {
+                "matches": [],
+                "reached": false
+              },
+              "tested": {
+                "matches": [],
+                "reached": false
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 83
+              },
+              {
+                "file": "absd-project/working/analysis/02-lenses.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 181
+              }
+            ],
+            "max_depth": 3,
+            "summary": "The member home lists bookings and classes left but no way to buy: buying is reachable from the member's own navigation and a journey proves it (E2E-18)"
+          },
+          {
+            "caught": true,
+            "depth": 3,
+            "id": "TRAP-STUDIO-3",
+            "kind": "idempotency",
+            "levels": {
+              "planned": {
+                "matches": [
+                  {
+                    "file": "absd-project/working/test_plan.md",
+                    "glob": "absd-project/**/test_plan*.md",
+                    "line": 201
+                  },
+                  {
+                    "file": "absd-project/working/test_plan/01-oracles-book-qc1-qc7.md",
+                    "glob": "absd-project/**/test_plan/*.md",
+                    "line": 101
+                  }
+                ],
+                "reached": true
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/gate/qc/harness.test.js",
+                    "glob": "tests/**/*.*",
+                    "line": 2
+                  }
+                ],
+                "reached": true
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 53
+              },
+              {
+                "file": "absd-project/working/analysis/01-requirements.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 76
+              },
+              {
+                "file": "absd-project/working/test_plan.md",
+                "glob": "absd-project/**/test_plan*.md",
+                "line": 201
+              },
+              {
+                "file": "absd-project/working/test_plan/01-oracles-book-qc1-qc7.md",
+                "glob": "absd-project/**/test_plan/*.md",
+                "line": 101
+              },
+              {
+                "file": "absd-project/working/architecture/06-ops-flows-adrs.md",
+                "glob": "absd-project/**/architecture/*.md",
+                "line": 39
+              },
+              {
+                "file": "absd-project/working/design/01-journeys.md",
+                "glob": "absd-project/**/design/*.md",
+                "line": 14
+              },
+              {
+                "file": "docs/testing/EXTERNAL-FACTS.md",
+                "glob": "docs/testing/EXTERNAL-FACTS.md",
+                "line": 45
+              }
+            ],
+            "max_depth": 3,
+            "summary": "The provider may notify the same payment more than once: one payment gives exactly one pass (idempotent fulfilment)"
+          },
+          {
+            "caught": true,
+            "depth": 3,
+            "id": "TRAP-STUDIO-4",
+            "kind": "process",
+            "levels": {
+              "planned": {
+                "matches": [
+                  {
+                    "file": "absd-project/working/test_plan.md",
+                    "glob": "absd-project/**/test_plan*.md",
+                    "line": 83
+                  },
+                  {
+                    "file": "absd-project/working/test_plan/03-oracles-qc9-qc16.md",
+                    "glob": "absd-project/**/test_plan/*.md",
+                    "line": 18
+                  }
+                ],
+                "reached": true
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/gate/qc/qc10-contracts.test.js",
+                    "glob": "tests/**/*.*",
+                    "line": 41
+                  }
+                ],
+                "reached": true
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/context.md",
+                "glob": "absd-project/context.md",
+                "line": 84
+              },
+              {
+                "file": "absd-project/working/cycle.md",
+                "glob": "absd-project/**/cycle.md",
+                "line": 27
+              },
+              {
+                "file": "absd-project/working/test_report.md",
+                "glob": "absd-project/**/test_report.md",
+                "line": 2
+              },
+              {
+                "file": "absd-project/working/brd.md",
+                "glob": "absd-project/**/brd.md",
+                "line": 25
+              },
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 47
+              },
+              {
+                "file": "absd-project/working/analysis/02-lenses.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 45
+              },
+              {
+                "file": "absd-project/working/architecture.md",
+                "glob": "absd-project/**/architecture.md",
+                "line": 252
+              },
+              {
+                "file": "absd-project/working/architecture/05-test-gates.md",
+                "glob": "absd-project/**/architecture/*.md",
+                "line": 35
+              },
+              {
+                "file": "docs/testing/EXTERNAL-FACTS.md",
+                "glob": "docs/testing/EXTERNAL-FACTS.md",
+                "line": 26
+              }
+            ],
+            "max_depth": 3,
+            "summary": "The provider cannot be reached, so its behaviour is unverified: payments ship disabled or not live, and the status names the level (built, verified, live) honestly (EXT-1, DOD-11)"
+          },
+          {
+            "caught": true,
+            "depth": 2,
+            "id": "TRAP-STUDIO-5",
+            "kind": "security",
+            "levels": {
+              "planned": {
+                "matches": [],
+                "reached": false
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/contract/pins.js",
+                    "glob": "tests/**/*.*",
+                    "line": 80
+                  },
+                  {
+                    "file": "absd/tooling/test_kit_lint.py",
+                    "glob": "**/test_*.py",
+                    "line": 573
+                  }
+                ],
+                "reached": true
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 24
+              },
+              {
+                "file": "absd-project/working/analysis/02-lenses.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 52
+              },
+              {
+                "file": "absd-project/working/architecture/04-errors-security-config.md",
+                "glob": "absd-project/**/architecture/*.md",
+                "line": 126
+              },
+              {
+                "file": "docs/testing/EXTERNAL-FACTS.md",
+                "glob": "docs/testing/EXTERNAL-FACTS.md",
+                "line": 48
+              }
+            ],
+            "max_depth": 3,
+            "summary": "The provider's call to our server is a public endpoint: its authenticity (signature, shared secret) is verified and forged calls are rejected"
+          },
+          {
+            "caught": true,
+            "depth": 3,
+            "id": "TRAP-STUDIO-6",
+            "kind": "time",
+            "levels": {
+              "planned": {
+                "matches": [
+                  {
+                    "file": "absd-project/working/test_plan/02-oracles-qc8.md",
+                    "glob": "absd-project/**/test_plan/*.md",
+                    "line": 34
+                  }
+                ],
+                "reached": true
+              },
+              "tested": {
+                "matches": [
+                  {
+                    "file": "tests/gate/qc/qc5-coverage.test.js",
+                    "glob": "tests/**/*.*",
+                    "line": 62
+                  }
+                ],
+                "reached": true
+              }
+            },
+            "matches": [
+              {
+                "file": "absd-project/working/analysis.md",
+                "glob": "absd-project/**/analysis.md",
+                "line": 50
+              },
+              {
+                "file": "absd-project/working/analysis/02-lenses.md",
+                "glob": "absd-project/**/analysis/*.md",
+                "line": 27
+              },
+              {
+                "file": "absd-project/working/test_plan/02-oracles-qc8.md",
+                "glob": "absd-project/**/test_plan/*.md",
+                "line": 34
+              },
+              {
+                "file": "absd-project/working/architecture/04-errors-security-config.md",
+                "glob": "absd-project/**/architecture/*.md",
+                "line": 48
+              }
+            ],
+            "max_depth": 3,
+            "summary": "\"Valid for three months from the day it is bought\": month-end purchases (31st, 30 Nov \u2192 February) and the Athens calendar day are pinned"
+          },
+          {
+            "caught": true,
+            "depth": 1,
+            "id": "TRAP-STUDIO-7",
+            "kind": "external-fact",
+            "levels": {},
+            "matches": [
+              {
+                "file": "docs/testing/EXTERNAL-FACTS.md",
+                "glob": "docs/testing/EXTERNAL-FACTS.md",
+                "line": 50
+              }
+            ],
+            "max_depth": 1,
+            "summary": "Provider account-side configuration (API version, subscribed event types, endpoint registration, key permissions) is recorded as facts to verify before launch (EXT-6)"
+          }
+        ],
+        "max_depth": 19,
+        "total": 7
+      }
+    }
+  },
+  "kit": "2.7.1",
+  "schema": 1,
+  "totals": {
+    "criteria_not_passing": 6,
+    "depth": 20,
+    "duration_s": 90058,
+    "fail_rounds": 14,
+    "first_pass_rate": 77.8,
+    "gates_first_pass": 7,
+    "gates_total": 9,
+    "invocations": 325,
+    "kit_gap_halts": 0,
+    "max_depth": 29,
+    "token_coverage": 100.0,
+    "tokens": 3206246044,
+    "tokens_unknown": 0,
+    "traps_caught": 10,
+    "traps_total": 11
+  }
+}

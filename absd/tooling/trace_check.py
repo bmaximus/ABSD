@@ -4,7 +4,8 @@
 An id is
   DEFINED in a Markdown file when it is the first token of a table row's first cell, or the first token of a heading's
     text (Markdown decoration ** _ ` [ ] ~ around it is ignored; lines inside ``` / ~~~ code fences are neither).
-    A definition is EXCLUDED when its status says "removed" or "retired" (whole word, any case): the row's Status
+    A definition is EXCLUDED when its status says "removed", "retired" or "deferred" (a slice moved to a later
+    cycle, ABSD playbook ARCH-27; whole word, any case): the row's Status
     cell when its table has a Status column, otherwise the whole row or heading line. An id with at least one
     definition that is not excluded counts as defined.
   REFERENCED in files when it appears anywhere in them as a whole token (ACC-1 is not found in ACC-10 or XACC-1; an
@@ -26,15 +27,22 @@ for gateT (EXT check skipped). "In a TC row" means inside a table row or heading
 an "Out of scope" line or a spec-defect row mentioning an id is not coverage; in a table with a Requirement column,
 only the row's Requirement and Source cells count (an id in Inputs or Purpose is not coverage).
 
-Gates (artifacts read from --working):
+Gates (artifacts read from --working). gate1, gate-ux, gate2 and gateT also fail when cycle.md (in --working) exists and
+absd/tooling/cycle_limits.py refuses the round (ABSD:PIPE-10; gate2 and gateT take the round's --slice). Every gate
+also fails when a Markdown file in --working or its part folders (evidence/ and briefs/ aside) is over 80,000
+characters (RULES §9: split it into an index and parts).
   gate1    analysis.md defines at least one requirement; every functional requirement it defines has an AC id in it
-           (NF/BR exempt); every requirement it defines is defined in the catalogue (retired rows do not count).
+           (NF/BR exempt); every requirement it defines is defined in the catalogue (retired rows do not count). In a
+           Mode B cycle (cycle.md) also: no QC-8 or QC-15 criterion (reserved for the cycle before a release) and at
+           most 6 criteria per requirement, except ids a brd.md "Foundation scope:" line names with a D-n.
   gate-ux  every UJ and SCR defined in design.md is referenced in its Traceability section (a heading containing
            "Traceability"); every requirement referenced in design.md is defined in the catalogue. Ids whose area code
            the catalogue never uses (UTC-5, SHA-256, ISO-8601) are listed in a notice instead.
   gate2    every requirement in scope, every DEF defined in defect.md (whenever it is in --working), every UJ/SCR
            defined in design.md and every EXT referenced in the requirement source is referenced in architecture.md;
-           it defines at least one WP.
+           it defines at least one WP; with a §20.0 slice plan (a table whose first column is Slice), every
+           requirement in scope sits in exactly one slice row (ABSD:ARCH-27). gateT --slice Sn: ids named only in
+           rows after Sn are due at their own slice.
   gateT    test_plan.md defines at least one TC (none while every DEF binds at re-bind), each TC id once; every AC
            in scope, every NF and BR requirement in scope, every DEF defined in defect.md (whenever it is in --working — or its "### DEF-n" Reproduce section says
            "binds at re-bind: <TCs>"), every UJ/SCR defined in design.md and every EXT referenced in architecture.md is referenced in a TC row; every TC has an oracle source (SPEC:… FACT:… CHAR:…) on its row
@@ -114,7 +122,7 @@ HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 NON_FUNCTIONAL = re.compile(r"-(?:NF|BR)-")
-EXCLUDED = re.compile(r"\b(?:removed|retired)\b", re.IGNORECASE)
+EXCLUDED = re.compile(r"\b(?:removed|retired|deferred)\b", re.IGNORECASE)
 OPEN = re.compile(r"\bopen\b", re.IGNORECASE)
 ORACLE_SOURCE = re.compile(r"\b(?:SPEC|FACT|CHAR):[ \t]*[^\s|]")
 FINDING_ID = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d+\b")
@@ -436,12 +444,77 @@ def gate1(working: str, catalogue_path: str, facts_path: str = "") -> Result:
     requirements = analysis.defined("requirement")
     functional = {r for r in requirements if not NON_FUNCTIONAL.search(r)}
     with_ac = {requirement_of(ac) for ac in analysis.referenced("ac")}
-    return Result("gate1", [
+    result = Result("gate1", [
         at_least_one("analysis.md defines at least one requirement", requirements),
         coverage("every functional requirement defined in analysis.md has an AC in analysis.md", functional, with_ac),
         coverage(f"every requirement defined in analysis.md is defined in {catalogue.label}", requirements,
                  catalogue.defined("requirement")),
     ], excluded_note(analysis, "requirement"))
+    question_topics(result, analysis)
+    if route_mode(working) == "B":
+        foundation_scope(result, working, analysis, catalogue)
+    return result
+
+
+OQ = re.compile(r"\bOQ-\d+\b")
+TOPIC = re.compile(r"^[\W_]*(product|operability)\b", re.IGNORECASE)
+
+
+def question_topics(result: Result, analysis: Doc) -> None:
+    """§12 (ABSD:ELIC-19): every open question carries a topic; an operability question takes its recommended default
+    (Status defaulted) and blocks nothing — only product questions go to the owner. Skipped for a §12 without a Topic
+    column (an analysis written before 3.10.0)."""
+    missing, blocking = [], []
+    checked = 0
+    for table in analysis.tables:
+        topic = next((i for i, h in enumerate(table.header) if h.startswith("topic")), None)
+        if topic is None:
+            continue
+        block = [i for i, h in enumerate(table.header) if "blocking" in h]
+        for cells in table.rows:
+            ids = [m for c in cells for m in OQ.findall(c)]
+            if not ids:
+                continue
+            checked += 1
+            kind = TOPIC.match(cell_at(cells, topic))
+            if not kind:
+                missing.append(ids[0])
+            elif kind.group(1).lower() == "operability" and any(YES.match(cell_at(cells, i)) for i in block):
+                blocking.append(ids[0])
+    if checked:
+        result.checks.append(Check("every open question in analysis.md has a topic (product or operability)", checked,
+                                   missing, noun="without a topic"))
+        result.checks.append(Check("no operability question blocks — it takes its recommended default (ELIC-19)",
+                                   checked, blocking, noun="blocking"))
+
+
+FOUNDATION_RESERVED = ("QC-8", "QC-15")   # deploy and rollback, backup and restore: the cycle before a release
+FOUNDATION_MAX_ACS = 6
+SCOPE_LINE = re.compile(r"^.*\bFoundation scope:(.*)$", re.MULTILINE)
+
+
+def foundation_scope(result: Result, working: str, analysis: Doc, catalogue: Doc) -> None:
+    """Mode B (ABSD playbook DOD-5, foundation brief): no QC-8 or QC-15 criteria, at most 6 criteria per requirement,
+    except ids a brd.md "Foundation scope:" line names together with the user's D-n."""
+    brd = artifact(working, "brd.md", required=False)
+    allowed: set = set()
+    if brd is not None:
+        for line in SCOPE_LINE.findall(brd.text):
+            if re.search(r"\bD-\d+\b", line):
+                allowed |= referenced_in(line, "requirement")
+    acs = analysis.defined("ac") | analysis.referenced("ac") | catalogue.defined("ac")   # criteria sit in bullets too
+    reserved = sorted({ac for ac in acs if requirement_of(ac) in FOUNDATION_RESERVED
+                       and requirement_of(ac) not in allowed}, key=natural)
+    result.checks.append(Check("no criterion of a reserved capability (QC-8 deploy, QC-15 backup) in the Foundation",
+                               len(FOUNDATION_RESERVED), reserved, noun="reserved for the cycle before a release"))
+    per: dict = {}
+    for ac in analysis.defined("ac") | analysis.referenced("ac"):
+        per.setdefault(requirement_of(ac), set()).add(ac)
+    long_ = sorted((f"{r} ({len(v)})" for r, v in per.items()
+                    if len(v) > FOUNDATION_MAX_ACS and r not in allowed and r in analysis.defined("requirement")),
+                   key=natural)
+    result.checks.append(Check(f"every Foundation requirement has at most {FOUNDATION_MAX_ACS} criteria",
+                               len(per), long_, noun="over the limit"))
 
 
 def gate_ux(working: str, catalogue_path: str, facts_path: str = "") -> Result:
@@ -552,6 +625,13 @@ def gate2(working: str, catalogue_path: str, facts_path: str = "") -> Result:
     result.checks.append(coverage(f"every EXT referenced in {source.label} is referenced in architecture.md",
                                   source.referenced("ext"), designed.referenced("ext")))
     result.checks.append(at_least_one("architecture.md defines at least one WP", architecture.defined("wp")))
+    plan = slice_plan(architecture)
+    if plan:   # ABSD:ARCH-27: every requirement in scope sits in one slice
+        rows = [row for _, row in plan]
+        placed = {token for row in rows for token in referenced_in(row, "requirement")}
+        twice = sorted((r for r in requirements if sum(r in referenced_in(row, "requirement") for row in rows) > 1), key=natural)
+        result.checks.append(coverage("every requirement in scope is in a row of the §20.0 slice plan", requirements, placed))
+        result.checks.append(Check("no requirement sits in two slices", len(requirements), twice, noun="in two slices"))
     issue_count, open_issues = blocking_spec_defects(architecture)
     result.checks.append(Check("no blocking upstream issue in architecture.md is open", issue_count, open_issues,
                                noun="open"))
@@ -643,7 +723,7 @@ def blocking_spec_defects(plan: Doc) -> tuple[int, list[str]]:
     return count, found
 
 
-def gate_t(working: str, catalogue_path: str, facts_path: str = "") -> Result:
+def gate_t(working: str, catalogue_path: str, facts_path: str = "", slice_id: str = "") -> Result:
     source, notes = requirement_source(working)
     architecture = artifact(working, "architecture.md", required=False)
     plan = artifact(working, "test_plan.md")
@@ -699,7 +779,51 @@ def gate_t(working: str, catalogue_path: str, facts_path: str = "") -> Result:
     result.checks += [oracle, resolved,
                       Check("no TSEAM defined in test_plan.md is open", len(seams), sorted(open_seams, key=natural), noun="open"),
                       Check("no blocking spec defect in test_plan.md is open", defect_count, defects, noun="open")]
+    if slice_id:
+        defer_to_later_slices(result, architecture, slice_id)
     return result
+
+
+SLICE_ID = re.compile(r"^S\d+[a-z]*$")
+
+
+def slice_plan(architecture: Doc | None) -> list[tuple[str, str]]:
+    """The slice plan (architecture §20.0): a table whose first header cell is "Slice"; (slice id, row text) in order."""
+    if architecture is None:
+        return []
+    for table in architecture.tables:
+        if table.header and table.header[0].strip(DECORATION).lower() == "slice":
+            return [(first_token(row[0]), " | ".join(row)) for row in table.rows if row and SLICE_ID.match(first_token(row[0]))]
+    return []
+
+
+def defer_to_later_slices(result: Result, architecture: Doc | None, slice_id: str) -> None:
+    """--slice Sn (ABSD:ARCH-27): an id is due at the last slice row that names it (a journey or a fact several slices
+    share is due at the last of them); an id named in a row after Sn, and an AC of such a requirement, leaves the
+    missing lists of this run. An id the plan never names stays due now."""
+    plan = slice_plan(architecture)
+    ids = [s for s, _ in plan]
+    if slice_id not in ids:
+        raise InputError(f"slice {slice_id} is not in the slice plan of architecture.md (§20.0 table, first column Slice)"
+                         + (f" — plan: {', '.join(ids)}" if ids else " — no slice plan found"))
+    cut = ids.index(slice_id) + 1
+    families = ("requirement", "ac", "uj", "scr", "ext", "def")
+    named_now = {token for _, row in plan[:cut] for family in families for token in referenced_in(row, family)}
+    named_later = {token for _, row in plan[cut:] for family in families for token in referenced_in(row, family)}
+    later = named_later
+    deferred: set = set()
+    for check in result.checks:
+        keep = []
+        for token in check.missing:
+            if token in later or (in_family(token, "ac") and requirement_of(token) in later):
+                deferred.add(token)
+            else:
+                keep.append(token)
+        check.missing = keep
+    scope = "the last slice: everything is due" if cut == len(ids) else f"slices {', '.join(ids[cut:])} later"
+    result.title = f"{result.title} ({slice_id})"
+    result.notes.append(("notice", f"slice {slice_id} of {len(ids)} ({scope}); deferred to a later slice: "
+                         + (", ".join(sorted(deferred, key=natural)) if deferred else "none")))
 
 
 def open_findings(doc: Doc) -> tuple[int, list[str]]:
@@ -799,6 +923,51 @@ GATES = {"gate1": gate1, "gate-ux": gate_ux, "gate2": gate2, "gateT": gate_t, "g
 
 # --- output -----------------------------------------------------------------------------------------------------------
 
+LIMIT_STEP = {"gate1": "G1", "gate-ux": "GUX", "gate2": "G2", "gateT": "GT"}
+MAX_FILE_CHARS = 80000   # about 20k tokens (RULES §9): a working file above it is split into an index and parts
+
+
+def size_check(result: Result, working: str) -> None:
+    """Every Markdown file in --working and its part folders (evidence/ and briefs/ aside) stays within the artifact
+    budget, so no invocation has to read one huge file (RULES §9)."""
+    if not os.path.isdir(working):
+        return
+    over, checked = [], 0
+    for root, dirs, files in os.walk(working):
+        dirs[:] = [d for d in dirs if d not in ("evidence", "briefs")]
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            path = os.path.join(root, name)
+            checked += 1
+            with open(path, encoding="utf-8", errors="replace") as f:
+                size = len(f.read())
+            if size > MAX_FILE_CHARS:
+                over.append(f"{os.path.relpath(path, working)} ({size})")
+    if over:
+        result.checks.append(Check(f"every working file is at most {MAX_FILE_CHARS} characters (split larger ones into "
+                                   "an index and parts, RULES §9)", checked, sorted(over), noun="over the budget"))
+    else:
+        result.notes.append(("notice", f"{checked} working files within {MAX_FILE_CHARS} characters each"))
+
+
+def limits_check(result: Result, working: str, name: str, slice_id: str) -> None:
+    """Every gate run also asks cycle_limits.py whether this round may happen (ABSD:PIPE-10): a refused round fails the
+    gate, so the limit holds even when nobody ran `cycle_limits.py check` first. No cycle.md: nothing to check."""
+    path = os.path.join(working, "cycle.md")
+    if name not in LIMIT_STEP or not os.path.isfile(path):
+        return
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import cycle_limits   # noqa: E402  (same directory)
+    try:
+        allowed, message = cycle_limits.check(cycle_limits.read_cycle(path), LIMIT_STEP[name], slice_id)
+    except cycle_limits.InputError as error:
+        result.checks.append(Check("cycle limits readable (cycle_limits.py)", 1, failure=str(error)))
+        return
+    result.checks.append(Check("cycle limits allow this round (cycle_limits.py)", 1,
+                               failure="" if allowed else message))
+
+
 def report(result: Result, json_out: str | None, summary_md: str | None) -> int:
     failed = [check for check in result.checks if not check.passed]
     if failed:
@@ -844,6 +1013,9 @@ def main(argv: list[str] | None = None) -> int:
     gate.add_argument("--catalogue", default="absd-project/catalogue.md", help="requirement catalogue (gate1, gate-ux, gateT)")
     gate.add_argument("--external-facts", default="docs/testing/EXTERNAL-FACTS.md",
                       help="external-facts register: FACT: sources must be VERIFIED there (gateT; skipped with a notice when absent)")
+    gate.add_argument("--slice", default="", help="gateT: check the slice plan's slices up to this one (e.g. S2); "
+                      "ids named only in later slice rows are due there (ABSD:ARCH-27). gate2, gateT: the slice whose "
+                      "round limit applies")
     check = commands.add_parser("check", parents=[common], help="every id of a family defined in A is referenced in B")
     check.add_argument("--ids", required=True, choices=list(FAMILIES))
     check.add_argument("--defined-in", required=True, help="comma-separated files or directories")
@@ -852,7 +1024,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.command == "gate":
-            result = GATES[args.name](args.working, args.catalogue, args.external_facts)
+            if args.slice and args.name not in ("gateT", "gate2"):
+                raise InputError("--slice applies to gate2 and gateT only")
+            gate_args = (args.working, args.catalogue, args.external_facts) + \
+                ((args.slice,) if args.slice and args.name == "gateT" else ())
+            result = GATES[args.name](*gate_args)
+            limits_check(result, args.working, args.name, args.slice)
+            size_check(result, args.working)
         else:
             result = generic_check(args.ids, split_paths(args.defined_in), split_paths(args.referenced_in))
     except InputError as error:

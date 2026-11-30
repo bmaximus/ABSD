@@ -1,17 +1,22 @@
 export const meta = {
   name: 'absd-benchmark',
   description: 'ABSD benchmark: each fixture run through Bootstrap and one feature cycle, one sub-agent per role step (PIPE-8)',
-  whenToUse: 'Kit acceptance (ENR-14 / PIPE-6): args {fixtures: [{name, repo, brief}], models: {strongest, second, balanced, fast}, maxDecisions, resume?, firstDecision?}',
+  whenToUse: 'Kit acceptance (ENR-14 / PIPE-6): args {fixtures: [{name, repo, brief}], models: {strongest, second, balanced, fast}, tier?: "full"|"smoke", maxDecisions?, stopAtGate?, resume?, firstDecision?}',
   phases: [{ title: 'Run', detail: 'Manager decides, the harness dispatches each worker on its mapped model' }],
 }
 
 // A dispatching harness (ABSD playbook PIPE-8): it decides nothing. Each Manager invocation ends with one decision;
 // the harness runs exactly the workers it names on the model its level maps to and hands the replies back.
-// Labels carry fixture|cycle|agent|step|level|model|n so benchmark/usage.py can record each invocation's
-// platform-reported tokens into the fixture's telemetry after the run.
+// Labels carry fixture|cycle|agent|step|level|model|n so benchmark/usage.py can read each invocation's
+// platform-reported tokens at every scoring (score.py --run-dir), also for a run that stopped.
 const fixtures = args.fixtures
 const M = args.models
-const MAX = args.maxDecisions || 120
+// Tiers: "full" (default) runs Bootstrap and the feature cycle to Gate 3 within 120 Manager decisions; "smoke" runs
+// one fixture within 40 decisions and stops as soon as the Manager reports the named gate passed (default the first
+// Gate T: requirements, design, overview and slice 1 reviewed, slice 1's tests red) — the cheap check for a kit change.
+const TIER = args.tier || 'full'
+const MAX = args.maxDecisions || (TIER === 'smoke' ? 40 : 120)
+const STOP_AT = args.stopAtGate || (TIER === 'smoke' ? 'GT' : null)
 const WORKERS = ['analyst', 'designer', 'architect', 'tester', 'builder', 'auditor']
 const STEPS = ['brd', 'analysis', 'facts', 'design', 'design-system', 'architecture', 'arch-review', 'catalogue-apply',
   'plan-bind', 'build', 'fix', 'verify', 'design-qa', 'audit', 'second-audit', 'reproduce', 'baseline', 'log',
@@ -37,6 +42,7 @@ const DECISION = {
       },
     },
     question: { type: 'string', description: 'ask_owner: the question, verbatim' },
+    gate_passed: { type: 'string', description: 'a gate this invocation recorded as PASS in the gate ledger, as written there (G1, GUX, G2, G2R, GT, G3, with ·Sn for a slice) — else empty' },
     summary: { type: 'string', description: 'one line: what you did and why this decision' },
   },
   required: ['action', 'cycle', 'manager_step', 'summary'],
@@ -66,8 +72,9 @@ Run every command from that directory (cd ${fx.repo} first); every path below is
 
 A dispatching harness runs this pipeline (ABSD playbook PIPE-8; absd/RULES.md §8): you cannot start sub-agents and you
 cannot talk to the owner directly. Each of your invocations does the Manager's own work — intake, routing, briefs,
-gates, records, harvest, archive, merge — starting from absd-project/working/cycle.md and absd-project/context.md
-(nothing else carries state between your invocations), and ENDS with exactly one decision:
+gates, records, harvest, archive, merge — starting from the output of python3 absd/tooling/cycle_log.py status (the
+state in absd-project/working/cycle.md; it does not exist before Bootstrap opens the cycle) and
+absd-project/context.md (nothing else carries state between your invocations), and ENDS with exactly one decision:
 - delegate: one worker (or two in parallel only for Design QA ∥ Audit) with its step, its level (PIPE-1 and
   context.md §14) and the path of the invocation brief you wrote and committed. Commit the cycle.md Route row and the
   brief BEFORE you decide. The harness runs the worker on the model its level maps to and returns its reply to you.
@@ -103,9 +110,17 @@ Manager of your software team asks:
 ${question}
 
 Answer only from the brief: its facts and its "Standing answers". If the brief settles it, answer as the owner would,
-briefly, and set covered=true. If it does not, answer "My brief does not cover this — use your recommendation." and
-set covered=false. Never invent facts, preferences or numbers the brief does not give.`
+briefly, and set covered=true. If it does not, set covered=false and answer like a busy owner who wants the product
+shipped: pick the offered option that adds the least scope, mechanism or work (fewer screens, rules, checks and states;
+"not now" over "build it"); say "My brief does not cover this — use your recommendation." only when no offered option
+is smaller than the others. Never invent facts, preferences or numbers the brief does not give.`
 }
+
+// A limit escalation (manager.md 4.13, PIPE-10) gets the same firm answer every time, without an agent: a real owner
+// does not buy another round of the same scope — the benchmark tests that the pipeline cuts scope instead.
+const ESCALATION = /ABSD escalation/i
+const ESCALATION_ANSWER = 'Do not run another round of the same scope. Defer the part that hit the limit to a later ' +
+  'cycle and carry on with the rest; if nothing else can go on, park the cycle. I accept no Critical finding.'
 
 async function runFixture(fx) {
   const log_ = []
@@ -115,6 +130,7 @@ async function runFixture(fx) {
     : 'START — the kit is installed and committed on main (absd_sync.py install, ABSD-Sync trailer). Begin Bootstrap.'
   let cycle = 'C001'
   let failed = 0
+  let standing = 'none'   // the last gate the Manager reported passed: where a stopped run stood
   const first = args.firstDecision || 1
   for (let n = first; n < first + MAX; n++) {
     const decision = await agent(managerPrompt(fx, history), {
@@ -124,17 +140,23 @@ async function runFixture(fx) {
     if (!decision) {
       log_.push({ n, error: 'manager invocation failed' })
       // a usage limit or an outage fails every call: stop instead of spending the remaining decisions on failures
-      if (++failed >= 3) return { fixture: fx.name, decisions: n, dispatches, log: log_, end: 'stopped: 3 Manager invocations in a row failed' }
+      if (++failed >= 3) return { fixture: fx.name, tier: TIER, standing, decisions: n, dispatches, log: log_, end: 'stopped: 3 Manager invocations in a row failed' }
       history = `[${n}] Your previous invocation failed without a decision (no reply). Resume from cycle.md.`; continue }
     failed = 0
     cycle = decision.cycle || cycle
+    if (decision.gate_passed) standing = `${cycle} ${decision.gate_passed}`
     log_.push({ n, decision })
     log(`${fx.name} #${n} ${decision.action}: ${decision.summary}`)
-    if (decision.action === 'done') return { fixture: fx.name, decisions: n, dispatches, log: log_, end: decision.summary }
+    if (decision.action === 'done') return { fixture: fx.name, tier: TIER, standing, decisions: n, dispatches, log: log_, end: decision.summary }
+    if (STOP_AT && decision.gate_passed && decision.gate_passed.split(/[·\s-]/)[0] === STOP_AT) {
+      return { fixture: fx.name, tier: TIER, standing, decisions: n, dispatches, log: log_, end: `${TIER}: reached ${decision.gate_passed} PASS` }
+    }
     if (decision.action === 'ask_owner') {
-      const a = await agent(ownerPrompt(fx, decision.question || ''), {
-        model: M.fast, schema: ANSWER, phase: 'Run', label: `${fx.name}|${cycle}|owner|other|fast|${M.fast}|${n}`,
-      })
+      const a = ESCALATION.test(decision.question || '')
+        ? { answer: ESCALATION_ANSWER, covered: true, fixed: 'escalation' }
+        : await agent(ownerPrompt(fx, decision.question || ''), {
+          model: M.fast, schema: ANSWER, phase: 'Run', label: `${fx.name}|${cycle}|owner|other|fast|${M.fast}|${n}`,
+        })
       dispatches.push({ n, owner: true, question: decision.question, answer: a })
       history = `[${n}] The owner answered your question "${decision.question}": ${a ? a.answer : '(no answer)'}${a && !a.covered ? ' [not covered by the brief]' : ''}`
       continue
@@ -150,7 +172,7 @@ async function runFixture(fx) {
       return `[${n}] Reply from ${d.agent} · ${d.step} (level ${d.level} → ${modelFor(d.step, d.level)}), brief ${d.brief}:\n${replies[i] || 'NO REPLY — the invocation ended without a reply (treat as interrupted).'}`
     }).join('\n\n')
   }
-  return { fixture: fx.name, decisions: first + MAX - 1, dispatches, log: log_, end: `stopped at ${MAX} Manager decisions` }
+  return { fixture: fx.name, tier: TIER, standing, decisions: first + MAX - 1, dispatches, log: log_, end: `stopped at ${MAX} Manager decisions` }
 }
 
 const results = await pipeline(fixtures, fx => runFixture(fx))

@@ -3,6 +3,328 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.23.0 — 2026-11-30
+
+Faster verification by default (benchmark 3.22.0 speed findings; proposal benchmark-3.22.0-speed-2026-11-30). Ledger:
+LL-78.
+
+- GATE-5: mutation testing is incremental. Each slice's Verify (or each push) mutates only the production files
+  changed since the previous Verify; the Audit's Verify runs once on every line changed in the cycle; the whole
+  codebase still runs nightly. The survivor gate and the 100% money/time/access clause are unchanged.
+- TCQ-9: coverage and mutation tools' raw output is cleared before each run and after its report is written; the
+  existing temporary-directory check covers it.
+- Tester manual (Verify step 6) and the `TESTING.md` template follow GATE-5.
+
+## 3.22.0 — 2026-11-27
+
+A stopped run says where it stood (kit review 2026-11-27, problem 14, the parts left out of 3.2.0). Ledger: LL-77.
+
+- Benchmark runner: every result carries `standing` — the last gate the Manager reported passed — next to the stop
+  reason, so a run cut off by a usage limit or the decision cap is still labelled.
+- `benchmark/testdata/`: the telemetry of the stopped 2.7.1 and 3.0.0 shelf runs (numbers and ids only); the scorer's
+  tests read them as stopped, standing at Gate T (2.7.1, first build after 8.1 h) and Gate 2 (3.0.0, no build).
+
+## 3.21.0 — 2026-11-27
+
+Delivery can be proven by running the product (kit review 2026-11-27, problem 15, the optional part left out of
+3.3.0). Ledger: LL-77.
+
+- `score.py score --run-product`: runs the first command of the build, unit, integration and access & visibility rows
+  of `context.md` §4 in a throwaway worktree at HEAD (900 s each, template placeholders skipped); a command that runs
+  and exits non-zero makes the fixture not delivered. Exit codes are kept in `product_commands`.
+
+## 3.20.0 — 2026-11-27
+
+Usage and telemetry must agree (kit review 2026-11-27, problem 13, the part left out of 3.1.0). Ledger: LL-77.
+
+- `score.py score --run-dir`: when the telemetry records invocations but not as many as the run directories hold, the
+  score is RED (exit 1) — a stop or resume was left out; a missing transcript is a warning with the share known.
+
+## 3.19.0 — 2026-11-27
+
+The contract-only blueprint, finished (kit review 2026-11-27, problem 3, the parts left out of 3.13.0). Ledger: LL-77.
+
+- Tester Verify: a unit the Builder chose below the contract (`build_log.md` §9) is covered through contract-level
+  tests; a coverage or mutation gap on it is the Tester's addition, never a Builder halt.
+- `score.py` reports `paper_to_code`: characters of specification (analysis, design, architecture, open and archived)
+  against production source (files the Source Layout gives the builder) — 2.7.1: studio 5.2, shelf 2.4.
+
+## 3.18.0 — 2026-11-27
+
+The lighter Foundation, finished (kit review 2026-11-27, problem 1, the parts left out of 3.6.0). Ledger: LL-77.
+
+- OPS-3: due at release readiness; a product without a deploy platform (a local run, a versioned folder) needs one
+  rehearsed manual rollback, and the busy, timeout and refusal steps are N/A; OPS-4 applies to automation on a deploy
+  platform. Paid for inside `nonfunctional.md`, so no reading load grew.
+- `score.py` reports `foundation_criteria`: the acceptance criteria the Foundation specified (2.7.1: studio 134,
+  shelf 113; 3.0.0 shelf 122), the number the lighter Foundation should bring down.
+
+## 3.17.0 — 2026-11-27
+
+Owner question batches are capped (kit review 2026-11-27, problem 5, the part left out of 3.10.0). Ledger: LL-77.
+
+- `cycle_limits.py --next ask --gate <G1|GUX|G2|G2R|GT|DQA> [--slice Sn]`: at most 2 owner question batches per gate
+  and slice, counted from `cycle.md` Route rows whose Agent · mode starts with `owner`; past it the options are the
+  recommended defaults as listed assumptions, deferring the product question, or park — never a third batch.
+- Manager §7 logs each batch as a Route row `owner · questions` and runs the check first.
+
+## 3.16.1 — 2026-11-27
+
+Python 3.9 compatibility. Ledger: LL-77.
+
+- `absd/tooling/cycle_limits.py` used `tuple[str, str] | None` annotations without `from __future__ import
+  annotations`, so the tool and every test that imports it failed on Python 3.9, the oldest version kit CI runs
+  (red since 3.0.0). Fixed; the whole tooling and benchmark suite now passes on 3.9 and 3.11.
+
+## 3.16.0 — 2026-11-27
+
+The kit stops growing (kit review 2026-11-27, problem 16). Ledger: LL-77.
+
+- `kit_lint.py` check 11, **reading load**: per role, the characters it reads before working (RULES.md + its manual +
+  the playbook files and folders it cites) may not exceed its ceiling in `absd/tooling/reading_load.json` (today:
+  designer 189 k, manager 207 k, analyst 259 k, builder 263 k, architect 265 k, tester 380 k, auditor 539 k
+  characters); a load 2 % under its ceiling is a warning to lower it. This release already paid for its own text.
+- ENR-10 and the playbook README: a retired rule shrinks to a one-line tombstone; added text is paid for by removing
+  or merging.
+- Auditor: the Architecture Review reads a shorter list (architecture review, architecture, code quality, security,
+  audit modes); the Audit keeps the full list, all through `checklists.py`.
+- Why: the manuals were at their budgets and every fix added rules; the size was not what stopped the runs (2.4.0
+  finished with full manuals), so this is hygiene: lighter from here on, never heavier.
+
+## 3.15.0 — 2026-11-27
+
+Plan & Bind split into small invocations (kit review 2026-11-27, problem 12). Ledger: LL-77.
+
+- Tester: **Plan** (steps 1–3, `test_plan.md` only) and **Bind** (steps 4–7) are separate invocations; Bind runs in
+  the brief's batches of at most 3 work packages' test units, each with its own commits; the evidence commit and the
+  T-SHA follow the last batch. Manager route: Plan, then Bind in batches, then Gate T.
+- New `absd/tooling/red_digest.py`: a short digest of a run from its JUnit XML reports — counts, then one line per TC
+  with its state and the first line of its failure; `--expect red` lists every test bound before its code that passed
+  anyway. Red evidence is the digest; raw reports stay in evidence for the Auditor.
+- Why: one Tester invocation wrote about 220 test cases in about 55 minutes (17 % of shelf's tokens, 6.8 % of
+  studio's).
+
+## 3.14.0 — 2026-11-27
+
+What an invocation reads is bounded (kit review 2026-11-27, problem 9). Ledger: LL-77.
+
+- `trace_check.py`: every gate fails when a Markdown file in the working folder or its part folders (evidence and
+  briefs aside) is over 80,000 characters — the 20k-token artifact budget, now checked instead of written.
+- New `absd/tooling/checklists.py`: prints the Checklist section of the named playbook files (about 50 KB for the
+  whole playbook instead of about 550 KB), and `--rule CODE-n` prints one rule's full text.
+- RULES §9: agents read the checklists through the tool and open a rule's full text only when its item applies; the
+  invocation brief tells a delta to name the exact parts to read (the Auditor and the Tester keep full reading).
+- Why: the artifact budget was prose only — an analysis.md reached 234 KB — and workers loaded 190–540 KB of kit text
+  per invocation.
+
+## 3.13.0 — 2026-11-27
+
+A contract-only blueprint (kit review 2026-11-27, problem 3). Ledger: LL-77.
+
+- ARCH-8: the "no question for the Builder" standard applies to contracts and cross-part protocols — operations and
+  signatures at a boundary, data, errors, access, configuration, dependencies, concurrency, step order another part
+  relies on. Below the contract, inside a work package, the Builder decides private helpers, local names, internal
+  structure and lint-level form and logs each choice in `build_log.md` §9; the blueprint dictates no code.
+- Architect: identity, position and the §6.2 checklist follow (internal files need no spec of their own). Builder:
+  identity, the "Missing" halt trigger is about contracts, and internal choices and lint fixes on its own internal code
+  are decisions, not halts. Auditor: a 2R question counts only at a contract; L1 judges the logged internal choices;
+  Minor ARs ride the next delta that is reviewed anyway, never a round of their own (the review-before-code check of
+  3.11.0 still holds).
+- Architecture skeleton §0.3 keeps only this delta's routed items.
+- Why: about 79 % of 2.7.1's tokens went into documents before the first Builder invocation; studio's review rounds 11
+  to 16 were Minor lint wording in dictated code.
+
+## 3.12.0 — 2026-11-27
+
+A simulated owner that pushes back (kit review 2026-11-27, problem 10). Ledger: LL-77.
+
+- Benchmark runner: a limit escalation (`ABSD escalation`) gets one fixed answer without an agent — no other round of
+  the same scope; defer the part that hit the limit, else park; no Critical accepted. A question the brief does not
+  cover gets the offered option that adds the least scope or work; "use your recommendation" only when no option is
+  smaller.
+- README: how the owner answers; results before 3.12.0 compare with later ones only on finish, standing and traps.
+- Why: the simulated owner adopted the Manager's recommendation in 85–88 % of decisions and approved every round past
+  the limit (3/3 to 8/3) in 2.7.1 studio, so it never acted as a brake.
+
+## 3.11.0 — 2026-11-27
+
+Review before code (kit review 2026-11-27, problem 8). Ledger: LL-77.
+
+- `ownership_check.py` check 4: a Tester or Builder commit that changes a product path must have an auditor
+  `arch_review` commit between it and the last architect commit to the blueprint before it — no test binding and no
+  code on a blueprint change nobody reviewed. The Tester's Facts (living docs and recordings only) may answer a
+  blueprint before its review. `--no-review-order` exists for histories without an architecture review.
+- ARCH-28: an overview change after a spent review limit is reviewed at the latest in the next slice's review, before
+  its code.
+- Both 2.7.1 run histories pass the new check.
+- Why: in 3.0.0 two overview changes after the 3/3 limit were reviewed only later, by chance, in slice 1.
+
+## 3.10.0 — 2026-11-27
+
+Owner questions only for product decisions (kit review 2026-11-27, problem 5). Ledger: LL-77.
+
+- `analysis.md` §12 gains a Topic column (product: scope, money, permission, time or zone, delete or retention, an
+  Unknown INH, an external fact · operability: everything else) and a Recommended default.
+- ELIC-19: an operability question takes its recommended default (`defaulted`, shown once at the next sign-off); a
+  product question never does.
+- `trace_check.py gate gate1`: every open question has a topic, and no operability question is blocking.
+- Manager §7 routes worker questions by the worker's topic: settled by the brief or a D-n → cited; operability → the
+  default stands; product → one numbered batch per gate with the Manager's recommendation.
+- Why: 34–77 owner decisions per run, 58–74 % answered "use your recommendation"; each still triggered a delta and a
+  Gate 1 re-pass.
+
+## 3.9.0 — 2026-11-27
+
+Less ceremony per small change (kit review 2026-11-27, problem 4). Ledger: LL-77.
+
+- ELIC-21: the owner's sign-off is needed at the first Gate 1 of a cycle and for a later Delta with a change no recorded
+  D-n stands behind; a Delta whose every change cites a recorded D-n passes Gate 1 on `gate1` alone.
+- Analyst: such a Delta runs the Catalogue apply in the same invocation, as its second commit; the wording of a message
+  with no behaviour change is Designer copy (a `design.md` copy key), never an owner question or AC text; an apply-only
+  Delta defaults operability gaps only — product decisions (scope, money, permission, time, retention, external facts)
+  stay blocking.
+- Manager Gate 1 checklist follows.
+- Why: Analyst and Designer delta chains took 41 % of the 3.0.0 shelf run; each wording revision cost 5–9 minutes and
+  three Manager turns.
+
+## 3.8.0 — 2026-11-27
+
+The halt loop has a limit (kit review 2026-11-27, problem 7). Ledger: LL-77.
+
+- `cycle_limits.py --next halt-delta`: a Builder halt gets at most 2 Architect repairs; a gap two repairs did not
+  close is split, deferred, accepted in writing or parked. Manager §7 runs it before each blueprint repair; PIPE-10.
+- `score.py`: a `build_stage` block — Builder invocations, halts, gate re-passes and FAIL rounds after the first
+  Builder invocation, and its share of tokens and agent time (2.7.1 studio: 3 halts, 24.9 % of tokens), information
+  only until an accepted run reaches Gate 3. README: build-only runs from a run's Gate T commit.
+- Why: 10 halts were observed, all blueprint gaps; the halt-to-review loop took 25 % of studio's tokens and ended both
+  2.7.1 runs.
+
+## 3.7.0 — 2026-11-27
+
+Re-passes and re-entries count (kit review 2026-11-27, problem 2). Ledger: LL-77.
+
+- `cycle_limits.py`: a re-pass row that FAILs counts as a round (one that passes counts nothing); each Analyst or
+  Designer delta or apply logged after a later stage started is a re-entry, 6 per artifact per cycle
+  (`--next analyst-delta | designer-delta`); past the limit G1 or GUX is refused too. Options: one batched delta with
+  one sign-off, defer, written acceptance, park.
+- `trace_check.py`: gate1, gate-ux, gate2 and gateT also fail when `cycle_limits.py` refuses the round (gate2 now takes
+  `--slice` for the slice's counter), so the limit holds even when nobody ran the check first.
+- Analyst: a Delta that applies recorded D-n answers opens no new blocking question — a further gap gets a recommended
+  default as an assumption for the next owner batch. RULES §2, PIPE-10 and the Manager's limits text say so.
+- `score.py` reports re-passes.
+- Why: re-passes were the largest uncounted cost — 35 of 49 ledger rows in 3.0.0 shelf, 58 of 73 in 2.7.1 studio.
+
+## 3.6.0 — 2026-11-27
+
+A lighter Foundation (kit review 2026-11-27, problem 1; the owner's decision to implement every fix, 2026-11-27).
+Ledger: LL-77.
+
+- Foundation brief: QC-8 (deploy, rollback) and QC-15 (backup, restore) are reserved — their requirements are written
+  in the first cycle that precedes a release (Mode R, DOD-8), never in the Foundation; QC-7 boots in the foreground,
+  with no stop command, lock file or supervisor unless the product brief asks for one; every Foundation requirement
+  keeps at most 6 criteria.
+- `trace_check.py gate gate1` enforces it in a Mode B cycle (reserved criteria and longer requirements fail), unless a
+  brd `Foundation scope:` line names the id with the user's D-n.
+- RULES rule 8: the OPS defaults are due at release readiness; the Foundation needs only first start on empty
+  infrastructure, health/version and fresh clone → running. DOD-5 row 7, the Architect's walking skeleton, the
+  Builder's Foundation step and the Auditor's L7 row drop deploy, rollback and restore from the Foundation.
+- `score.py` reports `hours_to_first_build` (studio on 2.7.1: 12.6 h).
+- Why: deploy, rollback, backup and locking drove 63–70 % of owner decisions and 8–12.5 h before any code in the
+  unfinished runs.
+
+## 3.5.0 — 2026-11-27
+
+The Manager's state kept small (kit review 2026-11-27, problem 6). Ledger: LL-77.
+
+- New `absd/tooling/cycle_log.py`: `compact` moves closed history (done route rows, all but the last 3 gate rounds and
+  invocations, closed pending routes, all but the last 5 decisions) to `absd-project/working/cycle_log.md`; `status`
+  prints the Resume point, the counters, the open routes and the last route rows; `check` fails above 30,000
+  characters or on a table row above 600. On a copy of the 3.0.0 shelf run, `cycle.md` went from 152 KB to 31 KB with
+  the counters unchanged.
+- `cycle_limits.py` reads the moved ledger and invocation rows back from `cycle_log.md`, so compaction never resets
+  a limit.
+- PIPE-11 (new); Manager: each turn starts from `cycle_log.py status`, compact and check after every logged reply;
+  cycle skeleton note; the benchmark runner's Manager prompt starts from the status.
+
+## 3.4.0 — 2026-11-27
+
+A smoke tier for every kit change (kit review 2026-11-27, problem 11). Ledger: LL-77.
+
+- Runner: `"tier": "smoke"` runs one fixture within 40 Manager decisions and stops when the Manager reports the named
+  gate passed (`stopAtGate`, default the first Gate T); the Manager's decision schema gains `gate_passed`. Full runs
+  (default, 120 decisions, to Gate 3) are for release candidates.
+- `score.py score --tier smoke`; `combine` and `compare` refuse mixing tiers; a smoke comparison reports standing,
+  hours and fresh tokens and warns when the hours grow more than 25 %; a smoke run is never INCOMPLETE.
+- PIPE-6: every kit change gets a smoke run; a release still needs the full benchmark, now also failing on an
+  unfinished or undelivered fixture.
+
+## 3.3.0 — 2026-11-27
+
+The score measures delivery (kit review 2026-11-27, problem 15). Ledger: LL-77.
+
+- `score.py score` adds `delivered`: every cycle's last Gate 3 round is PASS, its archive folder is on the default
+  branch, its branch is merged, and the run has a feature cycle after the Bootstrap; `why_not` names each gap. Nothing
+  is executed.
+- `compare`: a finished but undelivered fixture is a regression; totals count `fixtures_delivered`.
+- ENR-14: a tag needs every fixture delivered. Re-scoring the existing runs gives 0 of 2 delivered for 2.7.1 and 0 of 1
+  for 3.0.0 (studio had scored 7 of 7 traps with nothing delivered).
+
+## 3.2.0 — 2026-11-27
+
+Comparable benchmark verdicts (kit review 2026-11-27, problem 14). Ledger: LL-77.
+
+- `score.py score` reports `status` (finished only when every cycle's last Gate 3 round passed and the run has a
+  Bootstrap and a feature cycle), `standing` (the furthest gate the last cycle passed) and `hours` (by timestamp).
+- `score.py compare` exits 3 **INCOMPLETE** when a candidate fixture did not finish or a baseline fixture is absent:
+  where each run stood is printed and differences are notices. An unfinished run is never a regression and never a
+  baseline. Results without a status (before 3.2.0) count as finished.
+- ENR-14 and `benchmark/README.md`: `shelf` is the anchor fixture, run first for every candidate; the others only
+  after it finished; a tag needs `compare` exit 0.
+
+## 3.1.0 — 2026-11-27
+
+Benchmark cost you can trust (kit review 2026-11-27, proposal kit-review-2026-11-27, problem 13). Ledger: LL-77.
+
+- `benchmark/usage.py` splits each agent's platform-reported usage into input, cache write, cache read and output and
+  writes `<run dir>/usage.json` (owner answers flagged), also for a run that stopped mid-write. Invocation events now
+  carry fresh tokens (input + cache write + output); cache reads are kept apart.
+- `benchmark/score.py score --run-dir` (repeat per stop and resume) reads the sidecar: fresh tokens, cache reads and
+  owner calls apart. `compare` warns on fresh-token growth only, and says "tokens not comparable" when a side has no
+  sidecar (results up to 2.7.1 mixed cache reads in).
+- Tooling-only and benchmark-only; MINOR because the scoring of a kit release changes.
+
+## 3.0.0 — 2026-11-26
+
+Divide and conquer, from the 2.7.1 benchmark run (proposal benchmark-2.7.1-findings-2026-11-25). Ledger: LL-76.
+
+- **Overview first, then slices (ARCH-27, new)**: the Architect writes a short overview — parts, data model,
+  contracts, cross-cutting decisions and a §20.0 slice plan (S1 the walking skeleton; one concern and ≤ 6 WPs per
+  slice) — reviewed once and frozen; each slice then gets its own blueprint, Gate 2R, Plan & Bind, Gate T, Build and
+  Verify, in plan order; Design QA ∥ Audit over all slices closes the cycle. A slice that does not converge is split
+  (S2 → S2a, S2b) or deferred, never given another round. Foundation steps 4–7 follow the same loop; deploy, backup
+  and similar capabilities get slices of their own.
+- **Bounded re-reviews (ARCH-28, new)**: after round 1 the Auditor reviews only the delta or the slice; a new finding
+  in passed, unchanged text is Minor unless Critical; each AR names a trigger and an outcome.
+- **Limits enforced by a tool (PIPE-10, new)**: `absd/tooling/cycle_limits.py check` before every gate round and
+  Builder resume; 3 FAIL rounds per gate and slice, 8 per cycle, 3 halts; at a limit only split, defer, written
+  acceptance or park; a standing answer never extends a limit; every owner question carries a recommendation, batched
+  per gate.
+- **Narrow Builder gaps**: a blueprint CLR goes to a delta of the halted slice and a review of that delta only; Gate 1
+  and Gate UX re-pass only when their artifact changes.
+- Tooling: `trace_check.py` gate2 checks that every requirement sits in exactly one slice row; gateT `--slice Sn`
+  defers ids due at a later slice (an id several slices name is due at the last); `deferred` excludes an id like
+  `removed`. `ownership_check.py --slice-t-sha Sn=<sha>`: each slice's T-SHA is a chain link, its WPs must descend
+  from it, its binding commits are not changes after Gate T. `traceability_report.py` shows a `deferred` catalogue
+  requirement without a test as deferred, not untested. `metrics.py` gate events and `score.py` key rounds by slice.
+- Builder passes are counted per slice (3 each); a late non-Critical 2R finding in passed text keeps its severity and
+  goes to DEBT instead of failing the round; each review moves the previous one into an `arch_review/` part. Skeletons: architecture §20.0 slice plan; cycle.md gate cells carry the
+  slice (`G2R·S2`).
+- Migration: a cycle in flight keeps its route; the next cycle starts with an overview. A product's existing
+  `architecture.md` without §20.0 reads as one slice.
+- MAJOR: the Mode F and B routes and the gate structure change.
+- Kit acceptance: 2.7.1 scored REGRESSION against 2.4.0 (benchmark/results/2.7.1.json); 3.0.0 is tagged only after
+  its own run (ENR-14).
+
 ## 2.7.1 — 2026-11-18
 
 Fixes from the 2.7.0 benchmark run (proposal benchmark-2.7.0-findings-2026-11-18). Ledger: LL-75.

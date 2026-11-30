@@ -109,6 +109,17 @@ class TraceabilityReportTests(unittest.TestCase):
         code, out = self.run_report("--catalogue", self.catalogue, "--fail-on", "untested")
         self.assertEqual(code, 1, out)
 
+    def test_a_deferred_requirement_without_a_test_is_not_untested(self):
+        catalogue = self.write("catalogue.md", "| ID | Area | Story | Status |\n|---|---|---|---|\n"
+                               "| ACC-1 | Accounts | Sign in | active |\n| PAY-1 | Billing | Pay | deferred — C002 (D-9) |\n")
+        self.write("r/junit.xml", junit([("a [ACC-1]", "passed", {})]))
+        out_json = os.path.join(self.root, "t.json")
+        code, out = self.run_report("--catalogue", catalogue, "--fail-on", "untested", "--json", out_json)
+        self.assertEqual(code, 0, out)
+        states = {r["id"]: r["state"] for r in self.load(out_json)["acceptance"]["requirements"]}
+        self.assertEqual(states, {"ACC-1": "verified", "PAY-1": "deferred"})
+        self.assertIn("1 deferred", out)
+
     def test_reserved_prefixes_in_brackets_are_not_requirements(self):
         self.write("r/junit.xml", junit([("regression [DEF-12] [TC-0001] [E2E-1] [OQ-3] [D-2] [ACC-1]", "passed", {})]))
         code, out = self.run_report("--catalogue", self.catalogue)

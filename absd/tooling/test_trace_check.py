@@ -411,6 +411,112 @@ class TraceCheckTests(unittest.TestCase):
                          ["ACC-2"])   # a mention among the upstream issues is not design
         self.assertEqual(len(checks["no blocking upstream issue in architecture.md is open"]["missing"]), 1)
 
+    def test_gate1_questions_carry_a_topic_and_operability_ones_do_not_block(self):
+        self.edit("working/analysis.md", "## External facts referenced",
+                  "## 12. Assumptions and open questions\n| Kind | Id | Topic | Statement | Recommended default | Owner | "
+                  "Blocking? | Status |\n|---|---|---|---|---|---|---|---|\n"
+                  "| question | OQ-1 | product | refund rule? | full refund | user | yes | open |\n"
+                  "| question | OQ-2 | operability | keep 10 backups? | 10 | user | yes | open |\n"
+                  "| question | OQ-3 | | alert channel? | terminal | user | no | defaulted |\n\n## External facts referenced")
+        code, out, checks = self.gate_json("gate1")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(checks["every open question in analysis.md has a topic (product or operability)"]["missing"], ["OQ-3"])
+        self.assertEqual(checks["no operability question blocks — it takes its recommended default (ELIC-19)"]["missing"],
+                         ["OQ-2"])
+
+    def test_gate1_in_a_foundation_refuses_reserved_capabilities_and_long_requirements(self):
+        self.write("working/cycle.md", "# Cycle C001\nCycle: C001 | Mode: B | Status: IN-PROGRESS | Date: 2026-11-27\n"
+                   "\n## Gate ledger\n| Gate | Round | Verdict |\n|---|---|---|\n")
+        self.edit("working/analysis.md", "| ACC-4 | Export to CSV | Removed |",
+                  "| ACC-4 | Export to CSV | Removed |\n| QC-8 | Deploy and rollback | new |\n| QC-2 | No error signal | new |")
+        self.edit("working/analysis.md", "ACC-4.AC1 is gone with ACC-4.",
+                  "ACC-4.AC1 is gone with ACC-4.\n- QC-8.AC1 GIVEN a release WHEN smoke fails THEN it rolls back\n"
+                  + "\n".join(f"- QC-2.AC{n} GIVEN x WHEN y THEN z" for n in range(1, 8)))
+        self.edit("catalogue.md", "| ACC-4 | Accounts | Export to CSV. | retired |",
+                  "| ACC-4 | Accounts | Export to CSV. | retired |\n| QC-8 | Quality | Deploy. | active |\n"
+                  "| QC-2 | Quality | Error signal. | active |")
+        code, out, checks = self.gate_json("gate1")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(checks["no criterion of a reserved capability (QC-8 deploy, QC-15 backup) in the Foundation"]["missing"],
+                         ["QC-8.AC1"])
+        self.assertEqual(checks["every Foundation requirement has at most 6 criteria"]["missing"], ["QC-2 (7)"])
+        self.write("working/brd.md", "# BRD\n## 9. Decisions\n- Foundation scope: QC-8, QC-2 (D-4, the owner ships at once)\n")
+        code, out, checks = self.gate_json("gate1")
+        self.assertEqual(code, 0, out)
+        self.write("working/cycle.md", "Cycle: C002 | Mode: F | Status: IN-PROGRESS | Date: 2026-11-27\n"
+                   "\n## Gate ledger\n| Gate | Round | Verdict |\n|---|---|---|\n")
+        self.remove("working/brd.md")
+        code, out, checks = self.gate_json("gate1")          # a feature cycle has no such limits
+        self.assertEqual(code, 0, out)
+
+    def test_every_gate_fails_on_a_working_file_over_the_budget(self):
+        self.write("working/design/02-huge.md", "x" * 80001)
+        self.write("working/evidence/tester/big.md", "y" * 90000)     # evidence is exempt
+        code, out, checks = self.gate_json("gate-ux")
+        name = "every working file is at most 80000 characters (split larger ones into an index and parts, RULES §9)"
+        self.assertEqual(checks[name]["missing"], ["design/02-huge.md (80001)"])
+        self.assertEqual(code, 1)
+
+    def test_gate_t_slice_defers_ids_named_only_in_later_slices(self):
+        self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"
+                   "|---|---|---|---|---|\n| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1 | WP-1 | — |\n"
+                   "| S2 | reset and restore | ACC-2, ACC-3, EXT-MAIL-1 | WP-2 | S1 |\n")
+        self.edit("working/test_plan.md", "| TC-0003 | ACC-2.AC1 | mail within 60 s | SPEC:ACC-2.AC1 |\n", "")
+        self.edit("working/test_plan.md", "| TC-0004 | ACC-3.AC1 | owner signs in | SPEC: ACC-3.AC1 |\n", "")
+        self.edit("working/test_plan.md", "| TC-0007 | EXT-MAIL-1 | 413 from the fake | FACT:EXT-MAIL-1 |\n", "")
+        name = "every AC in scope of analysis.md is referenced in a TC row of test_plan.md"
+        code, out, checks = self.gate_json("gateT", "--slice", "S1")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(checks[name]["missing"], [])
+        self.assertIn("deferred to a later slice: ACC-2.AC1, ACC-3.AC1, EXT-MAIL-1", out)
+        code, out, checks = self.gate_json("gateT", "--slice", "S2")   # the last slice: everything is due
+        self.assertEqual(code, 1)
+        self.assertEqual(checks[name]["missing"], ["ACC-2.AC1", "ACC-3.AC1"])
+        self.edit("working/test_plan.md", "| TC-0001 | ACC-1.AC1 | dashboard | SPEC:ACC-1.AC1 |\n", "")
+        code, out, checks = self.gate_json("gateT", "--slice", "S1")   # S1's own ids stay due
+        self.assertEqual(checks[name]["missing"], ["ACC-1.AC1"])
+        self.edit("working/architecture/09-slices.md", "| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1 | WP-1 | — |",
+                  "| S1 | sign in | ACC-1, ACC-NF-1, ACC-BR-1, UJ-1 | WP-1 | — |")
+        self.edit("working/architecture/09-slices.md", "| S2 | reset and restore | ACC-2, ACC-3, EXT-MAIL-1 |",
+                  "| S2 | reset and restore | ACC-2, ACC-3, EXT-MAIL-1, UJ-1 |")
+        self.edit("working/test_plan.md", "### TC-0008 — journeys UJ-1 and UJ-2", "### TC-0008 — journey UJ-2")
+        self.edit("working/test_plan.md", "SPEC:UJ-1 and SPEC:UJ-2", "SPEC:UJ-2")
+        code, out, checks = self.gate_json("gateT", "--slice", "S1")   # a journey both slices name is due at the last
+        self.assertNotIn("UJ-1", checks["every UJ defined in design.md is referenced in a TC row of test_plan.md"]["missing"])
+        code, out, checks = self.gate_json("gateT", "--slice", "S2")
+        self.assertIn("UJ-1", checks["every UJ defined in design.md is referenced in a TC row of test_plan.md"]["missing"])
+
+    def test_gate2_needs_every_requirement_in_one_slice(self):
+        self.write("working/architecture/09-slices.md", "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n"
+                   "|---|---|---|---|---|\n| S1 | sign in | ACC-1, ACC-NF-1 | WP-1 | — |\n"
+                   "| S2 | reset | ACC-2, ACC-1 | WP-2 | S1 |\n")
+        code, out, checks = self.gate_json("gate2")
+        self.assertEqual(code, 1)
+        self.assertEqual(checks["every requirement in scope is in a row of the §20.0 slice plan"]["missing"],
+                         ["ACC-3", "ACC-BR-1"])
+        self.assertEqual(checks["no requirement sits in two slices"]["missing"], ["ACC-1"])
+
+    def test_gate_t_slice_needs_a_slice_plan_row(self):
+        code, out = self.run_gate("gateT", "--slice", "S1")
+        self.assertEqual(code, 2)
+        self.assertIn("no slice plan found", out)
+        code, out = self.run_gate("gate1", "--slice", "S1")
+        self.assertEqual(code, 2)
+        self.assertIn("gate2 and gateT only", out)
+
+    def test_a_gate_fails_when_cycle_limits_refuse_the_round(self):
+        ledger = ("# Cycle C002\nCycle: C002 | Mode: F | Status: IN-PROGRESS | Date: 2026-11-27\n\n## Gate ledger\n"
+                  "| Gate | Round | Verdict | Product SHA | Date | trace_check invocation | Notes |\n|---|---|---|---|---|---|---|\n")
+        self.write("working/cycle.md", ledger + "| G2R | 1 | FAIL | a | d | x | |\n" * 3)
+        code, out, checks = self.gate_json("gate2")
+        self.assertEqual(code, 1, out)
+        self.assertIn("REFUSED G2·2R round 4", checks["cycle limits allow this round (cycle_limits.py)"]["failure"])
+        code, out, checks = self.gate_json("gate2", "--slice", "S1")    # a slice has its own counter
+        self.assertTrue(checks["cycle limits allow this round (cycle_limits.py)"]["passed"], out)
+        self.write("working/cycle.md", ledger + "| a review | 1 | FAIL | a | d | x | |\n")
+        code, out, checks = self.gate_json("gate1")
+        self.assertIn("names no gate", checks["cycle limits readable (cycle_limits.py)"]["failure"])
+
     def test_mode_s_brief_stays_in_scope_after_an_analyst_delta(self):
         self.write("working/brd.md", "# BRD\n## 8. Out of scope\n- ACC-3.AC1 stays as it is\n"
                    "## 11. Mode S brief (Mode S only)\n| AC | Given/When/Then | Catalogue id |\n|---|---|---|\n"
@@ -993,7 +1099,8 @@ class TraceCheckTests(unittest.TestCase):
         self.assertTrue(data["passed"])
         self.assertEqual(data["title"], "gate1")
         self.assertEqual([c["passed"] for c in data["checks"]], [True, True, True])
-        self.assertEqual(data["notes"], [{"level": "notice", "text": "analysis.md: not checked, marked removed/retired — ACC-4"}])
+        self.assertEqual(data["notes"], [{"level": "notice", "text": "analysis.md: not checked, marked removed/retired — ACC-4"},
+                                         {"level": "notice", "text": "9 working files within 80000 characters each"}])
 
 
 if __name__ == "__main__":

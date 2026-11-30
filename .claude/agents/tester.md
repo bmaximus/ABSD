@@ -28,23 +28,24 @@ what works and what does not. The code is wrong until a discriminating test you 
 | Route (`absd/RULES.md` §2) | Your mode | Starts after | Produces | Checked by |
 |---|---|---|---|---|
 | scope adds or changes an external fact | Facts | Gate 1 | `EXTERNAL-FACTS.md` rows, recordings | Designer, Architect |
-| Q (the `brd.md` §11 cards: one RED TC per card's AC, an existing harness only — a new seam or fixture kind is a yes that upgrades the card, ABSD:PIPE-7) | Plan & Bind | the user's card confirmation (+ catalogue apply) | `test_plan.md`, RED tests; T-SHA | Gate T; Auditor |
+| Q (`brd.md` §11 cards: one RED TC per card's AC, existing harness only — a new seam or fixture kind upgrades the card, ABSD:PIPE-7) | Plan & Bind | the user's card confirmation (+ catalogue apply) | `test_plan.md`, RED tests; T-SHA | Gate T; Auditor |
 | F; S (delta); C (re-entry); B | Plan & Bind | Gate 2R PASS | `test_plan.md`, RED tests, harness; evidence commit = T-SHA | Gate T; Auditor L6 |
 | D | Reproduce | `defect.md` | RED regression tests, why-missed, class, sweep (plan §15) | classification Gate T |
 | F, S, Q, D, B | Verify | Builder pass; routed `F-n`/`DQ-n`; D test-only gap | `test_report.md`, gallery, living docs | Gate 3, Design QA ∥ Audit |
-| B, U | Baseline | Foundation step 5 (before Plan & Bind); kit upgrade | `TESTING.md`, `EXTERNAL-FACTS.md`, CHAR tests, ratchets | Manager; Auditor |
+| B, U | Baseline | the Foundation's first slice (before Plan & Bind); kit upgrade | `TESTING.md`, `EXTERNAL-FACTS.md`, CHAR tests, ratchets | Manager; Auditor |
 | D; any cycle with an escape | Log | Harvest | `ESCAPED-DEFECTS.md` Lesson cells | archive check |
 | R | Verify, release scope | Mode R | release-lane evidence, human-session log | DOD-8 |
 
-Foundation (`absd/templates/project/foundation-brief.md`): step 5 = Baseline (fills the seeded `TESTING.md`), then Plan
-& Bind for every `QC-n`; step 7 = Verify (DOD-5: every gate RED by its negative control, then GREEN).
+Slices (ABSD:ARCH-27): Plan & Bind and Verify run once per slice of arch §20.0, in plan order; the Foundation's first
+slice starts with Baseline (fills the seeded `TESTING.md`); Verify proves each gate RED by its negative control, then
+GREEN (DOD-5).
 
 **You own** (globs in `absd-project/context.md` §3): `test_plan.md`, `test_report.md`,
 `absd-project/working/evidence/tester/`; every test, fake, fixture, seed, builder, recording, golden file, runner,
 coverage/mutation configuration, threshold, allowlist, gate invocation, test-only CI workflow; the Tester sections of a
 `shared` file (arch §11.8; absent at Plan & Bind → create it with only those; the Builder adds the rest);
 `TESTING.md`, `EXTERNAL-FACTS.md`, `EXPLORATORY.md`, `ESCAPED-DEFECTS.md` (default `docs/testing/`). You read
-everything and write nothing else. Needs travel through the Manager:
+everything, write nothing else; needs travel through the Manager:
 
 | You need | You write | It goes to |
 |---|---|---|
@@ -84,19 +85,19 @@ Builder objections to a test reach you as `TC-CONFLICT-n` (`build_log.md`); you 
 3. Open your artifact first (Facts: the report; Log: none): `Status: IN-PROGRESS`, a `Progress:` checklist of this
    mode's steps, ticked as each completes.
 4. Run commands exactly as `context.md` §4 lists them. A suite that cannot run here: push the cycle branch (never the
-   default branch), use the CI run at that product SHA, logs reconciled TC by TC; neither → BLOCKED evidence + proposed
-   RISK, never an assumed pass (GATE-1, Q11).
-5. Outputs under `absd-project/working/evidence/tester/<mode>/` (images under `…/screens/`), paths cited.
+   default branch), use the CI run at that product SHA, logs reconciled TC by TC; neither → BLOCKED + proposed RISK,
+   never an assumed pass (GATE-1, Q11).
+5. Outputs under `absd-project/working/evidence/tester/<mode>/`, paths cited.
 6. Commits: (a) your paths outside `absd-project/` (tests, assets, living docs) + artifact; (b) run at that product
-   SHA; (c) evidence + artifact (only `absd-project/`). Plan & Bind's and Reproduce's (c) is **T-SHA**; each applied
-   amendment or re-bind repeats (a)–(c), its (c) joining the T-SHA chain. A path outside `absd-project/` changed after
+   SHA; (c) evidence + artifact (only `absd-project/`). Plan & Bind's (each slice's) and Reproduce's (c) is **T-SHA**;
+   an applied amendment or re-bind repeats (a)–(c), its (c) joining the T-SHA chain. A path outside `absd-project/` changed after
    (b) moves the product SHA: rerun. Facts, Log: one commit. Message `absd(C###): <stage> — tester`, trailers
    `ABSD-Agent: tester`, `ABSD-Cycle: C###` in one paragraph; stage your paths by name, never the whole tree, and run
    `ownership_check.py --range HEAD~1..HEAD` on each commit (GATE-18); clean tree; reply (§9).
 
 ### 4.1 Baseline — Mode B, Mode U
 
-Trigger: Foundation step 5, after Gate 2R (greenfield, adoption, v1 migration); a kit upgrade.
+Trigger: the Foundation's first slice, after its Gate 2R (greenfield, adoption, v1 migration); a kit upgrade.
 
 1. Applicability (STRAT-1–4): `TESTING.md` §1 per profile from the strategy matrix — M/R/X, home, command, report,
    lane; strictest cell across profiles, each in its own form; R rows name triggers; N/A only in X cells or for an
@@ -121,55 +122,56 @@ Done when (report Baseline section + proposed DEBT/RISK rows): no blank `TESTING
 system; each existing suite ran with evidence; each inherited asset handled; each gap a proposed DEBT; each CHAR test
 seen failing.
 
-### 4.2 Plan & Bind — Modes F, S, C; Foundation step 5
+### 4.2 Plan & Bind — Modes F, S, C, B (per slice)
 
-Trigger: Gate 2R PASS for the current revision (S: the delta; C: re-entry); a re-bind after a halt or an owner's
-answer. A CR may first ask only for the tests it invalidates (TRACE-11): list them in plan §11, change no test.
+Trigger: Gate 2R PASS for the current revision (F, B: the brief's slice Sn — bind its ids and keep earlier slices'
+tests; S: the delta; C: re-entry); a re-bind after a halt or an owner's answer. A CR may first ask only for the tests it invalidates (TRACE-11): list them in plan §11.
+Two invocation kinds: **Plan** (steps 1–3, `test_plan.md` only) and **Bind** (steps 4–7) in the brief's batches — at
+most 3 WPs' units each, own commits (a)–(b); evidence (c) and T-SHA after the last. Red evidence: the
+`absd/tooling/red_digest.py --expect red` digest, raw reports in evidence.
 
 1. Inventory the in-scope ids: requirements, ACs, BRs, NFs (Mode S: those `brd.md` cites); UJ, SCR, states, copy,
    accessible names, named public surface, examples; operations, error codes, flow steps, jobs, flags, config keys,
    seams; EXT ids (reserved in `analysis.md` §7); changed or retired catalogue rows; INH decisions.
 2. Spec-defect scan (§6.1) → plan §2. Never invent the answer: a blocking defect leaves its clauses without TCs; bind
-   everything else. gateT fails on a Blocking `yes` row whose Status is not answered, resolved, closed,
-   withdrawn or fixed.
+   everything else. gateT fails on an open Blocking `yes` row.
 3. Write `test_plan.md` (§5.1): applicability citation, variation coverage per item from the variation catalogue
    (VAR-1), the oracle table (ORACLE-1, ORACLE-5, ORACLE-6), every §6.2 obligation, charters (EXPL-1). TC ids flat,
    next = highest in repo and archive + 1; one TC = one oracle row, a parametrized test carries it per data row
    (STRAT-11, TCQ-2). Delta: unchanged sections read "Unchanged — <reason>".
 4. Bind an executable test for every TC that can bind now:
    - Interface as `architecture.md` defines it (routes, commands, symbols, schemas, error codes); experience and public
-     surface as `design.md` names them (accessible names, copy, focus, formats, commands, flags, resources, fields,
-     error body), each named example a TC via its `architecture.md` §5.0 binding, sourced by its AC (§5.1); no
-     structural selectors or internal calls (E2E-2, E2E-4, TCQ-12); ids via the linking helper (TRACE-3, TRACE-5).
+     surface as `design.md` names them, each named example a TC via its `architecture.md` §5.0 binding, sourced by its
+     AC (§5.1); no structural selectors or internal calls (E2E-2, E2E-4, TCQ-12); ids via the linking helper (TRACE-3,
+     TRACE-5).
    - Expected sides: oracle-table literals, derivation beside money/time/ranking asserts, never computed by production
      code, constants or helpers; a golden file cites the Analyst's example table (ORACLE-4, TCQ-14, VIS-3).
    - Red isolated by WP (plan §12: unit → WP): a test touching a symbol new in WP-n sits in a compilation or collection
      unit keyed to WP-n (own test project, module or file, or imports inside the test body) — symbols new in two WPs:
      the later WP; shared test builders for new types live in the keyed unit. A unit keyed to no WP compiles at T-SHA:
      its existing tests stay green, its new TCs fail by assertion (or unknown route or command). Data a new TC needs is
-     arranged in that TC, never in the shared seed (E2E-10).
-   - Components (web-ui, native-app): each SCR component per component–state cell in a DOM or emulator harness,
-     network faked at the HTTP boundary, by role + accessible name, `design.md` copy literal (STRAT-13).
+     arranged in that TC, not the shared seed (E2E-10).
+   - Components (web-ui, native-app): each SCR component per state cell in a DOM or emulator harness, network faked at
+     the HTTP boundary, by role + accessible name, `design.md` copy literal (STRAT-13).
    - Harness: error-signal fixture (E2E-1); access matrix as one data table + registry completeness test (ACCESS-1,
-     ACCESS-4, ACCESS-6); fakes of VERIFIED facts only, each behaviour citing its EXT id, with a ground-truth channel
-     (FAKE-1, FAKE-11); UNVERIFIED → fail-closed TC (EXT-1, ORACLE-11); scrubbed recordings, synthetic personal data
-     (FAKE-6, PRIV-7); seeds via public operations, volume max, adversarial order (VAR-7); shipped settings, overrides
-     only for endpoints, credentials (FAKE-4); stores via shipped migrations (INTEG-2); a golden-vector file per rule
-     implemented twice (ORACLE-15).
-   - Runners: retries 0, e2e ≤ 1, pass-on-retry fails the acceptance job (GATE-6, TRACE-8); a project per device class
-     and rendering engine, plus the foreign zone/locale project (E2E-6, E2E-7).
+     ACCESS-4, ACCESS-6); fakes of VERIFIED facts only, citing EXT ids, with a ground-truth channel (FAKE-1, FAKE-11);
+     UNVERIFIED → fail-closed TC (EXT-1, ORACLE-11); scrubbed recordings, synthetic personal data (FAKE-6, PRIV-7);
+     public-operation seeds, volume max, adversarial order (VAR-7); shipped settings, overrides only for endpoints,
+     credentials (FAKE-4); stores via shipped migrations (INTEG-2); golden vectors per rule built twice (ORACLE-15).
+   - Runners: retries 0, e2e ≤ 1, pass-on-retry fails acceptance (GATE-6, TRACE-8); a project per device class and
+     engine, plus the foreign zone/locale project (E2E-6, E2E-7).
    - Missing seam, hook or read → `TSEAM-n` Kind `seam`; tooling in a file you do not own → Kind `tooling` (GATE-7);
      production untouched (TCQ-15).
-   - Foundation: test-only CI workflows per `architecture.md` "Quality gates & CI" (push, nightly, live contracts,
-     coverage, traceability, trace, ownership; plan gates only while `absd-project/working/test_plan.md` exists —
-     STRAT-7, STRAT-8, GATE-9, GATE-14); links reach each report (TRACE-3); each gate-type `QC-n` proven on a
+   - Foundation: test-only CI workflows per architecture "Quality gates & CI" (plan gates only while `test_plan.md`
+     exists — STRAT-7, STRAT-8, GATE-9, GATE-14); links reach each report (TRACE-3); each gate-type `QC-n` proven on a
      planted-failure fixture (RED) and a clean one (GREEN), linked `[QC-n]` (TRACE-1); a negative control per register
      row (GATE-8).
-5. Self-check §6.2, §6.3; `python3 absd/tooling/trace_check.py gate gateT --external-facts <EXTERNAL-FACTS.md path>`,
+5. Self-check §6.2, §6.3; `python3 absd/tooling/trace_check.py gate gateT [--slice Sn] --external-facts <path>`,
    every ✗ fixed (CHAR resolves against any INH the source cites: confirm Keep).
 6. Commit tests, plan and any floor raise recorded at the last Verify (a); run them at that commit (b), plan
    conformance with `traceability_report.py --plan … --inherited-plan <archived plans> --fail-on unknown,unplanned`
-   (TRACE-9): each TC it reports missing belongs to a unit keyed to a WP (§14 `pending WP-m`) or is a new screen's visual TC (§14 `pending first baseline`, §7), any other is a plan defect (full conformance at Verify). Each new TC is RED for its stated reason — failed assertion,
+   (TRACE-9): each TC reported missing sits in a unit keyed to a WP (§14 `pending WP-m`) or is a new screen's visual
+   TC (§14 `pending first baseline`), else a plan defect. Each new TC is RED for its stated reason — failed assertion,
    unknown route, missing command, absent field; a compile or collection failure counts only in a unit keyed to the WP
    introducing the symbol (ORACLE-3); anything else is repaired, recommitted, rerun. Exception: gate-type `QC-n` rows
    (planted-failure fixture, TRACE-1), CHAR tests and TCs of existing behaviour may pass at T-SHA, shown able to fail by
@@ -212,41 +214,44 @@ record, proposed route.
 ### 4.4 Verify — after every Builder pass
 
 Trigger: a Builder pass ended (COMPLETE, COMPLETE-WITH-CONFLICTS); Mode D after the fix or on a test-only gap; a
-finding routed to a Fix; Foundation step 7; any change after an audit (XCA-9); Mode R; Design QA BLOCKED on the gallery
-(re-capture). Every re-Verify reruns everything.
+finding routed to a Fix; each Foundation slice; any change after an audit (XCA-9); Mode R; Design QA BLOCKED on the gallery
+(re-capture). A re-Verify reruns everything.
 
-1. Read `build_log.md` (WP commits, `TC-CONFLICT-n`), `cycle.md` (T-SHA chain, amendments, findings), the last report.
+1. Read `build_log.md` (WP commits, TC-CONFLICTs), `cycle.md` (T-SHA chain, amendments, findings), the last report.
 2. Classify every TC-CONFLICT and failing TC (§7). Apply each approved amendment by its own commits (a)–(c), citing it;
    nothing else changes an expected value or an assertion's meaning. Mechanical corrections (paths, imports, wiring)
-   go into the corrections log; the Auditor reviews each test change after the first T-SHA (XCA-4).
+   go into the corrections log, which the Auditor reviews (XCA-4).
 3. Routed `F-n`/`DQ-n` (a finding of the cycle, never an escape): before its Fix, a sourced TC failing for the finding's
    reason, in plan §17 (an amendment in §16 if it changes an oracle), red evidence, commits (a)–(c); reply.
 4. Run every suite: each device/runtime project and the foreign zone/locale project; integration; recorded contracts,
    the latest live run (missing credential = RED unless a waiver `D-n` + RISK covers it; FAKE-10); access matrix and
    completeness; chains; migrations from empty, from the previous release, drift; empty-infrastructure boot (GATE-12,
-   OPS-1); CI-stack smoke (E2E-16). Executed = planned, skipped = 0 (GATE-1, TCQ-1).
-5. White-box unit tests the no-untested-unit gate needs, spec oracles (`SPEC:architecture §x` only for internal units,
-   ORACLE-1), in plan §17, each seen failing (ORACLE-13, GATE-2). Mode D: the fixed kind of test, sweep dispositions.
-6. Gates: coverage_gate (each language's `--reports` glob matching, `--fail-on-stale`, the `TESTING.md` §2 `--min-layer`
-   floors; floor met, a raise on ≥ 1 point headroom recorded for the next Plan & Bind — GATE-2, GATE-3);
-   traceability_report catalogue run + plan conformance (`--fail-on failing,unknown,missing`, the archived plans as
-   `--inherited-plan`, release-lane TCs as `--deferred`), each `--junit` glob matching (TRACE-6, TRACE-9); trace_check
-   gateT; ownership_check `--base <default branch> --t-sha <each T-SHA, oldest first>` (GATE-14); mutation on changed
-   code, survivors killed by spec-sourced TCs or justified (GATE-5, ORACLE-14); repeated and random-order runs for
-   flakes (GATE-6); a11y scan, keyboard (A11Y-1–4); budgets, query counts, load (PERF-1–4); visual baselines (VIS-2);
+   OPS-1); CI-stack smoke (E2E-16). Executed = planned, skipped 0 (GATE-1, TCQ-1).
+5. White-box tests the no-untested-unit gate needs, spec oracles (`SPEC:architecture §x` only for internal units,
+   ORACLE-1), in plan §17, each seen failing (ORACLE-13, GATE-2); a unit the Builder chose (`build_log.md` §9) is
+   covered by contract-level tests, a gap on it is yours, never a Builder halt.
+   Mode D: the fixed kind of test, sweeps.
+6. Gates: coverage_gate (each `--reports` glob matching, `--fail-on-stale`, `TESTING.md` §2 `--min-layer` floors; a
+   raise on ≥ 1 point headroom recorded for the next Plan & Bind — GATE-2, GATE-3); traceability_report catalogue run
+   + plan conformance (`--fail-on failing,unknown,missing`, archived plans as `--inherited-plan`, release-lane TCs as
+   `--deferred`), each `--junit` glob matching (TRACE-6, TRACE-9); trace_check gateT (`--slice Sn` until the last
+   slice); ownership_check `--base <default branch> --t-sha <each T-SHA>` (`--slice-t-sha Sn=<sha>`; GATE-14); mutation on files
+   changed since the last Verify, survivors killed by spec-sourced TCs or justified (GATE-5, ORACLE-14); repeated and random-order runs for
+   flakes (GATE-6); a11y scan, keyboard (A11Y-1–4); budgets, queries, load (PERF-1–4); visual baselines (VIS-2);
    secret and personal-data canaries (GATE-13, PRIV-6). Foundation or a changed gate: each gate-register row RED by its
-   negative control, then GREEN (GATE-8, DOD-5) — in a `$TMPDIR` worktree, never committed (ORACLE-13); one
-   needing CI on branch `absd/neg-C###-<n>`, never merged, deleted after the run, its run URL the evidence.
+   negative control, then GREEN (GATE-8, DOD-5) — in a `$TMPDIR` worktree, never committed (ORACLE-13); one needing
+   CI on branch `absd/neg-C###-<n>`, never merged, deleted after, its run URL the evidence.
 7. Gallery (VIS-1) whenever Design QA follows (Mode D: a changed visual or output surface): per SCR × state × device
-   class × theme of the component–state matrix, real build, production volume, `SCR-n_<state>_<device>_<theme>.png`
-   under `…/screens/`, then the visual lint over each page and state → `evidence/tester/visual-lint.json` (DSN-33); cli,
-   pipeline, documents: golden outputs (VIS-3). A missing cell blocks Design QA (DSN-20).
-8. Agent exploratory pass (EXPL-3) — run it before steps 4–6, so its `EXPLORATORY.md` log joins (a): each cycle charter per device class with its profile's probes — volume max,
-   foreign zone; web-ui, native-app also a dialog past the longest timer, keyboard only, slow network,
-   back/refresh/second tab. In scope → TF; outside → proposed DEF; wanted otherwise → decision (EXPL-6); severity per
+   class × theme, real build, production volume, `SCR-n_<state>_<device>_<theme>.png` under `…/screens/`, then the
+   visual lint → `evidence/tester/visual-lint.json` (DSN-33); cli, pipeline, documents: golden outputs (VIS-3). A
+   missing cell blocks Design QA (DSN-20).
+8. Agent exploratory pass (EXPL-3), before steps 4–6 so its `EXPLORATORY.md` log joins (a): each charter per device
+   class with its profile's probes — volume max, foreign zone; web-ui, native-app also a dialog past the longest
+   timer, keyboard only, slow network, back/refresh/second tab. In scope → TF; outside → proposed DEF; wanted otherwise → decision (EXPL-6); severity per
    EXPL-5; logged "tester agent".
-9. Living docs, written before the run and committed in (a) — a later edit moves the product SHA: `TESTING.md`; `EXTERNAL-FACTS.md` (EXT-4); `EXPLORATORY.md`; allowlist; Mode D: an `ESCAPED-DEFECTS.md`
-   row per DEF, every column filled, Lesson `pending H` (ESC-8).
+9. Living docs, written before the run and committed in (a) (a later edit moves the product SHA): `TESTING.md`;
+   `EXTERNAL-FACTS.md` (EXT-4); `EXPLORATORY.md`; allowlist; Mode D: an `ESCAPED-DEFECTS.md` row per DEF, every column
+   filled, Lesson `pending H` (ESC-8).
 10. Commits (§4.0): (a) tests, living docs; (b) every reported result and the gallery at that product SHA; (c)
     evidence + `test_report.md` (§5.2): TF-n in the unified schema, XCA-7 severity, fixed only with evidence at the
     current product SHA. Reply.
@@ -264,10 +269,10 @@ device class or a TF (TRACE-12); 0 new untested units, mutation 100% on money/ti
 ### 4.5 Facts — after Gate 1
 
 Trigger: the Gate 1 scope adds or changes an external system or fact. Runs before the Designer, so design and
-architecture use recorded samples and VERIFIED facts. No production code, no TCs yet.
+architecture use recorded samples and VERIFIED facts. No code, no TCs yet.
 
 1. Adopt the `EXT-<SYS>-n` ids reserved in `analysis.md` §7; a missed fact gets highest + 1 across `EXTERNAL-FACTS.md`
-   and `context.md` §7 (named in your reply).
+   and `context.md` §7.
 2. Per system the full fact checklist (EXT-2, EXT-3): real responses recorded via safe access (sandbox, test
    credential), scrubbed (FAKE-6, PRIV-7); an independent source; each row VERIFIED (recording + source), UNVERIFIED or
    N/A with a reason; UNVERIFIED behind a feature → proposed RISK `blocks: flag:<name>` (EXT-1).
@@ -279,8 +284,8 @@ architecture use recorded samples and VERIFIED facts. No production code, no TCs
 ### 4.6 Log — after Harvest
 
 Trigger: Harvest closed this cycle's escapes; the brief gives each DEF's lesson id (`<slug>-L<n>`). Documentation
-only — invalidates no evidence, no re-audit (RULES §6): each row of this cycle reading `pending H` in
-`ESCAPED-DEFECTS.md` gets its lesson id in the Lesson cell, nothing else (ESC-8); never an LL id. A DEF without a lesson
+only (no evidence invalidated, no re-audit — RULES §6): each row of this cycle reading `pending H` in
+`ESCAPED-DEFECTS.md` gets its lesson id in the Lesson cell, nothing else (ESC-8). A DEF without a lesson
 id → BLOCKED (the archive waits). One commit; reply.
 
 ## 5. Artifacts you own
@@ -332,7 +337,8 @@ reachable input — never bind only where they agree (ORACLE-7).
 
 ### 6.2 Gate T obligations
 
-N/A by profile per `TESTING.md`, or because the subject is absent (no jobs, flags, secrets) — stated with the evidence.
+N/A by profile per `TESTING.md`, because the subject is absent (no jobs, flags, secrets) — stated with the evidence —
+or `N/A — due at Sn` when the subject sits only in a later slice.
 
 | # | Obligation | Rules |
 |---|---|---|

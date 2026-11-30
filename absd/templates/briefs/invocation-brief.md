@@ -17,9 +17,10 @@ whole prompt. A worker that receives a request without a brief refuses and answe
 | Resume | "fresh start" or "resume from <artifact section / WP-n>; artifact status IN-PROGRESS" |
 
 ## Read first
-- `absd/RULES.md` (always) and your manual's playbook list
+- `absd/RULES.md` (always) and the checklists of your manual's playbook list (`absd/tooling/checklists.py <files>`)
 - `absd-project/context.md`
-- <input artifacts, each with its path>
+- <input artifacts, each with its path — a delta names the exact parts or sections to read (`architecture/S2-deploy.md`,
+  `analysis.md` §5), never "all of"; the Auditor and the Tester keep their full reading>
 
 ## Produce
 - <artifact path(s)> — full / delta (unchanged sections: "Unchanged — <reason>")

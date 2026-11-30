@@ -171,7 +171,7 @@ class BaseKitTests(KitLintTestCase):
     def test_the_base_kit_passes_every_check(self):
         code, out, data = self.run_lint()
         self.assertEqual(code, 0, out)
-        self.assertEqual([c["check"] for c in data["checks"]], list(range(1, 11)))
+        self.assertEqual([c["check"] for c in data["checks"]], list(range(1, 12)))
         self.assertTrue(data["passed"])
         self.assertEqual(data["errors"] + data["warnings"], 0)
         self.assertIn("kit_lint: PASS — 0 errors, 0 warnings", out)
@@ -715,8 +715,19 @@ class CommandLineTests(KitLintTestCase):
         self.assertEqual(code, 2)
         self.assertIn("has no absd/ directory", out.getvalue())
 
+    def test_reading_load_may_only_fall(self):
+        manual = ".claude/agents/manager.md"
+        load = kit_lint.reading_load(kit_lint.Kit(self.root), manual)
+        self.write("absd/tooling/reading_load.json", json.dumps({"ceilings": {"manager": load - 1}}))
+        code, out, data = self.run_lint("--only", "11")
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"manager reads {load} characters, over its ceiling {load - 1}", out)
+        self.write("absd/tooling/reading_load.json", json.dumps({"ceilings": {"manager": load * 2}}))
+        code, out, data = self.run_lint("--only", "11")
+        self.assertIn("lower the ceiling to lock the gain in", out)
+
     def test_bad_only_values_are_usage_errors(self):
-        for value in ("x", "11", "0", "1,,2", ""):
+        for value in ("x", "12", "0", "1,,2", ""):
             code, out, _ = self.run_lint("--only", value)
             self.assertEqual(code, 2, value)
             self.assertIn("--only", out)

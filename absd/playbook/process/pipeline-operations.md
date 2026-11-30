@@ -4,7 +4,7 @@ Code **PIPE**. How the pipeline itself is run and measured: which model level ea
 Manager passes it per invocation; the per-cycle telemetry record, its privacy limits and the Harvest report built
 from it; on the kit side, the agent benchmark every MINOR or MAJOR release must not regress; the quick route for small
 owner requests (Mode Q); and running the pipeline through a dispatching harness. The Manager applies PIPE-1 to PIPE-5,
-PIPE-7 and PIPE-8 in products; the kit maintainer applies PIPE-6 (`absd/playbook/process/enrichment.md`, ENR-14).
+PIPE-7, PIPE-8 and PIPE-10 in products; the kit maintainer applies PIPE-6 (`absd/playbook/process/enrichment.md`, ENR-14).
 
 ## Checklist
 
@@ -21,6 +21,8 @@ PIPE-7 and PIPE-8 in products; the kit maintainer applies PIPE-6 (`absd/playbook
 - [ ] Mode Q only for eligible cards; never cut: tests before code, the code/test split, the independent audit; a yes upgrades (PIPE-7)
 - [ ] A dispatching harness runs exactly the worker, level and brief the Manager chose and returns the reply unedited (PIPE-8)
 - [ ] Agents' own scripts keep temporary files in one per-invocation directory, removed before replying (PIPE-9)
+- [ ] `cycle_limits.py check` exits 0 before every gate round and Builder resume; a limit is never extended by a standing answer (PIPE-10)
+- [ ] `cycle.md` holds current state; `cycle_log.py compact` and `check` run after every reply; turns start from `cycle_log.py status` (PIPE-11)
 
 ## Rules
 
@@ -113,11 +115,13 @@ upstream with its numbers in the proposal (ENR-1, ENR-3).
 
 ### Benchmark (kit side)
 
-**PIPE-6** — Before tagging a MINOR or MAJOR kit version, run the agent benchmark (`benchmark/README.md` at the kit
-repository root): every fixture product with its seeded traps, scored by `benchmark/score.py`; commit the combined
-result as `benchmark/results/<version>.json` and compare it with the last accepted result (`score.py compare`). The
-release fails on fewer traps caught, more kit-gap halts, any ENR-14 criterion failing, or a first-pass gate rate more
-than 10 points lower; token or time growth above 25 % is a warning recorded in the CHANGELOG. A model-map experiment
+**PIPE-6** — Check every kit change with a smoke run (one fixture, 40 decisions, stopped at the first Gate T) compared
+with the last smoke result; before tagging a MINOR or MAJOR kit version, run the full agent benchmark
+(`benchmark/README.md` at the kit repository root): every fixture product with its seeded traps, scored by
+`benchmark/score.py`; commit the combined result as `benchmark/results/<version>.json` and compare it with the last
+accepted result (`score.py compare`). The release fails on an unfinished or undelivered fixture, fewer traps caught,
+more kit-gap halts, any ENR-14 criterion failing, or a first-pass gate rate more than 10 points lower; fresh-token or
+time growth above 25 % is a warning recorded in the CHANGELOG. A model-map experiment
 is a benchmark run with another level → model map, compared the same way; a role or step moves to a cheaper level
 only on a non-regressing result. Each role step runs as its own invocation on its mapped model (never one agent
 playing every role); tokens are captured for at least 90 % of invocations; traps are scored by depth (raised,
@@ -128,7 +132,7 @@ planned, tested), so a weaker model scores lower even when it notices the same t
   accepted result; the CHANGELOG lists the score and every cost warning.
 - *Applies when:* the ABSD repository, every MINOR or MAJOR release and every proposed default-level change.
 - *Provenance:* LL-67 (owner request after the 2.3.0 release and the ECC evaluation, 2026-11); LL-70 (owner review of
-  the 2.4.0 benchmark, 2026-11-11)
+  the 2.4.0 benchmark, 2026-11-11); LL-77 (kit review, 2026-11-27: smoke tier, delivery, fresh tokens)
 
 ### Light routes
 
@@ -174,3 +178,34 @@ routes anything left back to that agent.
 - *Check:* every reply ends with a `Temp:` line; a benchmark run leaves no growth in the system temporary directory.
 - *Applies when:* always.
 - *Provenance:* LL-75 (ABSD 2.7.0 benchmark, 2026-11-18)
+
+**PIPE-10** — Enforce the limits with the tool, not by reading. Before every gate round (a review that can FAIL), every
+Build or Fix pass and every resume of a halted Builder, the Manager runs `python3 absd/tooling/cycle_limits.py check
+--next <gate|build-pass|build> [--slice Sn]` and starts the step only on exit 0; a dispatching harness may run the same check (PIPE-8). Exit 1 means
+the limit is reached: the Manager escalates with only these options — split the slice, defer it to a later cycle, the
+user's written risk acceptance, or park — never another round of the same scope. A re-pass that fails counts as a
+round, and each re-entry of the analysis or the design after a later stage started counts against 6 per artifact
+(`--next analyst-delta | designer-delta`), and a Builder halt gets at most 2 Architect repairs (`--next halt-delta`)
+before the gap is split or deferred; the trace_check gate presets run the same check, so a refused round also fails
+its gate. A standing answer ("use your recommendation") never extends a limit, and every question to the user carries the Manager's recommendation so a
+standing answer can settle it in one exchange.
+- *Why:* in the 2.7.1 benchmark the Manager read "3 rounds" and still recommended a 4th, 5th … 18th round each time
+  the simulated owner answered "use your recommendation"; one question without a recommendation cost a round trip
+  (LL-76). In 3.0.0 the uncounted re-passes became the largest cost: 35 of 49 ledger rows (LL-77).
+- *Check:* every gate round and Builder resume in `cycle.md` is preceded by a `cycle_limits.py` ALLOWED line; no round
+  follows a REFUSED one; every user question in the Decisions trail carries a recommendation.
+- *Applies when:* always.
+- *Provenance:* LL-76 (ABSD 2.7.1 benchmark, 2026-11-25); LL-77 (kit review, 2026-11-27: re-entries, gate presets)
+
+**PIPE-11** — Keep the Manager's state small. `cycle.md` holds what is true now; closed history (done route rows, old
+gate rounds and invocations, closed routes, old decisions) moves to `cycle_log.md` through `absd/tooling/cycle_log.py
+compact` after every logged reply, and `cycle_log.py check` fails above 30,000 characters or on a table row above 600
+(the detail belongs in the artifact or the brief, cited). Every Manager turn starts from `cycle_log.py status` — the
+Resume point, the counters, the open routes — not from reading the whole file. The tools read both files, so moved
+rounds still count (`cycle_limits.py`).
+- *Why:* in the 2.7.1 and 3.0.0 benchmarks the Manager made 189 of 325 invocations, each re-reading a cycle.md of
+  150–263 KB with 600-character rows; its turns, not the workers', hit the decision cap (LL-77).
+- *Check:* `cycle_log.py check` exits 0 at every Manager commit; `cycle_log.md` exists once history moved; the gate
+  counters are equal before and after a compact.
+- *Applies when:* always.
+- *Provenance:* LL-77 (kit review, 2026-11-27)

@@ -45,7 +45,7 @@ Status: pending · in-progress · committed · halted · blocked
 | Finding | Severity | Failing TC (red before the fix) | Root cause (file:line) | Change (files) | Fix-start SHA | Commit | TCs green | Evidence # | Outcome: fixed / TC-CONFLICT-n / CLR-n |
 |---|---|---|---|---|---|---|---|---|---|
 
-## 9. Notes (facts only)
+## 9. Notes (facts only) and internal choices below the contract (ARCH-8: private helper, local name, structure, lint fix — one line each, for the audit)
 - <observation> — never a decision, assumption, workaround or suggestion: a deviation would have been a halt
 
 ## 10. Statistics

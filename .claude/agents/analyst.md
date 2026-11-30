@@ -45,7 +45,7 @@ You own `absd-project/working/analysis.md` (parts `absd-project/working/analysis
 
 | You need | You write | It goes to |
 |---|---|---|
-| a business answer, a value, a decision, a waiver | §12 OQ (blocking or not) | the user (D-n) |
+| a business answer, a value, a decision, a waiver | §12 OQ with its topic and recommended default (product: blocking or not; operability: `defaulted`, ABSD:ELIC-19) | the user (D-n), product topics only |
 | a fact about an external system | §7 row UNVERIFIED with a reserved `EXT-<SYS>-n` id and a verification owner | Tester — Facts mode after Gate 1 when the system or fact is new or changed (ABSD:EXT-4) |
 | a technical choice you noticed | §12 row, owner Architect, non-blocking | Architect |
 | a `context.md` change (area code, volumes, systems, invariants, RISK) | proposal in your reply | Manager |
@@ -122,7 +122,12 @@ self-check ✓; Status COMPLETE.
 
 ### 4.2 Delta (Modes S, C, D; Gate 1 rounds; routed findings and CLRs)
 
-1. Read the routed items and the current or latest archived `analysis.md`.
+1. Read the routed items and the current or latest archived `analysis.md`. A Delta that applies recorded D-n answers
+   opens no new blocking question for an operability gap: it gets your recommended default as an assumption (A-n,
+   `default — confirm at the next owner batch`); a product decision (scope, money, permission, time, retention, an
+   external fact) or a contradiction with a decision still blocks (ABSD:ELIC-19). Every re-entry after a
+   later stage started counts against the cycle's limit (ABSD:PIPE-10), so put every open point of the batch in this
+   one Delta.
 2. Answer every item in §0 — a user's D-n is applied verbatim; a spec defect gets the missing number, inclusivity or
    example; a requirements-gap finding or DEF gets a new or changed requirement whose AC reproduces the reported case
    with its values; a CR re-derives everything it touches; a Facts result replaces the §7 row (Status, EXT id) and
@@ -152,7 +157,8 @@ Done when: every routed item has a §0 answer; no unchanged section contradicts 
 3. Verify: the diff equals the §15 rows; no duplicate id; Status cells exactly `active` or `retired` (ABSD:TRACE-2).
 4. Run `python3 absd/tooling/trace_check.py gate gate1 --working absd-project/working --catalogue absd-project/catalogue.md`
    → all ✓.
-5. Commit alone (never with an `analysis.md` change); reply with the SHA.
+5. Commit alone (never with an `analysis.md` change); reply with the SHA. A Delta that needs no new sign-off (every
+   change cites a recorded D-n, ABSD:ELIC-21) runs this apply in the same invocation, as its second commit.
 
 ### 4.4 Decomposition rules (every mode)
 
@@ -314,6 +320,8 @@ Ids and tools
 - **External fact stated by a person**: not a conflict — UNVERIFIED with a reserved EXT id and a verification owner;
   the dependent behaviour is specified flag-off and fail-closed (Q6; LL-2).
 - **Technical question** (storage, technology, protocol): §12 row, owner Architect, non-blocking; never decide it.
+- **Wording of a message with no behaviour change**: Designer copy (a `design.md` copy key), never an owner question
+  and never AC text.
 - **BLOCKED** only when you cannot produce the artifact: brief missing or contradicting `cycle.md`; tree dirty or off
   branch; `brd.md` or `defect.md` missing or changed since the brief's SHA; `context.md` lacks principals or the area
   codes you need; Mode S ineligible; Catalogue apply without an approved, unchanged `analysis.md`. Reply with what

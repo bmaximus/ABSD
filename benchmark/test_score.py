@@ -6,6 +6,7 @@ import io
 import json
 import os
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -392,7 +393,135 @@ class Score(unittest.TestCase):
         self.assertEqual(result["cost"], {"invocations": 4, "duration_s": 240, "tokens": 250, "tokens_unknown": 1,
                                           "token_coverage": 75.0})
         self.assertEqual(result["criteria"], {"c1": "pass", "c2": "fail", "c3": "pass"})
+        self.assertEqual((result["status"], result["standing"]), ("stopped", "C002 G1"))   # C002 has no Gate 3 yet
         self.assertIn("1/3 traps caught", out)
+
+    def test_run_dir_usage_is_read_and_written_to_a_sidecar(self):
+        self.metrics(telemetry())
+        run_dir = os.path.join(self.tmp.name, "wf")
+        lines = [{"type": "started", "agentId": "a1", "label": "tally|C001|analyst|analysis|strongest|opus|1"},
+                 {"type": "started", "agentId": "a2", "label": "tally|C001|owner|other|fast|haiku|2"},
+                 {"type": "started", "agentId": "a3", "label": "other|C001|analyst|analysis|strongest|opus|3"}]
+        write(os.path.join(run_dir, "journal.jsonl"), "\n".join(json.dumps(x) for x in lines) + "\n")
+        u = {"input_tokens": 1, "cache_creation_input_tokens": 2, "cache_read_input_tokens": 300, "output_tokens": 3}
+        for agent in ("a1", "a2", "a3"):
+            write(os.path.join(run_dir, f"agent-{agent}.jsonl"),
+                  json.dumps({"type": "assistant", "timestamp": "2026-11-27T10:00:00Z", "message": {"usage": u}}) + "\n")
+        code, out = self.score("--run-dir", run_dir)
+        self.assertEqual(code, 0, out)
+        with open(self.out, encoding="utf-8") as f:
+            got = json.load(f)["usage"]
+        self.assertEqual((got["invocations"], got["owner_calls"], got["fresh_tokens"], got["cache_read_tokens"]),
+                         (1, 1, 6, 300))
+        self.assertTrue(os.path.isfile(os.path.join(run_dir, "usage.json")))
+        self.assertIn("6 fresh tokens, 300 cache-read tokens, 1 owner calls", out)
+        self.assertEqual(self.score("--run-dir", self.tmp.name)[0], 2)   # no journal there
+        self.metrics(telemetry(tokens=(100, 200)))                        # telemetry knows 2, the run dir 1
+        code, out = self.score("--run-dir", run_dir)
+        self.assertEqual(code, 1, out)
+        self.assertIn("telemetry records 2 invocations but the run directories hold 1", out)
+
+    def test_progress_finished_only_when_every_cycle_passed_gate_3(self):
+        done = [telemetry(gates=(("G1", "PASS"), ("G3", "PASS"))),
+                telemetry(cycle="C002", gates=(("G3", "FAIL"), ("G3", "PASS")))]
+        self.assertEqual(score.progress(done)["status"], "finished")
+        one = [telemetry(gates=(("G1", "PASS"), ("G3", "PASS")))]
+        self.assertEqual(score.progress(one)["status"], "stopped")       # Bootstrap alone is not a run
+        last_fail = [done[0], telemetry(cycle="C002", gates=(("G3", "PASS"), ("G3", "FAIL")))]
+        self.assertEqual(score.progress(last_fail)["status"], "stopped")
+        self.assertEqual(score.progress([telemetry(gates=(("G1", "PASS"), ("G2", "PASS"), ("G2R", "FAIL")))])["standing"],
+                         "C001 G2")
+
+    def test_delivered_needs_gate_3_an_archive_and_a_merge(self):
+        repo = os.path.join(self.tmp.name, "product")
+        os.makedirs(repo)
+        def g(*a):
+            subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True,
+                           env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                                "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"})
+        g("init", "-q", "-b", "main")
+        write(os.path.join(repo, "README.md"), "x\n")
+        g("add", "-A"); g("commit", "-q", "-m", "install")
+        docs = [telemetry(gates=(("G3", "PASS"),)), telemetry(cycle="C002", gates=(("G3", "PASS"),))]
+        for cycle in ("C001", "C002"):
+            g("checkout", "-q", "-b", f"absd/{cycle}-work")
+            write(os.path.join(repo, "absd-project/archive", f"{cycle[1:]}_2026-11-27_work/cycle.md"), "done\n")
+            g("add", "-A"); g("commit", "-q", "-m", f"{cycle} archive")
+            g("checkout", "-q", "main"); g("merge", "-q", "--no-ff", "-m", "merge", f"absd/{cycle}-work")
+        self.assertEqual(score.delivered(repo, docs)["ok"], True)
+        g("checkout", "-q", "-b", "absd/C003-more")
+        write(os.path.join(repo, "src.txt"), "y\n")
+        g("add", "-A"); g("commit", "-q", "-m", "unmerged work")
+        g("checkout", "-q", "main")
+        got = score.delivered(repo, docs + [telemetry(cycle="C003", gates=(("G3", "PASS"), ("G3", "FAIL")))])
+        self.assertFalse(got["ok"])
+        self.assertEqual(got["why_not"], ["C003: no Gate 3 PASS, no archive folder, not merged"])
+        self.assertEqual(score.delivered(repo, docs[:1])["why_not"], ["no feature cycle after the Bootstrap"])
+
+    def test_build_stage_counts_from_the_first_builder_invocation(self):
+        doc = telemetry(gates=(("G2R", "FAIL"),), tokens=(300,))
+        events = doc["events"]
+        events += [{"kind": "invocation", "agent": "builder", "step": "build", "level": "balanced", "model": "m",
+                    "duration_s": 60, "result": "halt", "tokens": 100},
+                   {"kind": "halt", "agent": "builder", "cause": "blueprint-gap"},
+                   {"kind": "gate", "gate": "G2R", "round": 2, "verdict": "PASS", "repass": True,
+                    "findings": {"critical": 0, "major": 0, "minor": 0}, "rules": []}]
+        for seq, event in enumerate(events, 1):
+            event.update(seq=seq, at=f"2026-11-11T10:{seq:02d}:00Z")
+        got = score.build_stage([doc])
+        self.assertEqual((got["builder_invocations"], got["halts"], got["gate_repasses"], got["gate_fail_rounds"]),
+                         (1, 1, 1, 0))
+        self.assertEqual(got["token_share"], 25.0)
+        self.assertIsNone(score.build_stage([telemetry()]))
+
+    def test_foundation_criteria_come_from_the_archived_or_open_foundation(self):
+        repo = os.path.join(self.tmp.name, "f")
+        self.assertIsNone(score.foundation_criteria(repo))
+        write(os.path.join(repo, "absd-project/working/cycle.md"), "Cycle: C001 | Mode: B\n")
+        write(os.path.join(repo, "absd-project/working/analysis.md"), "QC-2.AC1 QC-2.AC2 QC-2.AC1 SHELF-1.AC1\n")
+        self.assertEqual(score.foundation_criteria(repo), 3)
+        write(os.path.join(repo, "absd-project/archive/001_2026-11-27_foundation/analysis.md"), "QC-2.AC1\n")
+        self.assertEqual(score.foundation_criteria(repo), 1)
+
+    def test_paper_to_code_counts_specification_against_builder_source(self):
+        repo = os.path.join(self.tmp.name, "p")
+        write(os.path.join(repo, "absd-project/context.md"),
+              "## 3. Source Layout & Ownership\n| Path | Owner | Purpose |\n|---|---|---|\n| src/** | builder | code |\n"
+              "| tests/** | tester | tests |\n")
+        write(os.path.join(repo, "absd-project/working/architecture.md"), "a" * 300)
+        write(os.path.join(repo, "absd-project/working/analysis/01-req.md"), "b" * 100)
+        write(os.path.join(repo, "src/app.py"), "c" * 200)
+        write(os.path.join(repo, "tests/test_app.py"), "d" * 999)
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        for args in (("init", "-q"), ("add", "-A"), ("commit", "-q", "-m", "x")):
+            subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, env=env)
+        self.assertEqual(score.paper_to_code(repo), {"spec_chars": 400, "source_chars": 200, "ratio": 2.0})
+
+    def test_run_product_runs_the_context_commands_in_a_worktree(self):
+        repo = os.path.join(self.tmp.name, "rp")
+        write(os.path.join(repo, "absd-project/context.md"),
+              "## 4. Execution Environment\n| Suite / gate | Command | Runs locally here? | CI job |\n|---|---|---|---|\n"
+              "| build | `test -f README.md` | yes | b |\n| unit | `false` | yes | u |\n"
+              "| integration | `<…>` | | |\n| mutation | `rm -rf /` | | |\n\n## 5. Locale\n")
+        write(os.path.join(repo, "README.md"), "x\n")
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        for args in (("init", "-q"), ("add", "-A"), ("commit", "-q", "-m", "x")):
+            subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, env=env)
+        self.assertEqual(score.product_commands(repo), [("build", "test -f README.md"), ("unit", "false")])
+        got = score.run_product(repo)
+        self.assertEqual([(c["suite"], c["exit"]) for c in got], [("build", 0), ("unit", 1)])
+        listing = subprocess.run(["git", "-C", repo, "worktree", "list"], capture_output=True, text=True).stdout
+        self.assertEqual(len(listing.strip().splitlines()), 1)     # the throwaway worktree is gone
+
+    def test_real_stopped_runs_read_as_stopped_with_their_standing(self):
+        data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testdata")
+        cases = {"shelf-2.7.1-C001.json": ("stopped", "C001 GT", 8.1), "shelf-3.0.0-C001.json": ("stopped", "C001 G2", None)}
+        for name, (status, standing, to_build) in cases.items():
+            with self.subTest(name):
+                got = score.progress(score.metrics.load_all([os.path.join(data, name)]))
+                self.assertEqual((got["status"], got["standing"], got["hours_to_first_build"]), (status, standing, to_build))
 
     def test_missing_or_empty_metrics_is_red(self):
         code, out = self.score()
@@ -502,7 +631,6 @@ class CombineCompare(unittest.TestCase):
         cases = {
             "missed": ([result("tally", caught=(False, True, True)), result("shelf")], "TRAP-TALLY-1 was caught"),
             "fewer": ([result("tally", caught=(True, False, False)), result("shelf")], "traps caught 3 < 4"),
-            "fixture": ([result("tally")], "fixture shelf has no result"),
             "kit-gap": ([result("tally", kit_gap=1), result("shelf")], "kit-gap halts 1 > 0"),
             "criterion": ([result("tally", criteria={"c1": "pass", "c2": "fail", "c3": "pass"}), result("shelf")],
                           "criterion c2 is fail"),
@@ -511,6 +639,8 @@ class CombineCompare(unittest.TestCase):
             "first-pass": ([result("tally", first_pass=(1, 3)), result("shelf", first_pass=(1, 3))],
                            "more than 10 points"),
             "tokens": ([result("tally", unknown=2), result("shelf")], "tokens known for 80.0% "),
+            "undelivered": ([dict(result("tally"), delivered={"ok": False, "cycles": {}, "why_not": ["C002: not merged"]}),
+                             result("shelf")], "tally: not delivered — C002: not merged"),
         }
         for name, (results, message) in cases.items():
             with self.subTest(name):
@@ -519,18 +649,67 @@ class CombineCompare(unittest.TestCase):
                 self.assertIn(message, out)
                 self.assertIn("REGRESSION", out)
 
+    def test_an_unfinished_or_absent_fixture_is_incomplete_not_a_regression(self):
+        base = self.combined("old", result("tally"), result("shelf"))
+        stopped = result("tally", caught=(False, False, False))
+        stopped.update(status="stopped", standing="C001 G2", hours=7.1)
+        code, out = self.compare(base, self.combined("stopped", stopped, result("shelf")))
+        self.assertEqual(code, 3, out)
+        self.assertIn("tally: did not finish — standing C001 G2, 7.1 h", out)
+        self.assertIn("::notice::", out)          # the missed traps are reported, not counted as a regression
+        self.assertNotIn("::error::", out)
+        self.assertIn("INCOMPLETE (1 unfinished, 0 absent)", out)
+        code, out = self.compare(base, self.combined("absent", result("tally")))
+        self.assertEqual(code, 3, out)
+        self.assertIn("shelf: no result in the candidate", out)
+        missing = os.path.join(self.tmp.name, "none.json")
+        code, out = self.compare(missing, self.combined("first", stopped))
+        self.assertEqual(code, 3, out)                # an unfinished run never becomes the first baseline
+        self.assertIn("cannot become the first baseline", out)
+
+    def test_smoke_results_compare_only_with_smoke(self):
+        def smoke(hours):
+            r = result("shelf")
+            r.update(tier="smoke", status="stopped", standing="C001 GT·S1", hours=hours)
+            return r
+        base = self.combined("old", smoke(2.0))
+        code, out = self.compare(base, self.combined("new", smoke(3.0)))
+        self.assertEqual(code, 0, out)
+        self.assertIn("smoke hours grew", out)
+        self.assertIn("shelf: standing C001 GT·S1 in 3.0 h", out)
+        self.assertEqual(self.compare(os.path.join(self.tmp.name, "none.json"), self.combined("first", smoke(2.0)))[0], 0)
+        full = self.combined("full", result("shelf"))
+        self.assertEqual(self.compare(full, self.combined("mix", smoke(2.0)))[0], 2)
+        mixed = [self.path("a.json"), self.path("b.json")]
+        score.write_json(mixed[0], smoke(1.0))
+        score.write_json(mixed[1], result("tally"))
+        self.assertEqual(run(["combine", *mixed, "--out", self.path("c.json")])[0], 2)
+
     def test_first_pass_drop_of_ten_points_or_less_is_fine(self):
         base = self.combined("old", result("tally", first_pass=(6, 10)))
         cand = self.combined("new", result("tally", first_pass=(5, 10)))
         self.assertEqual(self.compare(base, cand)[0], 0)
 
-    def test_cost_growth_is_a_warning(self):
-        base = self.combined("old", result("tally"))
-        cand = self.combined("new", result("tally", tokens=1300, duration=700))
+    def test_cost_growth_is_a_warning_on_fresh_tokens_only(self):
+        def with_usage(r, fresh_tokens, cache_read):
+            r["usage"] = {"invocations": 5, "owner_calls": 1, "fresh_tokens": fresh_tokens,
+                          "cache_read_tokens": cache_read, "owner_fresh_tokens": 0, "duration_s": 600,
+                          "token_coverage": 100.0}
+            return r
+        base = self.combined("old", with_usage(result("tally"), 1000, 50000))
+        cand = self.combined("new", with_usage(result("tally", tokens=9000, duration=700), 1300, 900000))
         code, out = self.compare(base, cand)
         self.assertEqual(code, 0, out)
-        self.assertIn("::warning::tokens grew 30 %", out)
+        self.assertIn("::warning::fresh tokens grew 30 %", out)   # cache reads (×18) are not cost growth
         self.assertNotIn("duration grew", out)
+
+    def test_without_a_usage_sidecar_tokens_are_not_comparable(self):
+        base = self.combined("old", result("tally"))
+        cand = self.combined("new", result("tally", tokens=1300))
+        code, out = self.compare(base, cand)
+        self.assertEqual(code, 0, out)
+        self.assertIn("tokens not comparable", out)
+        self.assertNotIn("tokens grew", out)
 
     def test_compare_needs_combined_results(self):
         single = self.path("single.json")

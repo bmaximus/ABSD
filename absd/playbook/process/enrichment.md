@@ -17,12 +17,11 @@ ABSD repository follows this file as maintainer (its `CLAUDE.md`), never as the 
 - [ ] Rule generalized: no stack, vendor, domain or product names; illustrations name ≥ 2 stacks; profile-aware (ENR-7)
 - [ ] One decision per lesson; conflicts resolved by conditions with both provenances (ENR-8)
 - [ ] LL entry written and the scoreboard updated under the gate that should have caught it (ENR-9)
-- [ ] Rule in kit format with checklist line; ids never reused or renumbered; retired by tombstone (ENR-10)
+- [ ] Rule in kit format with checklist line; ids never reused; one-line tombstone; no reading load grows (ENR-10)
 - [ ] Manuals, RULES.md, templates, tooling changed only where behaviour changes; manuals cite, never restate (ENR-11)
 - [ ] CHANGELOG cites LL ids and every proposal with its outcome; VERSION bumped by the semver table (ENR-12)
 - [ ] Manifest regenerated; kit_lint and tooling tests green (ENR-13)
-- [ ] MINOR or MAJOR: kit acceptance run on a fixture product per profile, results in the CHANGELOG (ENR-14)
-- [ ] The acceptance run is the benchmark run: scored, committed, compared with the last accepted result (ENR-14, PIPE-6)
+- [ ] MINOR or MAJOR: the benchmark run per profile, scored, committed, compared with the last accepted one (ENR-14, PIPE-6)
 - [ ] Provenance pseudonymous; no client data in kit text (ENR-15)
 - [ ] Products update proposal outcomes from the CHANGELOG in Mode U (ENR-16)
 - [ ] A long situation-triggered sequence is a procedure file cited by its triggering rule, not manual text (ENR-17)
@@ -38,10 +37,10 @@ for this product's stack, domain or people → `context.md` §14 Conventions or 
 product with another stack and domain could repeat it → an enrichment proposal with provenance). Every
 `ESCAPED-DEFECTS.md` row is closed there with a proposed playbook change or "rule existed, not followed → enforcement
 change", and the Tester's Log step writes the row's lesson id into its Lesson cell (ESC-9).
-- *Why:* the source project's testing system and its lessons were built outside the kit and never flowed back (LL-27);
-  its kit adaptations lived only as prose in the product (LL-28).
-- *Check:* archive is refused while a finding, escape or halt of the cycle has no `lessons.md` row or a log row reads
-  `pending H`; every universal row reaches `proposed` or later by the next Harvest.
+- *Why:* the source project's testing system and lessons never flowed back to the kit (LL-27); its kit adaptations
+  lived only as product prose (LL-28).
+- *Check:* no archive while a finding, escape or halt has no `lessons.md` row or a log row reads `pending H`; every
+  universal row is `proposed` or later by the next Harvest.
 - *Applies when:* always.
 - *Provenance:* LL-27, LL-28 (KatenatsioTipster, 2026-10); LL-56 (ABSD v2 kit review, 2026-10)
 
@@ -49,8 +48,7 @@ change", and the Tester's Log step writes the row's lesson id into its Lesson ce
 we learned), evidence ids, class, target (`ABSD:CODE-n` to amend, or a new rule in a named file) and status `local`,
 `proposed`, `sent`, `accepted → LL-n` or `rejected: <reason>`. Rows are never deleted; a lesson already sent is never
 re-sent — a new observation amends it by reference.
-- *Why:* a per-cycle lessons file archived inside the product is never read again; duplicates waste the maintainer's
-  triage.
+- *Why:* a per-cycle lessons file archived in the product is never read again; duplicates waste triage.
 - *Check:* the template header is unchanged; every status is one of the five; no id repeats.
 - *Applies when:* always.
 - *Provenance:* industry baseline
@@ -123,13 +121,14 @@ add a column when a gate is added.
 
 **ENR-10** — Write the rule in its home file in the kit format (`absd/playbook/README.md` "Rule format") and add or amend
 its checklist line. Number it next within its code, unpadded; never reuse or renumber an id; a moved rule keeps its id;
-a pinned id (cited by `absd/RULES.md`) keeps its meaning. Retire by tombstone, never delete: the rule line becomes
-"Retired in x.y.z: superseded by CODE-m" (or "no successor — reason"), its four bullets stay with *Applies when:*
-"never — retired", and its checklist line goes.
+a pinned id (cited by `absd/RULES.md`) keeps its meaning. Retire, never delete: a one-line tombstone "**CODE-n** —
+Retired in x.y.z: superseded by CODE-m" (or "no successor — reason") with its LL; its checklist line goes. No role's
+reading load grows (kit_lint 11, `absd/tooling/reading_load.json`): pay for added text; lower a shrunk ceiling.
 - *Why:* archived artifacts and products cite rule ids; a renumbered or reused id silently changes what they mean.
-- *Check:* kit_lint: unique, contiguous ids; four bullets; provenance format; no citation of a retired id.
+- *Check:* kit_lint: unique, contiguous ids; four bullets (tombstone: one line); provenance; no retired id cited;
+  loads within ceilings.
 - *Applies when:* every rule change.
-- *Provenance:* industry baseline
+- *Provenance:* industry baseline; LL-77 (kit review, 2026-11-27: one-line tombstones, reading-load ceilings)
 
 **ENR-11** — Change agent manuals, `absd/RULES.md`, templates or tooling only where the rule changes what an agent does
 or a tool checks: manuals cite `ABSD:CODE-n` and never restate the rule; RULES.md changes only for routes, gates,
@@ -170,16 +169,17 @@ python3 -m unittest discover -s absd/tooling -p 'test_*.py'
 **ENR-14** — Before tagging a MINOR or MAJOR version, run the kit acceptance procedure as the agent benchmark run
 (PIPE-6, `benchmark/README.md`): install the kit into a tiny fixture product per interface profile (e.g. a one-screen
 web app, a todo CLI, a small library, a two-endpoint HTTP API, a one-stage batch pipeline, a one-screen native app),
-kept outside `absd/` and never in the MANIFEST; run Bootstrap and one feature cycle on each with telemetry on. Pass:
-every Foundation negative control turns RED then GREEN, trace_check and ownership_check pass at every gate, no agent
-halted on a question the kit should have answered, and the benchmark score does not regress against the last accepted
-result (PIPE-6).
+kept outside `absd/` and never in the MANIFEST; run Bootstrap and one feature cycle on each with telemetry on — the
+anchor fixture first, the others once it finished. Pass: every Foundation negative control turns RED then GREEN,
+trace_check and ownership_check pass at every gate, no agent halted on a question the kit should have answered, every
+fixture is delivered (Gate 3 passed, archived, merged), and `compare` against the last accepted result exits 0 — an unfinished run is INCOMPLETE, never a pass (PIPE-6).
 - *Why:* the golden standard needs a regression test of its own; a manual can contradict a rule with no lint noticing,
   and an unscored run cannot show that agents now miss what they used to catch (LL-67).
 - *Check:* the CHANGELOG entry lists each fixture run with profile, commit and result, and the benchmark score with
   its comparison; `benchmark/results/<version>.json` is committed.
 - *Applies when:* every MINOR or MAJOR release.
-- *Provenance:* industry baseline; LL-67 (owner request after the 2.3.0 release and the ECC evaluation, 2026-11)
+- *Provenance:* industry baseline; LL-67 (owner request after the 2.3.0 release and the ECC evaluation, 2026-11);
+  LL-77 (kit review, 2026-11-27: anchor fixture, INCOMPLETE)
 
 **ENR-15** — Keep provenance pseudonymous: a product appears in the kit only as its slug (a pseudonym for client
 products) in LEDGER entries and Provenance lines — `LL-n (<slug>, YYYY-MM)`, or `industry baseline` for practice adopted

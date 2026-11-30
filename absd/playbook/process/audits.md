@@ -109,7 +109,9 @@ Major process finding plus the defect it hides.
 
 **XCA-7** — Grade every finding by the table: by its worst effect on any principal or data, not by likelihood; when two
 rows fit, the higher wins; the same class gets the same severity in every cycle; only the finder sets it and the
-Manager never downgrades it. A security finding's sink no shipped entry point reaches is graded per XCA-14.
+Manager never downgrades it. A security finding's sink no shipped entry point reaches is graded per XCA-14. A
+non-Critical Gate 2R finding in passed, unchanged text keeps its grade and goes to DEBT instead of failing the round
+(ARCH-28).
 - *Why:* a missing test for a money rule was Major in one cycle, Minor in another (LL-47).
 - *Check:* each finding cites its table row; the Auditor compares classes with earlier audits.
 - *Applies when:* every finding (AR, TF, DQ, F).

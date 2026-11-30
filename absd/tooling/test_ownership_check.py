@@ -234,6 +234,7 @@ class OwnershipCheckTests(unittest.TestCase):
         self.commit("absd(C001): analysis — analyst", "analyst", ["absd-project/working/analysis.md", "absd-project/catalogue.md"])
         self.commit("absd(C001): architecture — architect", "architect",
                     ["absd-project/working/architecture.md", "absd-project/working/architecture/01-core.md"])
+        self.commit("absd(C001): arch review — auditor", "auditor", ["absd-project/working/arch_review.md"])
         t_sha = self.commit("absd(C001): plan & bind — tester", "tester",
                             ["absd-project/working/test_plan.md", "tests/test_cart.py", "ci/tests.yml"])
         self.commit("absd(C001): WP-01 — builder", "builder", ["src/cart.py", "ci/deploy.yml", "absd-project/working/build_log.md"])
@@ -250,11 +251,11 @@ class OwnershipCheckTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertTrue(data["passed"])
         self.assertEqual((data["errors"], data["warnings"]), ([], []))
-        self.assertEqual(len(data["commits"]), 7)  # the unattributed bootstrap commit on main is outside the range
+        self.assertEqual(len(data["commits"]), 8)  # the unattributed bootstrap commit on main is outside the range
         self.assertEqual(data["agents"], {
             "manager": {"commits": 1, "files": 2}, "analyst": {"commits": 1, "files": 2},
             "architect": {"commits": 1, "files": 2}, "tester": {"commits": 2, "files": 6},
-            "builder": {"commits": 1, "files": 3}, "auditor": {"commits": 1, "files": 2},
+            "builder": {"commits": 1, "files": 3}, "auditor": {"commits": 2, "files": 3},
         })
         self.assertIn("### Ownership check — passed", out)
         self.assertIn("| tester | 2 | 6 |", out)
@@ -572,6 +573,46 @@ class OwnershipCheckTests(unittest.TestCase):
         self.assertIn(f"--t-sha values must form a chain, oldest first: {t_sha[:7]} does not descend from {amendment[:7]}", out)
         code, out = self.run_check("--t-sha", t_sha, "--t-sha", t_sha)
         self.assertEqual(code, 2)
+
+    def test_slice_t_shas_order_each_slice_and_exempt_its_binding(self):
+        plan = "## 20.0 Slice plan\n| Slice | Name | Requirements | WPs | Depends on |\n|---|---|---|---|---|\n" \
+               "| S1 | skeleton | QC-2 | WP-1, WP-2 | — |\n| S2 | deploy | QC-8 | WP-3 | S1 |\n"
+        self.commit("absd(C001): plan & bind S1 — tester", "tester", ["tests/test_cart.py"])
+        s1 = self.commit("absd(C001): plan & bind S1 evidence — tester", "tester", ["absd-project/working/test_report.md"])
+        self.commit("absd(C001): WP-1 — builder", "builder", ["src/cart.py"])
+        early = self.commit("absd(C001): WP-3 — builder", "builder", ["src/deploy.py"])   # S2 code before S2's tests
+        binding = self.commit("absd(C001): plan & bind S2 — tester", "tester", ["tests/test_deploy.py"])
+        s2 = self.commit("absd(C001): plan & bind S2 evidence — tester", "tester", ["absd-project/working/test_plan.md"])
+        self.commit("absd(C001): WP-3 again — builder", "builder", ["src/deploy.py"])
+        write(os.path.join(self.repo, "absd-project", "working", "architecture.md"), plan)
+        code, out, data = self.run_json("--slice-t-sha", f"S2={s2}", "--slice-t-sha", f"S1={s1}")
+        self.assertEqual(code, 1)
+        self.assertEqual(data["tShas"], [s1, s2])
+        self.assertEqual(data["errors"], [f"production change before Gate T of S2: {early[:7]} (builder) "
+                                          f"'absd(C001): WP-3 — builder' does not descend from its T-SHA {s2[:7]}"])
+        self.assertEqual(data["review"], [])   # S2's binding commit is Plan & Bind, not a change after Gate T
+        code, out, data = self.run_json("--t-sha", s1)   # without the slice link the binding is on the review list
+        self.assertIn(binding, [r["commit"] for r in data["review"]])
+        code, out = self.run_check("--slice-t-sha", "S1")
+        self.assertEqual(code, 2)
+        self.assertIn("--slice-t-sha expects Sn=<sha>", out)
+
+    def test_code_and_tests_on_an_unreviewed_blueprint_change_fail(self):
+        self.commit("absd(C001): architecture — architect", "architect", ["absd-project/working/architecture.md"])
+        self.commit("absd(C001): arch review — auditor", "auditor", ["absd-project/working/arch_review.md"])
+        self.commit("absd(C001): plan & bind S1 — tester", "tester", ["tests/test_cart.py"])
+        late = self.commit("absd(C001): overview change — architect", "architect",
+                           ["absd-project/working/architecture/02-overview.md"])
+        bad = self.commit("absd(C001): WP-1 — builder", "builder", ["src/cart.py"])
+        code, out, data = self.run_json()
+        self.assertEqual(code, 1, out)
+        self.assertEqual(data["errors"], [f"{bad[:7]} (builder) 'absd(C001): WP-1 — builder' builds on blueprint change "
+                                          f"{late[:7]} that no auditor review commit follows (ARCH-28)"])
+        self.commit("absd(C001): arch review of the change — auditor", "auditor", ["absd-project/working/arch_review/02-delta.md"])
+        self.commit("absd(C001): WP-1 again — builder", "builder", ["src/cart.py"])
+        code, out, data = self.run_json()
+        self.assertEqual(len(data["errors"]), 1, out)              # only the earlier commit stays an error
+        self.assertEqual(self.run_check("--no-review-order")[0], 0)
 
     def test_review_list_includes_test_changes_by_other_agents(self):
         t_sha = self.commit("absd(C001): plan & bind — tester", "tester", ["tests/test_cart.py"])
