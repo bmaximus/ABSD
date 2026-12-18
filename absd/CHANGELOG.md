@@ -3,6 +3,25 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.25.0 — 2026-12-18
+
+Design-language profiles (owner proposal design-profiles-2026-12-18, issue #16). Ledger: LL-80.
+
+- `absd/playbook/design/visual-craft.md`: new DSN-35. When a profile fits the brief's surface modes, at least one
+  direction is built on it, and `design-system.md` §1 records the profile per surface mode (at most two per product).
+  A profile sets the values the rules leave open and a closed list of catalogue exceptions; it never relaxes the
+  shared core. DSN-23, DSN-25, DSN-27, DSN-31, DSN-33 and DSN-34 amended to read the chosen profile.
+- `absd/playbook/design/profiles/`: README (shared core, schema, acceptance), `calm-operate` (the DSN defaults,
+  accepted) and `glass-futuristic` (experimental: offered only with that label until the benchmark acceptance passes).
+- `design-system.md` template §1: a profile line per surface mode. Designer manual: opens the profiles when DSN-35
+  applies. Playbook README routing row.
+- `kit_lint.py` check 11 and `checklists.py`: profiles are opened at their step, like procedures; they need no
+  checklist and do not count in a role's reading load. Reading loads did not grow: the new text is offset by
+  tightening `visual-craft.md` (the rubric's evidence column is dropped: DSN-34 already asks for an image path or
+  measurement per score).
+- Not done: the Glass benchmark acceptance (owner's choice, 2026-12-18), and the optional follow-ups in the proposal
+  (accent-share lint for every profile, a fixed remediation order, component state choreography).
+
 ## 3.24.0 — 2026-12-18
 
 The lessons ledger keeps one shape. Ledger: LL-72 … LL-78 (corrected).

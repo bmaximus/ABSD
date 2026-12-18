@@ -81,7 +81,7 @@ row here in the same change that adds its first rule (ENR-6).
 | Journeys, device classes, no hover-only affordance, touch and scroll behaviour, long lists and default selection | DSN | `absd/playbook/design/excellence.md` |
 | User state surviving refresh, error message design per failure mode, accessible names, contrast and target sizes | DSN | `absd/playbook/design/excellence.md` |
 | CLI and machine-surface design, design rubric per profile, Design QA, protected baselines | DSN | `absd/playbook/design/rubric-and-qa.md` |
-| Art direction, generic looks, type, colour, space, depth, icons, motion and chart styling, visual lint, visual rubric | DSN | `absd/playbook/design/visual-craft.md` |
+| Art direction, generic looks, type, colour, space, depth, icons, motion and chart styling, visual lint, visual rubric, design-language profiles (rule; the profiles themselves in `absd/playbook/design/profiles/`) | DSN | `absd/playbook/design/visual-craft.md` |
 | Label maps (never raw enums), one formatter per kind, machine-output formats | LOC | `absd/playbook/design/content-and-locale.md` |
 | Clock style, display zones, label truthfulness, date buckets, number style, truncation | LOC | `absd/playbook/design/content-and-locale.md` |
 | Copy deck, tone, empty states, action and error wording, localisation readiness, format lint | LOC | `absd/playbook/design/content-and-locale.md` |

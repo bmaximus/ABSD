@@ -4,7 +4,7 @@
 > references it instead of re-declaring tokens). Rules: `absd/playbook/design/excellence.md` and
 > `absd/playbook/design/rubric-and-qa.md` (DSN), `absd/playbook/design/content-and-locale.md` (LOC). Keep only the sections for the product's interface profiles.
 
-## 1. Character and art direction (web-ui, native-app: DSN-23 to DSN-25)
+## 1. Character and art direction (web-ui, native-app: DSN-23 to DSN-25, DSN-35)
 - Directions offered (Foundation, redesign; DSN-23) and the owner's pick (D-n):
 
 | Direction | Mood (3 words) | References | Type pairing | Palette | Signature |
@@ -12,6 +12,7 @@
 | <name> (recommended) | | | | | |
 | <name> | | | | | |
 
+- Design-language profile per surface mode (DSN-35; `absd/playbook/design/profiles/`): <operate: calm-operate · showcase: glass-futuristic (experimental) | none>
 - Personality in three words: <e.g. calm, precise, warm>
 - Subject world (materials, objects, places of the domain): <…> · Use scene (who, where, light, device, pace): <…>
 - Colour strategy (restrained · committed · full · drenched, DSN-27): <…> · Type roles (≤ 2 families, DSN-26): <…>
@@ -24,7 +25,7 @@
 | Layout | | | |
 | Motion | | | |
 
-- Generic looks used on purpose (DSN-25; each with its brief reason): <none | …>
+- Generic looks used on purpose (DSN-25; each with its brief reason, or the profile's closed list): <none | …>
 - Signature moments (where delight is worth the effort): <…>
 - What the product never does: <e.g. modal interruptions for non-critical news; colour-only meaning>
 - Palette source (optional, DSN-22): <none | catalogue + combination id + why it fits> — the brief and a brand palette win
