@@ -3,6 +3,14 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.24.0 — 2026-12-18
+
+The lessons ledger keeps one shape. Ledger: LL-72 … LL-78 (corrected).
+
+- `absd/lessons/LEDGER.md`: LL-72 to LL-78 had 6 cells instead of the header's 8. They now carry "Why it slipped",
+  a lesson before the rules, and "Rules citing it".
+- `kit_lint.py` check 3: every ledger row has the header's column count (pipes inside backticks do not count).
+
 ## 3.23.2 — 2026-12-18
 
 Records only. The 3.23.1 entry and LL-79 cite the product's verbatim problem report
