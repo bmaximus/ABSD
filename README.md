@@ -144,12 +144,13 @@ absd-project/              PRODUCT STATE — created in each product, never touc
 git clone https://github.com/bmaximus/ABSD /path/to/ABSD          # the kit (a release tag)
 cd /path/to/my-product && git init                                # the product
 python3 /path/to/ABSD/absd/tooling/absd_sync.py install --from /path/to/ABSD --to .
-git add -A && git commit -m "absd: install ABSD <version>" --trailer "ABSD-Sync: install <version>"   # on the default branch
+git add -- absd .claude .github CLAUDE.md absd-project docs/testing tests .gitignore   # the paths install printed
+git commit -m "absd: install ABSD <version>" --trailer "ABSD-Sync: install <version>"   # on the default branch
 claude --agent manager                                           # the seeded .claude/settings.json does this by default
 ```
 
 You install and commit the kit yourself, on the default branch, before the Manager exists (the tool prints the exact
-commit command; the `ABSD-Sync` trailer is how the ownership check recognises a kit sync). Then tell the Manager what
+commit command, which stages only the paths it wrote; the `ABSD-Sync` trailer is how the ownership check recognises a kit sync). Then tell the Manager what
 you want to build: it sees the unfilled project frame and runs the Foundation cycle first (stack, layout and
 ownership, design system, walking skeleton, every quality gate shown red once and then green), then feature cycles.
 
