@@ -18,7 +18,8 @@ Checks (numbers for --only):
                      routing row), is defined in the playbook. A tombstoned id may be cited only on its own tombstone
                      line, in absd/CHANGELOG.md and in absd/lessons/LEDGER.md. A range "STRAT-1..12" / "VAR-1–20"
                      cites its two endpoints.
-  3 LL ids           Every "LL-n" (ranges as above) is a row "| LL-n |" of absd/lessons/LEDGER.md; rows are unique.
+  3 LL ids           Every "LL-n" (ranges as above) is a row "| LL-n |" of absd/lessons/LEDGER.md; rows are unique
+                     and have the header's column count.
   4 paths            Every backticked token starting with absd/, .claude/ or .github/ exists (exact case). Skipped:
                      placeholders (a token with < > * { } $ … or whitespace), absd-project paths, v1 working/archive
                      paths and product-owned files the kit only names (PRODUCT_PATHS).
@@ -466,12 +467,22 @@ def check_citations(kit: Kit, book: Playbook, files: list) -> tuple:
     return findings, checked
 
 
+def cells(row: str) -> int:
+    """The number of cells in a Markdown table row (pipes inside backticks do not split)."""
+    return len(re.sub(r"`[^`]*`", "", row).strip().strip("|").split("|"))
+
+
 def check_ll(kit: Kit, files: list) -> tuple:
     if not kit.is_file(LEDGER):
         return [Finding(3, "error", LEDGER, 0, "the lessons ledger is missing")], 0
-    findings, checked, rows = [], 0, {}
+    findings, checked, rows, width = [], 0, {}, None
     for number, line in plain_lines(kit.lines(LEDGER)):
+        if width is None and re.match(r"^\s*\|\s*LL\s*\|", line):
+            width = cells(line)                   # the header row sets the column count of every entry
         match = LL_ROW.match(line)
+        if match and width is not None and cells(line) != width:
+            findings.append(Finding(3, "error", LEDGER, number,
+                                    f"{match.group(1)} has {cells(line)} columns, the header has {width}"))
         if match and match.group(1) in rows:
             findings.append(Finding(3, "error", LEDGER, number,
                                     f"{match.group(1)} already has a row at line {rows[match.group(1)]}"))

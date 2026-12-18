@@ -391,6 +391,10 @@ class LedgerTests(KitLintTestCase):
         self.append("absd/lessons/LEDGER.md", "|  LL-2  | 2026-10-14 | Other | again |\n")
         self.assertFlags(3, "absd/lessons/LEDGER.md:9: LL-2 already has a row at line 8", count=1)
 
+    def test_a_row_must_have_the_header_column_count(self):
+        self.append("absd/lessons/LEDGER.md", "| LL-3 | 2026-10-14 | Other |\n| LL-4 | 2026-10-14 | Other | `a | b` ok |\n")
+        self.assertFlags(3, "absd/lessons/LEDGER.md:9: LL-3 has 3 columns, the header has 4", count=1)
+
     def test_a_row_must_start_with_the_id(self):
         self.append("absd/lessons/LEDGER.md", "| note | LL-3 is mentioned, not defined |\n")
         self.assertFlags(3, "LL-3 has no row", count=1)
