@@ -3,9 +3,14 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
+## 3.23.2 — 2026-12-18
+
+Records only. The 3.23.1 entry and LL-79 cite the product's verbatim problem report
+kit-sync-commit-denied-2026-12-18 (#14). The proposal written alongside the fix is removed, because the report covers it.
+
 ## 3.23.1 — 2026-12-18
 
-The printed kit-sync commit stages the kit only (proposal kit-sync-staging-2026-12-18, with
+The printed kit-sync commit stages the kit only (problem report kit-sync-commit-denied-2026-12-18, with
 acceptance-review-2026-10-25 and acceptance-fixtures-2026-10-25). Ledger: LL-79.
 
 - `absd_sync.py` install, upgrade and migrate-v1 print `git add -- <the paths they wrote> && git status --short &&
