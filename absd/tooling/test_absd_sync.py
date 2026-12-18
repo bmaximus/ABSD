@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -417,6 +418,64 @@ class InstallTests(SyncTestCase):
         kit = self.make_kit()
         code, out = self.run_sync("install", "--from", kit, "--to", os.path.join(self.root, "nowhere"))
         self.assertEqual(code, 2, out)
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
+class SyncCommitTests(SyncTestCase):
+    """The printed kit-sync commit stages the kit and its seeds only, never unrelated product changes."""
+
+    def git(self, repo, *args):
+        return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout
+
+    def product_repo(self):
+        product = self.tree("product", PRODUCT)
+        self.git(product, "init", "-q", "-b", "main")
+        self.git(product, "config", "user.name", "Test")
+        self.git(product, "config", "user.email", "test@example.com")
+        self.git(product, "add", "--", *PRODUCT)
+        self.git(product, "commit", "-q", "-m", "product")
+        return product
+
+    def stage_as_printed(self, product, out):
+        line = next(line for line in out.splitlines() if "kit-sync commit" in line)
+        command = line[line.index("git add -- "):line.index(" && git status")]
+        self.assertNotIn("git add -A", line.split("(stage these paths only")[0])
+        self.git(product, *shlex.split(command)[1:])
+        return set(self.git(product, "diff", "--cached", "--name-only").split())
+
+    def unrelated_work(self, product):
+        write(os.path.join(product, "src", "app.py"), "print('shop, half done')\n")
+        write(os.path.join(product, ".env"), "TOKEN=synthetic-not-a-secret\n")
+        write(os.path.join(product, "build", "out.bin"), "junk\n")
+
+    def test_install_stages_the_kit_and_seeds_only(self):
+        product = self.product_repo()
+        self.unrelated_work(product)
+        code, out = self.run_sync("install", "--from", self.make_kit(), "--to", product)
+        self.assertEqual(code, 0, out)
+        staged = self.stage_as_printed(product, out)
+        self.assertTrue(set(KIT_OWNED) <= staged, staged)
+        self.assertIn("absd/MANIFEST", staged)
+        self.assertIn(".claude/settings.json", staged)
+        self.assertIn("absd-project/context.md", staged)
+        self.assertIn("CLAUDE.md", staged)          # existing one, completed with the pipeline imports
+        self.assertIn(".gitignore", staged)
+        self.assertFalse({"src/app.py", ".env", "build/out.bin"} & staged, staged)
+
+    def test_upgrade_stages_the_kit_and_removals_only(self):
+        product = self.product_repo()
+        code, out = self.run_sync("install", "--from", self.make_kit("kit-2.0.0"), "--to", product)
+        self.assertEqual(code, 0, out)
+        self.stage_as_printed(product, out)
+        self.git(product, "commit", "-q", "-m", "install")
+        self.unrelated_work(product)
+        code, out = self.run_sync("upgrade", "--from", self.make_next_kit(), "--to", product)
+        self.assertEqual(code, 0, out)
+        staged = self.stage_as_printed(product, out)
+        self.assertIn("absd/RULES.md", staged)
+        for removed in KIT_NEXT_REMOVED:
+            self.assertIn(removed, staged)           # the removal is staged too
+        self.assertFalse({"src/app.py", ".env", "build/out.bin"} & staged, staged)
 
 
 class UpgradeTests(SyncTestCase):
