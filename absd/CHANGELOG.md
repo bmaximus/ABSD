@@ -3,19 +3,6 @@
 Newest first. Every entry cites the ledger lessons (`LL-n`) and product proposals it answers. Versioning: MAJOR =
 artifact structure, ids, gates or routes (with migration notes); MINOR = rules added or changed; PATCH = wording.
 
-## 3.23.1 — 2026-12-18
-
-The printed kit-sync commit stages the kit only (proposal kit-sync-staging-2026-12-18, with
-acceptance-review-2026-10-25 and acceptance-fixtures-2026-10-25). Ledger: LL-79.
-
-- `absd_sync.py` install, upgrade and migrate-v1 print `git add -- <the paths they wrote> && git status --short &&
-  git commit …` instead of `git add -A …`. The old command was refused by the `git add -A` deny entry in the
-  `.claude/settings.json` the install itself seeds, and swept unrelated changes, untracked secrets and build output
-  into the sync commit.
-- README "Start a new product": run the commit the tool prints; the example stages named paths.
-- `test_absd_sync.py`: the printed command, run in a git repository with an unrelated edit, an untracked `.env` and
-  build output, stages the kit, its seeds and removals, and nothing else.
-
 ## 3.23.0 — 2026-11-30
 
 Faster verification by default (benchmark 3.22.0 speed findings; proposal benchmark-3.22.0-speed-2026-11-30). Ledger:

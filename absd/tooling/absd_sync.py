@@ -46,7 +46,6 @@ import hashlib
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -383,21 +382,6 @@ def print_steps(title: str, steps: list[str]) -> None:
         print(f"  {number}. {step}")
 
 
-def sync_commit(paths: list[str], message: str, trailer: str) -> str:
-    """The kit-sync commit command: stages the named paths only, never the whole tree."""
-    staged = " ".join(shlex.quote(path) for path in sorted(set(paths)))
-    return (f'git add -- {staged} && git status --short && git commit -m "{message}" --trailer "{trailer}" '
-            "(stage these paths only: `git add -A`, `git add .` or `git commit -a` would sweep unrelated changes, "
-            "untracked secrets and build output into the sync commit; `git status` must list nothing else staged)")
-
-
-def agent_dirs(root: str, *manifests: Manifest) -> list[str]:
-    """The agent directories present in root, or holding a file of one of the manifests (a removal to stage)."""
-    return [agents for agents, _ in AGENT_FILES
-            if os.path.isdir(local(root, agents))
-            or any(path.startswith(f"{agents}/") for manifest in manifests for path in manifest.files)]
-
-
 # --- v1 migration ---------------------------------------------------------------------------------------------------
 
 def run_git(root: str, *args: str) -> subprocess.CompletedProcess | None:
@@ -563,10 +547,8 @@ def cmd_install(args: argparse.Namespace) -> int:
     for path in leftover:
         print(f"::warning title=Not in the kit manifest::{path} sits under a kit-owned path — move it out, or check fails")
     print_steps("Next steps:", [
-        "Commit the installed kit and the seeded files as a kit-sync commit (ownership_check accepts it): "
-        + sync_commit([KIT_DIR, *agent_dirs(target, manifest), *seeded, *(path for path, added in merged.items() if added),
-                       *([GITIGNORE] if ignored else [])],
-                      f"absd: install ABSD {manifest.version}", f"ABSD-Sync: install {manifest.version}") + ".",
+        f'Commit the installed kit and the seeded files as a kit-sync commit: git add -A && git commit -m "absd: install '
+        f'ABSD {manifest.version}" --trailer "ABSD-Sync: install {manifest.version}" (ownership_check accepts it).',
         "Start the Manager as the main thread: `claude --agent manager` (the seeded .claude/settings.json makes it "
         "the default agent).",
         "Ask it to run Bootstrap (Mode B: the Foundation cycle, or a Foundation-delta for a migrated v1 project); "
@@ -634,10 +616,8 @@ def cmd_upgrade(args: argparse.Namespace) -> int:
               "product-owned and was not touched: compare them and merge what the new template adds")
     steps = [
         f'Commit the upgrade alone as a kit-sync commit (kit paths, the MANIFEST, new seeds'
-        f'{", " + LOCAL_EDITS if edits else ""}; ownership_check accepts it): '
-        + sync_commit([KIT_DIR, *agent_dirs(target, old, new), *seeded, *([LOCAL_EDITS] if edits else []),
-                       *([GITIGNORE] if ignored else [])],
-                      f"absd: upgrade ABSD {new.version}", f"ABSD-Sync: upgrade {new.version}") + ".",
+        f'{", " + LOCAL_EDITS if edits else ""}): git add -A && git commit -m "absd: upgrade ABSD {new.version}" '
+        f'--trailer "ABSD-Sync: upgrade {new.version}" (ownership_check accepts it).',
         "Restart the Manager session (`claude --agent manager`): agent definitions are loaded when a session starts, so "
         "a running session keeps the old manuals.",
         f"Read absd/CHANGELOG.md for every version after {old.version} up to {new.version}.",
@@ -691,9 +671,8 @@ def cmd_migrate(args: argparse.Namespace) -> int:
         print("Left in place — v1 working files; the Foundation-delta cycle decides what becomes of them:")
         print_paths("left", left)
     print_steps("Next steps (you, then the Manager — ABSD Mode B, v1 migration recipe):", [
-        "Commit the moves as a kit-sync commit (`git mv` ones are already staged): "
-        + sync_commit([destination for _, destination in moves], "absd: migrate v1 project",
-                      f"ABSD-Sync: migrate-v1 {kit_version()}") + ".",
+        'Commit the moves as a kit-sync commit (`git mv` ones are already staged): git add -A && git commit -m '
+        f'"absd: migrate v1 project" --trailer "ABSD-Sync: migrate-v1 {kit_version()}".',
         "Install the v2 kit if it is not installed: absd_sync.py install --from <kit> --to <this repo> "
         "(keeps the migrated context.md), and commit it as the install prints.",
         f"Manager, first step of the Foundation-delta (Mode B), before any delegation or gate: restructure "
