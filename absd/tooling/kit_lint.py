@@ -648,12 +648,13 @@ def check_budgets(kit: Kit) -> tuple:
 
 
 READING_LOAD = "absd/tooling/reading_load.json"
+ON_DEMAND = re.compile(r"/(procedures|profiles)/")  # opened at their step, not read up front
 PLAYBOOK_REF = re.compile(r"absd/playbook/[A-Za-z0-9_./-]*[A-Za-z0-9_/]")
 
 
 def reading_load(kit: Kit, manual: str) -> int:
     """Characters a role reads before working: RULES.md + its manual + every playbook file or folder the manual cites
-    (procedures aside — they are opened at their step)."""
+    (procedures and design-language profiles aside — they are opened at their step)."""
     text = kit.text(manual)
     files = set()
     for ref in PLAYBOOK_REF.findall(text):
@@ -661,7 +662,7 @@ def reading_load(kit: Kit, manual: str) -> int:
         if kit.is_file(ref):
             files.add(ref)
         else:
-            files |= {f for f in kit.walk(PLAYBOOK) if f.startswith(ref + "/") and "/procedures/" not in f}
+            files |= {f for f in kit.walk(PLAYBOOK) if f.startswith(ref + "/") and not ON_DEMAND.search(f)}
     return len(kit.text(RULES)) + len(text) + sum(len(kit.text(f)) for f in files)
 
 

@@ -730,6 +730,17 @@ class CommandLineTests(KitLintTestCase):
         code, out, data = self.run_lint("--only", "11")
         self.assertIn("lower the ceiling to lock the gain in", out)
 
+    def test_a_cited_folder_counts_its_files_but_not_procedures_or_profiles(self):
+        manual = ".claude/agents/manager.md"
+        self.append(manual, "\nRead `absd/playbook/design/`.\n")
+        kit = lambda: kit_lint.Kit(self.root)
+        before = kit_lint.reading_load(kit(), manual)
+        self.write("absd/playbook/design/profiles/glass.md", "# Profile\n" + "x" * 500)
+        self.write("absd/playbook/design/procedures/steps.md", "# Steps\n" + "x" * 500)
+        self.assertEqual(kit_lint.reading_load(kit(), manual), before)
+        self.write("absd/playbook/design/extra.md", "# Extra\n" + "x" * 500)
+        self.assertEqual(kit_lint.reading_load(kit(), manual), before + len("# Extra\n") + 500)
+
     def test_bad_only_values_are_usage_errors(self):
         for value in ("x", "12", "0", "1,,2", ""):
             code, out, _ = self.run_lint("--only", value)

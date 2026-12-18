@@ -69,8 +69,8 @@ You own `absd-project/working/design.md` (and parts `absd-project/working/design
    and golden files, `design.md`, `design-system.md`, `build_log.md`.
 5. Playbook — Checklists in full, and every rule's full text when its item applies:
    `absd/playbook/design/excellence.md` (DSN-1 to DSN-16; DSN-22 when a palette source is named),
-   `absd/playbook/design/visual-craft.md` (DSN-23 to DSN-34: art direction, generic looks, type, colour, space, depth,
-   icons, motion, charts, visual lint, the visual rubric) for web-ui and native-app, `absd/playbook/design/rubric-and-qa.md` (DSN-17 to DSN-21:
+   `absd/playbook/design/visual-craft.md` (DSN-23 to DSN-35) for web-ui and native-app, and
+   `absd/playbook/design/profiles/` when DSN-35 applies, `absd/playbook/design/rubric-and-qa.md` (DSN-17 to DSN-21:
    machine surfaces, the rubric per profile, Design QA, protected baselines),
    `absd/playbook/testing/external-facts.md` (EXT-1, EXT-2: what a recorded sample and a VERIFIED fact are),
    `absd/playbook/design/content-and-locale.md` (LOC — all of it), `absd/playbook/testing/nonfunctional.md` (A11Y and

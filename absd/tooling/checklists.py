@@ -26,9 +26,10 @@ DEFAULT_ROOT = os.path.join(os.path.dirname(HERE), "playbook")
 def files_of(paths: list[str]) -> list[str]:
     out = []
     for path in paths:
-        if os.path.isdir(path):   # procedures are step lists opened at their step (ENR-17), not checklists
+        if os.path.isdir(path):   # procedures (ENR-17) and design-language profiles (DSN-35) are opened at
+            # their step, not read as checklists
             out += sorted(os.path.join(d, f) for d, _, names in os.walk(path) for f in names
-                          if f.endswith(".md") and os.path.basename(d) != "procedures")
+                          if f.endswith(".md") and os.path.basename(d) not in ("procedures", "profiles"))
         else:
             out.append(path)
     return out
